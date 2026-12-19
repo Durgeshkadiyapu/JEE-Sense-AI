@@ -1,0 +1,13 @@
+{
+  "965fb7b798165513-Q127": {
+    "digest": "7caf3d2cac734beda350c7dd793c7433cfe76128361c0e9883acaf9b4847aa65",
+    "stem": "Q127. The rate law for a reaction between the substances A and B is given by Rate = k[A]ⁿ[B]ᵐ. On doubling the concentration of A and halving the concentration of B, the ratio of the new rate to the earlier rate of the reaction will be as",
+    "option_texts": [
+      "(m + n)",
+      "(n − m)",
+      "2^(n − m)",
+      "1 / (2^(m + n))"
+    ],
+    "evidence": "Compared with the printed 2003 Q127 crop and page 27 answer key (3)."
+  }
+}

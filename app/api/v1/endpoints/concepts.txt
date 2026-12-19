@@ -1,0 +1,84 @@
+1|How many outputs does a function assign to each input in its domain?|Exactly one|Any positive number|Different inputs can have the same output. A single input cannot have two different outputs.
+2|For ax² + bx + c = 0 with a nonzero, what is the sum of the roots?|−b/a|c/a|Expand a(x−r)(x−s) and match the coefficient of x.
+3|What happens to a determinant when you swap two rows?|Its sign reverses|It doubles|The determinant changes sign under a single row interchange.
+4|When selecting a committee without roles, does the order of selection matter?|No|Yes|The same members form the same committee in any order.
+5|In the expansion of (a+b)ⁿ, what is the exponent of a in the term containing bʳ?|n−r|n+r|Each of the n factors supplies one term. Exactly r factors supply b.
+6|Which quantity is constant in an arithmetic progression?|Consecutive difference|Consecutive ratio|Subtracting a term from its successor always gives the common difference.
+7|Does a finite derivative at a point imply continuity there?|Yes|No|A finite limit of the difference quotient forces the function increment to tend to zero.
+8|In a definite integral after substitution u=g(x), what happens to the limits when integrating in u?|Use g(a) and g(b)|Always keep a and b|The limits must refer to the same variable as the differential.
+9|What can division by y discard in a differential equation?|A zero solution|Every positive solution|Check y=0 in the original equation before dividing.
+10|What is the product of the finite slopes of two perpendicular lines?|−1|1|Direction vectors (1,m) and (1,n) are perpendicular when 1+mn=0.
+11|What is the dot product of perpendicular direction vectors?|Zero|One|The cosine of the angle between them is zero.
+12|Which product of two 3D vectors gives a scalar?|Dot product|Cross product|The dot product sums componentwise products. The cross product returns a vector.
+13|How are probabilities of disjoint events combined for their union?|Add them|Multiply them|No outcome is counted twice because their intersection is empty.
+14|What is the period of tangent?|π|2π is the smallest|Both sine and cosine reverse sign after π, leaving their ratio unchanged wherever defined.
+15|How many significant digits are in 0.0400?|Three|One|Leading zeros locate the decimal point. The zeros after 4 indicate precision.
+16|What does the slope of a position–time graph give?|Velocity|Acceleration|Velocity is the derivative of position with respect to time.
+17|For a constant mass, what determines its acceleration?|Net external force|Largest individual force|Newton’s second law uses the vector sum of external forces.
+18|What does the net work done on a particle equal?|Change in kinetic energy|Change in momentum|The work–energy theorem relates force integrated along displacement to kinetic energy.
+19|What distance enters the magnitude of torque as force times lever arm?|Perpendicular distance to the force line|Distance along the force line|Only the component of the position vector perpendicular to the force contributes.
+20|Outside a spherical mass, where is the radial distance measured from?|The centre|The surface|In the exterior field use r=R+h for height h above the surface.
+21|What is the SI unit of pressure?|N/m²|N/m|Pressure is normal force per unit area.
+22|For an isolated system with neither heat nor work transfer, how does total energy change?|It stays constant|It must decrease|Energy conservation rules out a change when nothing enters or leaves.
+23|An ideal gas has fixed molecular mass. How does rms speed scale with absolute temperature?|As √T|As T|The mean square speed is proportional to absolute temperature.
+24|In simple harmonic motion, which way does the acceleration point away from equilibrium?|Toward equilibrium|Along the displacement|The equation a=−ω²x gives opposite signs for displacement and acceleration.
+25|What is the potential difference between two points on a single ideal conducting node in electrostatics?|Zero|Always the supply voltage|An ideal conducting node is equipotential.
+26|What do resistors connected in parallel share?|The same voltage|Always the same current|Both ends connect to the same pair of nodes.
+27|What work does a purely magnetic force do on a moving point charge?|Zero|It increases kinetic energy|The magnetic force is perpendicular to velocity.
+28|Which change produces an induced emf around a fixed loop?|Changing magnetic flux|Constant nonzero flux alone|Faraday’s law uses the time derivative of linked flux.
+29|In a plane electromagnetic wave in vacuum, how are the electric and magnetic fields oriented?|Perpendicular|Parallel|The fields are mutually perpendicular and transverse to propagation.
+30|When light crosses a stationary boundary between media, which quantity stays fixed?|Frequency|Wavelength in all cases|The frequency is set by the source. Wavelength changes if speed changes.
+31|Which relation gives photon energy for frequency ν?|hν|h/ν|Planck’s relation is proportional to frequency.
+32|For a transition to a lower atomic energy level, what is the emitted photon energy?|The energy difference|The sum of the two levels|Conservation of energy gives hν=Eᵢ−E𝒇.
+33|In forward bias, which terminal connects to the p side of a junction diode?|Positive|Negative|This arrangement lowers the junction barrier.
+34|How should an ammeter be connected to measure branch current?|In series|Across the branch|The branch current must pass through the meter.
+35|Which ratio follows directly from coefficients in a balanced chemical equation?|Mole ratio|Mass ratio|Multiply mole amounts by their respective molar masses to get masses.
+36|How many electrons can one orbital hold at most?|Two|Six|Two electrons in the same orbital must have opposite spins.
+37|Does a multiple bond count as one or several VSEPR domains around a centre?|One|One per bond order|All bonding pairs toward the same attached atom form one domain.
+38|What happens to reaction enthalpy when the equation is reversed?|It changes sign|It keeps its sign|Reactants and products exchange roles in the enthalpy difference.
+39|What goes in the denominator of molality?|Kilograms of solvent|Litres of solution|Molality is amount of solute per kilogram of solvent.
+40|Does a catalyst change the equilibrium constant at fixed temperature?|No|Yes|It speeds both directions and does not change the equilibrium free-energy difference.
+41|What happens to oxidation number during oxidation?|It increases|It decreases|Loss of electrons corresponds to an increase in formal oxidation number.
+42|For first-order decay, how does half-life depend on initial concentration?|It is independent|It doubles with concentration|The half-life is ln(2)/k at fixed rate constant.
+43|What generally happens to atomic radius across a period from left to right?|It decreases|It increases|Increasing effective nuclear charge tends to pull electrons inward within a shell.
+44|What is the valence configuration of a neutral group 15 atom in its ground state?|ns²np³|ns²np⁵|Group 15 has five valence electrons in its outer s and p subshells.
+45|When forming an ion from a first-row transition metal, which occupied shell loses electrons first?|4s|3d|The outer 4s electrons are removed before 3d electrons.
+46|What does the usual coordination number of a metal count?|Directly bound donor atoms|Only the number of ligand molecules|A multidentate ligand can contribute several donor atoms.
+47|Which property allows separation by simple distillation?|A sufficient difference in volatility|Identical boiling behavior|The more volatile component is enriched in the vapor.
+48|Which way does a curved arrow for an electron pair point?|From electron source to destination|From positive charge to electron source|The tail marks the donating lone pair or bond.
+49|How many π bonds are present in a carbon–carbon triple bond?|Two|Three|A triple bond consists of one σ bond and two π bonds.
+50|Which carbon is more accessible for a typical SN2 reaction?|Methyl|Tertiary|Steric crowding hinders backside attack.
+51|Which functional group is common to aldehydes and ketones?|Carbonyl|Carboxyl|Both contain a carbon–oxygen double bond.
+52|Which electrons on a neutral amine can accept a proton?|Nitrogen lone pair|An N–H bonding pair|An available lone pair forms the new bond to the proton.
+53|Which linkage joins amino acids in a protein chain?|Peptide|Glycosidic|A peptide bond is an amide connection between amino acid residues.
+54|In a confirmatory test, what provides useful evidence for an ion?|A characteristic reaction under controlled conditions|An unrelated change in solvent volume|The reagent and conditions determine which species can react.
+101|When is p implies q false?|p true and q false|p false and q true|An implication fails only when its premise holds and its conclusion fails.
+102|What is a normal vector of ax+by+cz=d?|(a,b,c)|(a,b,d)|The coefficients of the variables give the normal direction.
+103|Which side length equals 2R sin A in a triangle with circumradius R?|The side opposite A|Either adjacent side|The extended sine rule gives a/sin A=2R.
+104|What happens to intermediate terms in a telescoping sum of consecutive differences?|They cancel|They all double|Writing the first few and last few differences exposes the cancellation.
+105|In a bipolar transistor, which current magnitude equals the sum of the other two in normal operation?|Emitter current|Base current|Charge conservation gives Iₑ = Iᵦ + I꜀.
+106|After two half-lives what fraction of the original population remains?|One quarter|One half|Each half-life multiplies the remaining amount by one half.
+107|For a diffraction-limited circular aperture at fixed wavelength, how does doubling diameter affect minimum resolvable angle?|It halves|It doubles|The Rayleigh angle scales as wavelength divided by diameter.
+108|For a single-tone AM signal, how far is either sideband from the carrier?|The modulation frequency|Twice the modulation frequency|The sidebands lie at f꜀ ± fₘ.
+109|For approaching source and observer in ordinary subsonic sound propagation, how does the received frequency change?|It rises|It falls|Wavefronts reach the observer more frequently.
+110|At zero magnetic dip, which component of the field vanishes?|Vertical|Horizontal|Dip is the angle of the field measured from the horizontal plane.
+111|Under the usual parabolic thermocouple model, where is the neutral temperature?|Midway between cold and inversion temperatures|Always at zero Celsius|The maximum of the parabola lies midway between its equal-emf intercepts.
+112|At fixed potential gradient, emf is proportional to what?|Balance length|Reciprocal balance length|At the null point the cell emf equals the potential drop along the measured wire.
+113|What happens to the amplitude of a freely oscillating damped system without a drive?|It decreases|It keeps growing|Dissipation removes mechanical energy.
+114|What is the time constant of a single resistor–capacitor discharge circuit?|RC|R/C|The discharge voltage is proportional to exp(−t/RC).
+115|What does the last band on a conventional four-band resistor indicate?|Tolerance|First digit|The first two bands give digits, the third a multiplier and the fourth tolerance.
+116|How do hydrogen isotopes differ in their nuclei?|Neutron count|Proton count|All hydrogen nuclei have one proton.
+117|Which structural feature characterizes a polymer chain?|Repeating units|Only one isolated small molecule|Many linked units make up the macromolecule.
+118|What does high biochemical oxygen demand usually indicate?|More oxygen consumed by microbial decomposition|More dissolved oxygen necessarily available|The test measures oxygen used to break down biodegradable matter.
+119|When comparing two oxyanions, how can a direct central-atom bond be identified?|Trace the atom connectivity|Count only the oxygen atoms|An oxygen bridge differs from a direct bond even for similar formulae.
+120|Which charge is typical of an alkaline earth metal ion?|+2|+1|The outer ns² electrons are normally lost together.
+121|Which site directly accommodates the substrate of an enzyme?|Active site|Any allosteric site|Binding elsewhere can alter the active site without occupying it.
+122|What is the goal of ore concentration?|Remove gangue|Oxidize every metal atom|Concentration enriches the useful mineral before extraction.
+123|How much does a corner atom contribute to one cubic cell?|One eighth|One half|Eight adjacent cubic cells share a corner.
+124|Where does adsorption occur?|At an interface|Uniformly throughout the bulk by definition|Adsorption is surface accumulation. Absorption is uptake into the bulk.
+125|At fixed amount and temperature, what stays constant for an ideal gas?|PV|P/V|The ideal gas equation gives PV=nRT.
+126|What fraction remains after n half-lives?|2⁻ⁿ|1/n|Repeated halving gives a geometric progression.
+127|Which ion contributes to ordinary water hardness?|Ca²⁺|Na⁺|Hardness is largely due to calcium and magnesium ions.
+128|Are leading zeros in a decimal measurement significant?|No|Yes|They locate the decimal point and do not express measurement precision.
+129|Does a catalyst change the net stoichiometry of a fixed overall reaction?|No|Yes|It provides an alternative route and is regenerated in the cycle.
+130|When checking precipitate colour, which species should be identified first?|The solid formed|Only the spectator ions|The colour belongs to the actual precipitate under the stated conditions.

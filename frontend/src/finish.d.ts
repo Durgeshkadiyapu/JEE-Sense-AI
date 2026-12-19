@@ -1,0 +1,1 @@
+export function submission(opts:{auto:boolean,answered:number,total:number,onScore:()=>void}):void

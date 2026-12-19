@@ -1,0 +1,1281 @@
+.jeeDash * {
+  box-sizing: border-box;
+}
+.jeeDash {
+  margin: 0;
+  font:
+    16px/1.45 JeeDM,
+    Arial,
+    sans-serif;
+  background: #fffcf3;
+  color: #103d34;
+  --side: 232px;
+}
+.jeeDash button,
+.jeeDash select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+.jeeDash button,
+.jeeDash .flex,
+.jeeDash .line,
+.jeeDash .brand,
+.jeeDash .select,
+.jeeDash .tag,
+.jeeDash .timer,
+.jeeDash .dial,
+.jeeDash #presets,
+.jeeDash footer,
+.jeeDash i,
+.jeeDash .blocks,
+.jeeDash .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jeeDash button {
+  min-height: 44px;
+  justify-content: center;
+}
+.jeeDash button:hover {
+  color: #13816a;
+}
+.jeeDash button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jeeDash button:focus-visible,
+.jeeDash select:focus-visible,
+.jeeDash .dial:focus-within {
+  outline: 3px solid #149978;
+  outline-offset: 3px;
+}
+.jeeDash aside button:focus-visible {
+  outline-color: #ffda55;
+}
+.jeeDash svg {
+  display: block;
+  flex: none;
+}
+.jeeDash .lucide {
+  width: 20px;
+  height: 20px;
+}
+.jeeDash p,
+.jeeDash h1,
+.jeeDash h2,
+.jeeDash h3 {
+  margin: 0;
+}
+.jeeDash .line {
+  justify-content: space-between;
+}
+.jeeDash small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: #61756c;
+}
+.jeeDash aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: #103e34;
+  color: #fffcf3;
+  display: flex;
+  flex-direction: column;
+  padding: 0 17px;
+  z-index: 5;
+  overflow: auto;
+}
+.jeeDash aside:before,
+.jeeDash .hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(./assets/grain.png);
+  mix-blend-mode: screen;
+  opacity: 0.09;
+  pointer-events: none;
+}
+.jeeDash .brand {
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: -1.2px;
+  min-height: 79px;
+  gap: 7px;
+  padding-left: 9px;
+  white-space: nowrap;
+}
+.jeeDash .brand svg {
+  width: 34px;
+}
+.jeeDash .brand svg,
+.jeeDash .brand span {
+  color: #ffda55;
+}
+.jeeDash .brand span {
+  margin-left: -3px;
+}
+.jeeDash nav > small {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 1.6px;
+  color: #a6c9ba;
+  margin: 32px 0 13px 15px;
+}
+
+.jeeDash aside button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 11px;
+  gap: 13px;
+  font-size: 15px;
+  padding: 0 14px;
+  min-height: 49px;
+  margin-bottom: 5px;
+  color: #e4eee6;
+}
+.jeeDash aside button:hover {
+  background: #ffffff16;
+  color: white;
+}
+.jeeDash nav [aria-current],
+.jeeDash nav [aria-current]:hover {
+  background: #ffda55;
+  color: #103d34;
+}
+.jeeDash nav b {
+  margin-left: auto;
+  background: #ffffff21;
+  color: #ffda55;
+  border-radius: 7px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.jeeDash .foot {
+  margin-top: auto;
+  padding-top: 32px;
+}
+.jeeDash .profile {
+  padding: 20px 4px;
+  border-top: 1px solid #ffffff32;
+  text-align: left;
+  gap: 10px;
+  border-radius: 0;
+  font-size: 14px;
+}
+.jeeDash .profile i {
+  font-style: normal;
+  background: #d8efe4;
+  color: #103d34;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+}
+.jeeDash .profile small {
+  color: #bdd1c9;
+  font-size: 12px;
+}
+.jeeDash .profile svg {
+  margin-left: auto;
+  width: 16px;
+}
+.jeeDash #menu,
+.jeeDash #veil {
+  display: none;
+}
+
+.jeeDash main {
+  margin-left: var(--side);
+}
+.jeeDash .wrap,
+.jeeDash header {
+  padding-inline: clamp(26px, 3.6vw, 68px);
+}
+.jeeDash header {
+  height: 76px;
+  border-bottom: 1px solid #e1e3d8;
+}
+.jeeDash header strong {
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+.jeeDash .date {
+  font-size: 14px;
+  color: #66796e;
+  border-left: 1px solid #c7d1c8;
+  margin-left: 8px;
+  padding-left: 18px;
+}
+.jeeDash .select {
+  position: relative;
+  border: 1px solid #d8dcd0;
+  border-radius: 11px;
+  background: #fffef9;
+  padding-left: 12px;
+  gap: 7px;
+}
+.jeeDash .select select {
+  appearance: none;
+  padding-right: 35px;
+  min-height: 42px;
+  font-size: 14px;
+}
+.jeeDash .select svg {
+  width: 17px;
+}
+.jeeDash .select svg:last-child {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+.jeeDash .wrap {
+  max-width: 1310px;
+  margin: auto;
+}
+.jeeDash .greeting {
+  margin: 33px 0 25px;
+}
+.jeeDash h1 {
+  display: flex;
+  gap: 12px;
+  font-size: clamp(31px, 3.2vw, 46px);
+  letter-spacing: -0.058em;
+  line-height: 1.16;
+}
+
+.jeeDash .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.97fr) minmax(304px, 1fr);
+  gap: 22px;
+}
+.jeeDash .grid > section {
+  border-radius: 19px;
+  background: #fffef9;
+  border: 1px solid #dfdfd1;
+  box-shadow: 0 3px 0 #273e2e05;
+  padding: 20px 25px;
+  min-width: 0;
+}
+.jeeDash .grid .hero {
+  background:
+    radial-gradient(#a7863626 0.9px, transparent 1px) 0 0/14px 14px,
+    #ffedab;
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #f1d77b;
+  padding: 30px 4.7%;
+}
+.jeeDash .ride {
+  position: absolute;
+  right: -1.5%;
+  bottom: -1%;
+  width: 47%;
+  max-height: 99%;
+  z-index: -1;
+}
+.jeeDash .tag {
+  font-size: 14px;
+  gap: 7px;
+  font-weight: bold;
+}
+.jeeDash .tag svg {
+  fill: #ffda55;
+}
+.jeeDash .hero h2 {
+  font-size: clamp(31px, 2.85vw, 43px);
+  letter-spacing: -0.06em;
+  margin: 12px 0 10px;
+  line-height: 1.13;
+}
+.jeeDash #meta {
+  font-size: 14px;
+  gap: 6px;
+  font-weight: bold;
+}
+.jeeDash #meta b {
+  width: 3px;
+  height: 3px;
+  background: #69816d;
+  border-radius: 50%;
+  margin: 0 3px;
+}
+.jeeDash #meta svg {
+  width: 16px;
+}
+.jeeDash #reason {
+  margin: 18px 0 23px;
+  max-width: min(310px, 51%);
+  color: #345346;
+  font-size: 16px;
+}
+.jeeDash .copy {
+  width: 100%;
+}
+.jeeDash .primary {
+  background: #103d34;
+  color: #fffef8;
+  border-radius: 11px;
+  padding: 0 18px;
+  height: 49px;
+}
+.jeeDash .primary svg {
+  color: #ffda55;
+}
+.jeeDash .primary:hover {
+  background: #1d5747;
+  color: white;
+}
+.jeeDash .actions {
+  gap: 18px;
+  position: relative;
+}
+.jeeDash .actions button {
+  font-size: 15px;
+  gap: 7px;
+}
+.jeeDash .actions button:last-child {
+  font-size: 14px;
+}
+.jeeDash .actions svg {
+  width: 17px;
+}
+
+.jeeDash h3 {
+  font-size: 22px;
+  letter-spacing: -0.9px;
+}
+.jeeDash .grid .dialcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 13px 21px 19px;
+}
+.jeeDash .dialcard .line button {
+  width: 36px;
+  color: #5a7569;
+}
+.jeeDash .timer {
+  justify-content: space-between;
+  margin: 4px auto 13px;
+  width: min(100%, 300px);
+  gap: 3px;
+}
+.jeeDash .dial {
+  position: relative;
+  width: min(68%, 181px);
+  aspect-ratio: 1;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+.jeeDash .dial:active {
+  cursor: grabbing;
+}
+.jeeDash .dial svg,
+.jeeDash .dial input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jeeDash .dial input {
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.jeeDash .dial strong {
+  font-size: 46px;
+  letter-spacing: -2.5px;
+  line-height: 1.02;
+}
+.jeeDash .timer button {
+  border: 1px solid #d3dbcf;
+  background: #fffcf3;
+  min-height: 40px;
+  width: 40px;
+  border-radius: 50%;
+  flex: none;
+}
+.jeeDash #presets {
+  gap: 6px;
+}
+.jeeDash #presets button {
+  background: #f4f4eb;
+  flex: 1;
+  min-height: 40px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.jeeDash #presets [aria-pressed="true"] {
+  background: #dceee2;
+  box-shadow: inset 0 0 0 1.6px #14614d;
+}
+
+.jeeDash .sheet p {
+  color: #63766e;
+  font-size: 14px;
+  margin: 1px 0 13px;
+}
+.jeeDash .link {
+  font-size: 14px;
+  color: #12604e;
+  gap: 5px;
+}
+.jeeDash .link svg {
+  width: 16px;
+}
+.jeeDash #performance button,
+.jeeDash .option,
+.jeeDash #reviews button,
+.jeeDash .mock {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 13px;
+  border-top: 1px solid #e2e4db;
+  padding: 15px 0;
+}
+.jeeDash #performance button:last-child {
+  padding-bottom: 3px;
+}
+.jeeDash i {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+  justify-content: center;
+  flex: none;
+}
+.jeeDash i svg.lucide {
+  width: 23px;
+  height: 23px;
+}
+.jeeDash .s0,
+.jeeDash #reviews i {
+  background: #d4f0e0;
+}
+.jeeDash .s1 {
+  background: #ffe0c0;
+}
+.jeeDash .s2,
+.jeeDash .mock i {
+  background: #e8e3ff;
+}
+.jeeDash .blocks {
+  margin-left: auto;
+  gap: 4px;
+  width: 29%;
+  max-width: 175px;
+}
+.jeeDash .blocks i {
+  height: 11px;
+  flex: 1;
+  background: #e9eee6;
+  border-radius: 4px;
+}
+.jeeDash .blocks i.filled {
+  background: #23896b;
+}
+.jeeDash #performance b {
+  min-width: 49px;
+  text-align: right;
+}
+.jeeDash #performance span:nth-child(2) + b {
+  margin-left: auto;
+}
+.jeeDash .option > svg,
+.jeeDash .mock > svg,
+.jeeDash #reviews button > svg {
+  margin-left: auto;
+  width: 17px;
+}
+.jeeDash .up {
+  display: flex;
+  flex-direction: column;
+}
+.jeeDash .up h3 {
+  padding: 5px 0 17px;
+}
+.jeeDash .mock,
+.jeeDash #reviews button {
+  align-items: flex-start;
+  padding: 18px 0;
+}
+.jeeDash em {
+  font-size: 12px;
+  display: inline-block;
+  margin-top: 7px;
+  background: #efefe5;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-style: normal;
+}
+.jeeDash #reviews em {
+  background: #fff0c1;
+}
+.jeeDash .up small {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.jeeDash .mock {
+  padding-bottom: 0;
+}
+.jeeDash footer {
+  justify-content: center;
+  font-size: 13px;
+  color: #66796e;
+  margin: 27px 0;
+}
+
+@media (max-width: 1250px) {
+  .jeeDash {
+    --side: 210px;
+  }
+  .jeeDash aside {
+    padding: 0 11px;
+  }
+  .jeeDash .grid {
+    gap: 16px;
+  }
+  .jeeDash .wrap,
+  .jeeDash header {
+    padding-inline: 26px;
+  }
+  .jeeDash .grid .hero {
+    padding: 23px;
+  }
+  .jeeDash .ride {
+    width: 43%;
+    bottom: 7%;
+    right: -2%;
+  }
+  .jeeDash .hero h2 {
+    font-size: 32px;
+  }
+  .jeeDash .actions {
+    gap: 12px;
+  }
+  .jeeDash .actions .primary {
+    padding: 0 13px;
+  }
+  .jeeDash .grid > section {
+    padding-inline: 18px;
+  }
+  .jeeDash #reason {
+    font-size: 15px;
+    max-width: 55%;
+  }
+  .jeeDash .blocks {
+    width: 21%;
+  }
+  .jeeDash #performance button {
+    gap: 9px;
+  }
+  .jeeDash .profile {
+    gap: 7px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .jeeDash {
+    --side: 0px;
+  }
+  .jeeDash aside {
+    display: none;
+    width: 228px;
+    padding: 0 17px;
+  }
+  .jeeDash aside.open {
+    display: flex;
+  }
+  .jeeDash aside.open + #veil {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #07292077;
+    z-index: 4;
+    width: 100%;
+  }
+  .jeeDash #menu {
+    display: flex;
+    width: 35px;
+  }
+  .jeeDash .greeting {
+    margin: 25px 0 22px;
+  }
+}
+
+@media (max-width: 900px) {
+  .jeeDash .grid {
+    grid-template-columns: minmax(0, 1fr) 277px;
+  }
+  .jeeDash .grid .dialcard {
+    padding-inline: 12px;
+  }
+  .jeeDash .ride {
+    width: 38%;
+    bottom: 22%;
+  }
+  .jeeDash .hero h2 {
+    font-size: 29px;
+  }
+  .jeeDash .grid .hero {
+    padding: 18px;
+  }
+  .jeeDash .blocks {
+    display: none;
+  }
+  .jeeDash #performance b {
+    margin-left: auto;
+  }
+  .jeeDash .sheet h3 {
+    font-size: 19px;
+  }
+  .jeeDash #meta {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .jeeDash .actions {
+    gap: 9px;
+  }
+  .jeeDash .actions button,
+  .jeeDash .actions button:last-child {
+    font-size: 13px;
+  }
+  .jeeDash #reason {
+    max-width: 61%;
+  }
+  .jeeDash .date {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .jeeDash .wrap,
+  .jeeDash header {
+    padding-inline: 5%;
+  }
+  .jeeDash .wrap {
+    max-width: 610px;
+  }
+  .jeeDash header {
+    height: 66px;
+  }
+  .jeeDash header .flex {
+    gap: 4px;
+  }
+  .jeeDash header strong {
+    font-size: 16px;
+  }
+  .jeeDash #menu {
+    width: 26px;
+  }
+  .jeeDash .select {
+    padding-left: 7px;
+    gap: 4px;
+  }
+  .jeeDash .select select {
+    font-size: 12px;
+    padding-right: 23px;
+  }
+  .jeeDash .select svg:last-child {
+    right: 5px;
+  }
+  .jeeDash .grid {
+    grid-template-columns: 100%;
+    gap: 15px;
+  }
+  .jeeDash .greeting {
+    margin: 26px 0 19px;
+  }
+  .jeeDash h1 {
+    font-size: clamp(24px, 6.6vw, 35px);
+    gap: 5px;
+  }
+  .jeeDash h1 svg {
+    width: 24px;
+  }
+  .jeeDash .grid .hero {
+    padding: 22px 18px;
+  }
+  .jeeDash .ride {
+    width: 40%;
+    bottom: 26%;
+    right: -4%;
+  }
+  .jeeDash .hero h2 {
+    font-size: clamp(24px, 6.8vw, 31px);
+  }
+  .jeeDash #meta {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .jeeDash #meta svg {
+    display: none;
+  }
+  .jeeDash #reason {
+    max-width: 65%;
+    margin: 14px 0 18px;
+    font-size: 14px;
+  }
+  .jeeDash .tag {
+    font-size: 13px;
+  }
+  .jeeDash .actions {
+    justify-content: flex-start;
+    gap: 17px;
+  }
+  .jeeDash .grid .dialcard {
+    padding: 10px 20px 18px;
+  }
+  .jeeDash .timer {
+    max-width: 285px;
+  }
+  .jeeDash .dial {
+    width: 146px;
+  }
+  .jeeDash .dial strong {
+    font-size: 37px;
+  }
+  .jeeDash .grid .sheet,
+  .jeeDash .grid .up {
+    padding: 14px 16px 18px;
+  }
+  .jeeDash .up h3,
+  .jeeDash h3 {
+    font-size: 20px;
+  }
+  .jeeDash .sheet p {
+    font-size: 13px;
+  }
+  .jeeDash #performance button {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .jeeDash #performance small {
+    font-size: 13px;
+  }
+  .jeeDash .link {
+    font-size: 13px;
+  }
+  .jeeDash .sheet h3 {
+    font-size: 18px;
+  }
+  .jeeDash .link svg {
+    display: none;
+  }
+  .jeeDash .sheet i {
+    width: 36px;
+    height: 36px;
+  }
+  .jeeDash .mock,
+  .jeeDash #reviews button {
+    padding-top: 15px;
+  }
+}
+
+@media (max-width: 375px) {
+  .jeeDash .select svg:first-child {
+    display: none;
+  }
+  .jeeDash .grid .hero {
+    padding-inline: 13px;
+  }
+  .jeeDash .actions {
+    gap: 9px;
+  }
+  .jeeDash .actions .primary {
+    padding: 0 9px;
+  }
+  .jeeDash .actions button:last-child svg {
+    display: none;
+  }
+  .jeeDash .ride {
+    bottom: 29%;
+  }
+  .jeeDash .sheet h3 {
+    font-size: 16px;
+  }
+  .jeeDash .line {
+    gap: 5px;
+  }
+  .jeeDash #performance button > svg {
+    display: none;
+  }
+  .jeeDash #performance button {
+    font-size: 13px;
+  }
+  .jeeDash .grid .dialcard {
+    padding-inline: 12px;
+  }
+  .jeeDash #presets button {
+    font-size: 12px;
+  }
+  .jeeDash footer {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1250px) {
+  .jeeDash .ride {
+    bottom: -1%;
+    width: 45%;
+  }
+}
+
+@media (max-width: 900px) {
+  .jeeDash .ride {
+    mask-image: linear-gradient(black 72%, transparent 100%);
+  }
+  .jeeDash .hero h2 {
+    letter-spacing: -0.065em;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .jeeDash .ride {
+    bottom: 20%;
+    width: 37%;
+  }
+  .jeeDash #meta svg {
+    display: none;
+  }
+  .jeeDash .actions {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .jeeDash .ride {
+    bottom: 23%;
+    right: -3%;
+    width: min(40%, 174px);
+  }
+  .jeeDash #reason {
+    max-width: 63%;
+  }
+}
+
+@media (max-width: 375px) {
+  .jeeDash .ride {
+    width: 37%;
+    bottom: 23%;
+  }
+  .jeeDash #meta {
+    font-size: 11.5px;
+  }
+}
+
+@media (min-width: 1251px) and (max-height: 820px) {
+  .jeeDash .greeting {
+    margin: 20px 0 17px;
+  }
+  .jeeDash .grid {
+    gap: 17px;
+  }
+  .jeeDash header {
+    height: 66px;
+  }
+  .jeeDash .grid .hero {
+    padding-block: 21px;
+  }
+  .jeeDash .dial {
+    width: 150px;
+  }
+  .jeeDash .grid .sheet,
+  .jeeDash .grid .up {
+    padding-block: 12px;
+  }
+  .jeeDash .up h3 {
+    padding: 4px 0 12px;
+  }
+  .jeeDash #performance button,
+  .jeeDash .mock,
+  .jeeDash #reviews button {
+    padding-block: 10px;
+  }
+  .jeeDash .grid .dialcard {
+    padding-block: 8px 14px;
+  }
+  .jeeDash .timer {
+    margin-bottom: 10px;
+  }
+  .jeeDash .ride {
+    max-height: 100%;
+    width: 44%;
+  }
+}
+
+.jeeDash dialog {
+  width: min(440px, 94%);
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  background: #fffef8;
+  padding: 22px 27px;
+}
+.jeeDash dialog::backdrop {
+  background: #082e27a1;
+}
+.jeeDash dialog p {
+  margin: 12px 0 20px;
+}
+.jeeDash .preview {
+  background: #dfefe3;
+  padding: 19px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.jeeDash .preview h2 {
+  font-size: 26px;
+  letter-spacing: -1px;
+  margin-bottom: 9px;
+}
+.jeeDash .preview .flex {
+  font-size: 14px;
+  gap: 6px;
+}
+.jeeDash .split {
+  padding: 12px 0;
+  border-block-start: 1px solid #dadcd1;
+}
+.jeeDash dialog .primary,
+.jeeDash .plain {
+  width: 100%;
+}
+.jeeDash .plain {
+  margin-top: 6px;
+}
+.jeeDash #close {
+  width: 44px;
+}
+
+.jeeDash dialog .primary {
+  background: #103d34;
+  color: white;
+}
+.jeeDash dialog .primary:hover {
+  background: #1a5649;
+  color: white;
+}
+.jeeDash dialog .option {
+  border-top: 1px solid #dadcd1;
+  padding-block: 14px;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.jeeDash .sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.jeeDash #statusline:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #e1f2e7;
+  border-radius: 13px;
+  margin-bottom: 15px;
+  padding: 4px 15px;
+  font-weight: 650;
+  font-size: 14px;
+  gap: 8px;
+}
+
+.jeeDash .resume {
+  white-space: nowrap;
+  color: #10624b;
+}
+
+.jeeDash dialog {
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.jeeDash dialog::backdrop {
+  backdrop-filter: blur(4px);
+}
+
+.jeeDash .qmeta {
+  margin-top: 12px;
+  color: #346451;
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.jeeDash progress {
+  width: 100%;
+  accent-color: #178268;
+  height: 8px;
+}
+.jeeDash dialog .prompt {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.42;
+  color: #123d33;
+}
+
+.jeeDash .answer {
+  width: 100%;
+  border: 1px solid #d6ddd4;
+  border-radius: 11px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 12px;
+  margin: 7px 0;
+  text-align: left;
+}
+
+.jeeDash .answer b {
+  border: 1px solid #cdd8cd;
+  border-radius: 50%;
+  width: 26px;
+  text-align: center;
+  line-height: 24px;
+  font-size: 13px;
+}
+
+.jeeDash .answer:hover:not(:disabled),
+.jeeDash .answer.yes,
+.jeeDash .why {
+  background: #e3f3e7;
+  border-color: #60a989;
+}
+
+.jeeDash .answer:disabled {
+  opacity: 0.75;
+}
+.jeeDash .answer.yes,
+.jeeDash .answer.no {
+  opacity: 1;
+}
+.jeeDash .answer.no {
+  background: #ffece6;
+  border-color: #e8a18d;
+  color: #903b28;
+}
+
+.jeeDash .why,
+.jeeDash details {
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.jeeDash details {
+  background: #f4f3e9;
+}
+.jeeDash summary {
+  cursor: pointer;
+}
+
+.jeeDash .hint {
+  text-align: center;
+  font-size: 14px;
+}
+
+.jeeDash #performance button.weak .filled {
+  background: #eeb438;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jeeDash button {
+    transition:
+      background-color 0.18s,
+      transform 0.18s,
+      color 0.18s;
+  }
+  .jeeDash button:active:not(:disabled) {
+    transform: scale(0.975);
+  }
+
+  .jeeDash .hero:has(.primary:hover) .ride {
+    transform: translate(3px, -5px);
+  }
+  .jeeDash .ride {
+    transition: transform 0.4s ease;
+  }
+
+  .jeeDash dialog[open] {
+    animation: jeeAppear 0.18s ease-out;
+  }
+  @keyframes jeeAppear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .jeeDash dialog {
+    padding: 15px;
+  }
+  .jeeDash .preview .flex {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .jeeDash #statusline:not(:empty) {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+}
+
+.jeeDash {
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+  display: flow-root;
+}
+.jeeDash h1,
+.jeeDash h2,
+.jeeDash h3,
+.jeeDash strong {
+  font-weight: 700;
+}
+.jeeDash .ride {
+  aspect-ratio: 370/340;
+  background: url("./assets/rocket.svg") center/contain no-repeat;
+  pointer-events: none;
+}
+.jeeDash .subhead {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 1.6px;
+  color: #a6c9ba;
+  margin: 32px 0 13px 15px;
+}
+.jeeDash dialog {
+  margin: auto;
+}
+.jeeDash .resumeRow {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  background: #dfefe3;
+  border-radius: 12px;
+}
+.jeeDash .actions,
+.jeeDash #meta {
+  flex-wrap: wrap;
+}
+.jeeDash .hero h2 {
+  max-width: 67%;
+}
+.jeeDash .hero #reason {
+  min-height: 2.9em;
+}
+.jeeDash .hero .copy {
+  min-width: 0;
+}
+.jeeDash .foot span {
+  min-width: 0;
+}
+.jeeDash .sheet .line {
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .jeeDash .hero h2 {
+    max-width: 100%;
+  }
+  .jeeDash .hero .ride {
+    max-height: 43%;
+  }
+  .jeeDash .actions {
+    row-gap: 4px;
+  }
+}
+
+.jeeDash .accountLink {
+  font-size: 14px;
+  gap: 8px;
+  background: #fffef9;
+  border: 1px solid #d8dcd0;
+  border-radius: 11px;
+  padding: 0 13px;
+}
+.jeeDash .profile span {
+  overflow-wrap: anywhere;
+}
+.jeeDash .hero h2 {
+  max-width: 61%;
+  text-wrap: balance;
+}
+.jeeDash .grid .hero .actions {
+  max-width: 65%;
+}
+.jeeDash #meta {
+  max-width: 63%;
+}
+.jeeDash .preview small {
+  margin-top: 10px;
+}
+.jeeDash .line strong {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .jeeDash .grid .hero .actions {
+    max-width: 100%;
+  }
+  .jeeDash .hero h2 {
+    max-width: 68%;
+  }
+  .jeeDash #meta {
+    max-width: 70%;
+  }
+}
+@media (max-width: 760px) {
+  .jeeDash .hero h2 {
+    max-width: 100%;
+  }
+  .jeeDash #meta {
+    max-width: 100%;
+  }
+  .jeeDash .accountLink {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 480px) {
+  .jeeDash .ride {
+    bottom: 20%;
+    max-height: 38%;
+  }
+  .jeeDash #meta {
+    max-width: 72%;
+  }
+  .jeeDash .accountLink svg {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  .jeeDash .actions button {
+    font-size: 12px;
+  }
+  .jeeDash .hero .ride {
+    bottom: 23%;
+  }
+}
+
+.jeeDash #performance b{white-space:nowrap;flex-shrink:0}
+.jeeDash #performance span:nth-child(2){min-width:0}
+.jeeDash #performance .blocks{flex-shrink:0}
+@media(max-width:480px){.jeeDash #meta{max-width:65%}.jeeDash .actions{position:relative}}

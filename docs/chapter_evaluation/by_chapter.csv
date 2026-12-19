@@ -1,0 +1,541 @@
+method,id,name,support,predicted,correct,f1
+stored,1,"Sets, Relations and Functions",2,11,0,0.0
+stored,2,Complex Numbers and Quadratic Equations,3,1,0,0.0
+stored,3,Matrices and Determinants,5,1,1,0.3333333333333333
+stored,4,Permutations and Combinations,5,0,0,0.0
+stored,5,Binomial Theorem and its Simple Applications,3,1,1,0.5
+stored,6,Sequence and Series,2,0,0,0.0
+stored,7,"Limit, Continuity and Differentiability",5,0,0,0.0
+stored,8,Integral Calculus,6,2,2,0.5
+stored,9,Differential Equations,0,0,0,0
+stored,10,Co-ordinate Geometry,12,9,7,0.6666666666666666
+stored,11,Three Dimensional Geometry,1,0,0,0.0
+stored,12,Vector Algebra,1,2,1,0.6666666666666666
+stored,13,Statistics and Probability,1,0,0,0.0
+stored,14,Trigonometry,1,1,0,0.0
+stored,15,Units and Measurements,1,23,1,0.08333333333333333
+stored,16,Kinematics,9,6,3,0.4
+stored,17,Laws of Motion,2,3,1,0.4
+stored,18,"Work, Energy and Power",2,4,0,0.0
+stored,19,Rotational Motion,4,1,1,0.4
+stored,20,Gravitation,1,1,1,1.0
+stored,21,Properties of Solids and Liquids,3,1,1,0.5
+stored,22,Thermodynamics,1,0,0,0.0
+stored,23,Kinetic Theory of Gases,0,0,0,0
+stored,24,Oscillations and Waves,2,1,0,0.0
+stored,25,Electrostatics,1,2,1,0.6666666666666666
+stored,26,Current Electricity,1,2,0,0.0
+stored,27,Magnetic Effects of Current and Magnetism,4,6,4,0.8
+stored,28,Electromagnetic Induction and Alternating Currents,2,0,0,0.0
+stored,29,Electromagnetic Waves,3,2,2,0.8
+stored,30,Optics,4,0,0,0.0
+stored,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+stored,32,Atoms and Nuclei,6,3,3,0.6666666666666666
+stored,33,Electronic Devices,3,1,1,0.5
+stored,34,Experimental Skills,0,1,0,0.0
+stored,35,Some Basic Concepts in Chemistry,2,34,1,0.05555555555555555
+stored,36,Atomic Structure,3,0,0,0.0
+stored,37,Chemical Bonding and Molecular Structure,6,4,3,0.6
+stored,38,Chemical Thermodynamics,2,1,1,0.6666666666666666
+stored,39,Solutions,1,7,1,0.25
+stored,40,Equilibrium,2,2,1,0.5
+stored,41,Redox Reactions and Electrochemistry,3,1,0,0.0
+stored,42,Chemical Kinetics,4,1,0,0.0
+stored,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+stored,44,p-Block Elements,6,4,1,0.2
+stored,45,d- and f-Block Elements,0,0,0,0
+stored,46,Coordination Compounds,2,1,1,0.6666666666666666
+stored,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+stored,48,Some Basic Principles of Organic Chemistry,1,0,0,0.0
+stored,49,Hydrocarbons,1,0,0,0.0
+stored,50,Organic Compounds Containing Halogens,1,0,0,0.0
+stored,51,Organic Compounds Containing Oxygen,7,2,1,0.2222222222222222
+stored,52,Organic Compounds Containing Nitrogen,0,0,0,0
+stored,53,Biomolecules,2,2,0,0.0
+stored,54,Principles Related to Practical Chemistry,3,0,0,0.0
+rules_known_subject,1,"Sets, Relations and Functions",2,20,2,0.18181818181818182
+rules_known_subject,2,Complex Numbers and Quadratic Equations,3,3,2,0.6666666666666666
+rules_known_subject,3,Matrices and Determinants,5,1,1,0.3333333333333333
+rules_known_subject,4,Permutations and Combinations,5,1,1,0.3333333333333333
+rules_known_subject,5,Binomial Theorem and its Simple Applications,3,1,1,0.5
+rules_known_subject,6,Sequence and Series,2,0,0,0.0
+rules_known_subject,7,"Limit, Continuity and Differentiability",5,1,1,0.3333333333333333
+rules_known_subject,8,Integral Calculus,6,3,3,0.6666666666666666
+rules_known_subject,9,Differential Equations,0,0,0,0
+rules_known_subject,10,Co-ordinate Geometry,12,10,9,0.8181818181818182
+rules_known_subject,11,Three Dimensional Geometry,1,0,0,0.0
+rules_known_subject,12,Vector Algebra,1,1,1,1.0
+rules_known_subject,13,Statistics and Probability,1,1,1,1.0
+rules_known_subject,14,Trigonometry,1,5,0,0.0
+rules_known_subject,15,Units and Measurements,1,11,1,0.16666666666666666
+rules_known_subject,16,Kinematics,9,7,4,0.5
+rules_known_subject,17,Laws of Motion,2,2,1,0.5
+rules_known_subject,18,"Work, Energy and Power",2,4,0,0.0
+rules_known_subject,19,Rotational Motion,4,2,2,0.6666666666666666
+rules_known_subject,20,Gravitation,1,1,1,1.0
+rules_known_subject,21,Properties of Solids and Liquids,3,1,1,0.5
+rules_known_subject,22,Thermodynamics,1,0,0,0.0
+rules_known_subject,23,Kinetic Theory of Gases,0,1,0,0.0
+rules_known_subject,24,Oscillations and Waves,2,1,0,0.0
+rules_known_subject,25,Electrostatics,1,2,1,0.6666666666666666
+rules_known_subject,26,Current Electricity,1,2,0,0.0
+rules_known_subject,27,Magnetic Effects of Current and Magnetism,4,6,4,0.8
+rules_known_subject,28,Electromagnetic Induction and Alternating Currents,2,1,1,0.6666666666666666
+rules_known_subject,29,Electromagnetic Waves,3,2,2,0.8
+rules_known_subject,30,Optics,4,1,1,0.4
+rules_known_subject,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+rules_known_subject,32,Atoms and Nuclei,6,3,3,0.6666666666666666
+rules_known_subject,33,Electronic Devices,3,2,2,0.8
+rules_known_subject,34,Experimental Skills,0,1,0,0.0
+rules_known_subject,35,Some Basic Concepts in Chemistry,2,19,1,0.09523809523809523
+rules_known_subject,36,Atomic Structure,3,1,1,0.5
+rules_known_subject,37,Chemical Bonding and Molecular Structure,6,6,4,0.6666666666666666
+rules_known_subject,38,Chemical Thermodynamics,2,1,1,0.6666666666666666
+rules_known_subject,39,Solutions,1,3,1,0.5
+rules_known_subject,40,Equilibrium,2,2,1,0.5
+rules_known_subject,41,Redox Reactions and Electrochemistry,3,1,0,0.0
+rules_known_subject,42,Chemical Kinetics,4,1,0,0.0
+rules_known_subject,43,Classification of Elements and Periodicity in Properties,1,1,1,1.0
+rules_known_subject,44,p-Block Elements,6,6,2,0.3333333333333333
+rules_known_subject,45,d- and f-Block Elements,0,1,0,0.0
+rules_known_subject,46,Coordination Compounds,2,1,1,0.6666666666666666
+rules_known_subject,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+rules_known_subject,48,Some Basic Principles of Organic Chemistry,1,1,1,1.0
+rules_known_subject,49,Hydrocarbons,1,0,0,0.0
+rules_known_subject,50,Organic Compounds Containing Halogens,1,0,0,0.0
+rules_known_subject,51,Organic Compounds Containing Oxygen,7,2,1,0.2222222222222222
+rules_known_subject,52,Organic Compounds Containing Nitrogen,0,0,0,0
+rules_known_subject,53,Biomolecules,2,1,0,0.0
+rules_known_subject,54,Principles Related to Practical Chemistry,3,0,0,0.0
+tfidf,1,"Sets, Relations and Functions",2,0,0,0.0
+tfidf,2,Complex Numbers and Quadratic Equations,3,0,0,0.0
+tfidf,3,Matrices and Determinants,5,0,0,0.0
+tfidf,4,Permutations and Combinations,5,8,0,0.0
+tfidf,5,Binomial Theorem and its Simple Applications,3,1,1,0.5
+tfidf,6,Sequence and Series,2,3,0,0.0
+tfidf,7,"Limit, Continuity and Differentiability",5,0,0,0.0
+tfidf,8,Integral Calculus,6,0,0,0.0
+tfidf,9,Differential Equations,0,2,0,0.0
+tfidf,10,Co-ordinate Geometry,12,5,4,0.47058823529411764
+tfidf,11,Three Dimensional Geometry,1,1,0,0.0
+tfidf,12,Vector Algebra,1,0,0,0.0
+tfidf,13,Statistics and Probability,1,0,0,0.0
+tfidf,14,Trigonometry,1,0,0,0.0
+tfidf,15,Units and Measurements,1,2,1,0.6666666666666666
+tfidf,16,Kinematics,9,1,1,0.2
+tfidf,17,Laws of Motion,2,0,0,0.0
+tfidf,18,"Work, Energy and Power",2,0,0,0.0
+tfidf,19,Rotational Motion,4,0,0,0.0
+tfidf,20,Gravitation,1,0,0,0.0
+tfidf,21,Properties of Solids and Liquids,3,0,0,0.0
+tfidf,22,Thermodynamics,1,0,0,0.0
+tfidf,23,Kinetic Theory of Gases,0,1,0,0.0
+tfidf,24,Oscillations and Waves,2,1,1,0.6666666666666666
+tfidf,25,Electrostatics,1,1,1,1.0
+tfidf,26,Current Electricity,1,1,0,0.0
+tfidf,27,Magnetic Effects of Current and Magnetism,4,4,3,0.75
+tfidf,28,Electromagnetic Induction and Alternating Currents,2,0,0,0.0
+tfidf,29,Electromagnetic Waves,3,0,0,0.0
+tfidf,30,Optics,4,0,0,0.0
+tfidf,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+tfidf,32,Atoms and Nuclei,6,0,0,0.0
+tfidf,33,Electronic Devices,3,2,1,0.4
+tfidf,34,Experimental Skills,0,79,0,0.0
+tfidf,35,Some Basic Concepts in Chemistry,2,0,0,0.0
+tfidf,36,Atomic Structure,3,3,0,0.0
+tfidf,37,Chemical Bonding and Molecular Structure,6,2,2,0.5
+tfidf,38,Chemical Thermodynamics,2,2,1,0.5
+tfidf,39,Solutions,1,0,0,0.0
+tfidf,40,Equilibrium,2,0,0,0.0
+tfidf,41,Redox Reactions and Electrochemistry,3,0,0,0.0
+tfidf,42,Chemical Kinetics,4,1,0,0.0
+tfidf,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+tfidf,44,p-Block Elements,6,3,1,0.2222222222222222
+tfidf,45,d- and f-Block Elements,0,0,0,0
+tfidf,46,Coordination Compounds,2,0,0,0.0
+tfidf,47,Purification and Characterisation of Organic Compounds,0,1,0,0.0
+tfidf,48,Some Basic Principles of Organic Chemistry,1,1,0,0.0
+tfidf,49,Hydrocarbons,1,0,0,0.0
+tfidf,50,Organic Compounds Containing Halogens,1,4,0,0.0
+tfidf,51,Organic Compounds Containing Oxygen,7,1,1,0.25
+tfidf,52,Organic Compounds Containing Nitrogen,0,0,0,0
+tfidf,53,Biomolecules,2,1,1,0.6666666666666666
+tfidf,54,Principles Related to Practical Chemistry,3,13,0,0.0
+tfidf_known_subject,1,"Sets, Relations and Functions",2,1,0,0.0
+tfidf_known_subject,2,Complex Numbers and Quadratic Equations,3,3,1,0.3333333333333333
+tfidf_known_subject,3,Matrices and Determinants,5,0,0,0.0
+tfidf_known_subject,4,Permutations and Combinations,5,6,0,0.0
+tfidf_known_subject,5,Binomial Theorem and its Simple Applications,3,1,1,0.5
+tfidf_known_subject,6,Sequence and Series,2,0,0,0.0
+tfidf_known_subject,7,"Limit, Continuity and Differentiability",5,1,0,0.0
+tfidf_known_subject,8,Integral Calculus,6,3,3,0.6666666666666666
+tfidf_known_subject,9,Differential Equations,0,5,0,0.0
+tfidf_known_subject,10,Co-ordinate Geometry,12,24,8,0.4444444444444444
+tfidf_known_subject,11,Three Dimensional Geometry,1,3,0,0.0
+tfidf_known_subject,12,Vector Algebra,1,0,0,0.0
+tfidf_known_subject,13,Statistics and Probability,1,0,0,0.0
+tfidf_known_subject,14,Trigonometry,1,0,0,0.0
+tfidf_known_subject,15,Units and Measurements,1,1,1,1.0
+tfidf_known_subject,16,Kinematics,9,1,1,0.2
+tfidf_known_subject,17,Laws of Motion,2,0,0,0.0
+tfidf_known_subject,18,"Work, Energy and Power",2,0,0,0.0
+tfidf_known_subject,19,Rotational Motion,4,0,0,0.0
+tfidf_known_subject,20,Gravitation,1,0,0,0.0
+tfidf_known_subject,21,Properties of Solids and Liquids,3,0,0,0.0
+tfidf_known_subject,22,Thermodynamics,1,0,0,0.0
+tfidf_known_subject,23,Kinetic Theory of Gases,0,1,0,0.0
+tfidf_known_subject,24,Oscillations and Waves,2,2,1,0.5
+tfidf_known_subject,25,Electrostatics,1,1,1,1.0
+tfidf_known_subject,26,Current Electricity,1,1,0,0.0
+tfidf_known_subject,27,Magnetic Effects of Current and Magnetism,4,3,3,0.8571428571428571
+tfidf_known_subject,28,Electromagnetic Induction and Alternating Currents,2,0,0,0.0
+tfidf_known_subject,29,Electromagnetic Waves,3,0,0,0.0
+tfidf_known_subject,30,Optics,4,0,0,0.0
+tfidf_known_subject,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+tfidf_known_subject,32,Atoms and Nuclei,6,1,1,0.2857142857142857
+tfidf_known_subject,33,Electronic Devices,3,2,1,0.4
+tfidf_known_subject,34,Experimental Skills,0,37,0,0.0
+tfidf_known_subject,35,Some Basic Concepts in Chemistry,2,2,1,0.5
+tfidf_known_subject,36,Atomic Structure,3,5,2,0.5
+tfidf_known_subject,37,Chemical Bonding and Molecular Structure,6,2,2,0.5
+tfidf_known_subject,38,Chemical Thermodynamics,2,2,1,0.5
+tfidf_known_subject,39,Solutions,1,1,1,1.0
+tfidf_known_subject,40,Equilibrium,2,2,1,0.5
+tfidf_known_subject,41,Redox Reactions and Electrochemistry,3,0,0,0.0
+tfidf_known_subject,42,Chemical Kinetics,4,1,0,0.0
+tfidf_known_subject,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+tfidf_known_subject,44,p-Block Elements,6,2,1,0.25
+tfidf_known_subject,45,d- and f-Block Elements,0,1,0,0.0
+tfidf_known_subject,46,Coordination Compounds,2,0,0,0.0
+tfidf_known_subject,47,Purification and Characterisation of Organic Compounds,0,1,0,0.0
+tfidf_known_subject,48,Some Basic Principles of Organic Chemistry,1,0,0,0.0
+tfidf_known_subject,49,Hydrocarbons,1,0,0,0.0
+tfidf_known_subject,50,Organic Compounds Containing Halogens,1,3,0,0.0
+tfidf_known_subject,51,Organic Compounds Containing Oxygen,7,1,1,0.25
+tfidf_known_subject,52,Organic Compounds Containing Nitrogen,0,0,0,0
+tfidf_known_subject,53,Biomolecules,2,1,1,0.6666666666666666
+tfidf_known_subject,54,Principles Related to Practical Chemistry,3,23,2,0.15384615384615385
+semantic,1,"Sets, Relations and Functions",2,0,0,0.0
+semantic,2,Complex Numbers and Quadratic Equations,3,3,2,0.6666666666666666
+semantic,3,Matrices and Determinants,5,0,0,0.0
+semantic,4,Permutations and Combinations,5,6,5,0.9090909090909091
+semantic,5,Binomial Theorem and its Simple Applications,3,9,1,0.16666666666666666
+semantic,6,Sequence and Series,2,6,0,0.0
+semantic,7,"Limit, Continuity and Differentiability",5,2,1,0.2857142857142857
+semantic,8,Integral Calculus,6,1,1,0.2857142857142857
+semantic,9,Differential Equations,0,1,0,0.0
+semantic,10,Co-ordinate Geometry,12,11,7,0.6086956521739131
+semantic,11,Three Dimensional Geometry,1,0,0,0.0
+semantic,12,Vector Algebra,1,4,1,0.4
+semantic,13,Statistics and Probability,1,0,0,0.0
+semantic,14,Trigonometry,1,4,0,0.0
+semantic,15,Units and Measurements,1,1,1,1.0
+semantic,16,Kinematics,9,2,2,0.36363636363636365
+semantic,17,Laws of Motion,2,2,1,0.5
+semantic,18,"Work, Energy and Power",2,1,1,0.6666666666666666
+semantic,19,Rotational Motion,4,8,4,0.6666666666666666
+semantic,20,Gravitation,1,4,1,0.4
+semantic,21,Properties of Solids and Liquids,3,1,1,0.5
+semantic,22,Thermodynamics,1,0,0,0.0
+semantic,23,Kinetic Theory of Gases,0,1,0,0.0
+semantic,24,Oscillations and Waves,2,2,2,1.0
+semantic,25,Electrostatics,1,3,1,0.5
+semantic,26,Current Electricity,1,2,1,0.6666666666666666
+semantic,27,Magnetic Effects of Current and Magnetism,4,4,4,1.0
+semantic,28,Electromagnetic Induction and Alternating Currents,2,4,2,0.6666666666666666
+semantic,29,Electromagnetic Waves,3,1,0,0.0
+semantic,30,Optics,4,4,4,1.0
+semantic,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+semantic,32,Atoms and Nuclei,6,1,1,0.2857142857142857
+semantic,33,Electronic Devices,3,2,2,0.8
+semantic,34,Experimental Skills,0,2,0,0.0
+semantic,35,Some Basic Concepts in Chemistry,2,0,0,0.0
+semantic,36,Atomic Structure,3,7,2,0.4
+semantic,37,Chemical Bonding and Molecular Structure,6,4,3,0.6
+semantic,38,Chemical Thermodynamics,2,2,1,0.5
+semantic,39,Solutions,1,3,1,0.5
+semantic,40,Equilibrium,2,0,0,0.0
+semantic,41,Redox Reactions and Electrochemistry,3,0,0,0.0
+semantic,42,Chemical Kinetics,4,6,2,0.4
+semantic,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+semantic,44,p-Block Elements,6,1,0,0.0
+semantic,45,d- and f-Block Elements,0,4,0,0.0
+semantic,46,Coordination Compounds,2,1,1,0.6666666666666666
+semantic,47,Purification and Characterisation of Organic Compounds,0,6,0,0.0
+semantic,48,Some Basic Principles of Organic Chemistry,1,8,1,0.2222222222222222
+semantic,49,Hydrocarbons,1,3,0,0.0
+semantic,50,Organic Compounds Containing Halogens,1,0,0,0.0
+semantic,51,Organic Compounds Containing Oxygen,7,2,2,0.4444444444444444
+semantic,52,Organic Compounds Containing Nitrogen,0,0,0,0
+semantic,53,Biomolecules,2,2,2,1.0
+semantic,54,Principles Related to Practical Chemistry,3,3,0,0.0
+semantic_known_subject,1,"Sets, Relations and Functions",2,0,0,0.0
+semantic_known_subject,2,Complex Numbers and Quadratic Equations,3,3,2,0.6666666666666666
+semantic_known_subject,3,Matrices and Determinants,5,0,0,0.0
+semantic_known_subject,4,Permutations and Combinations,5,6,5,0.9090909090909091
+semantic_known_subject,5,Binomial Theorem and its Simple Applications,3,9,1,0.16666666666666666
+semantic_known_subject,6,Sequence and Series,2,6,0,0.0
+semantic_known_subject,7,"Limit, Continuity and Differentiability",5,2,1,0.2857142857142857
+semantic_known_subject,8,Integral Calculus,6,1,1,0.2857142857142857
+semantic_known_subject,9,Differential Equations,0,1,0,0.0
+semantic_known_subject,10,Co-ordinate Geometry,12,11,7,0.6086956521739131
+semantic_known_subject,11,Three Dimensional Geometry,1,0,0,0.0
+semantic_known_subject,12,Vector Algebra,1,4,1,0.4
+semantic_known_subject,13,Statistics and Probability,1,0,0,0.0
+semantic_known_subject,14,Trigonometry,1,4,0,0.0
+semantic_known_subject,15,Units and Measurements,1,1,1,1.0
+semantic_known_subject,16,Kinematics,9,2,2,0.36363636363636365
+semantic_known_subject,17,Laws of Motion,2,2,1,0.5
+semantic_known_subject,18,"Work, Energy and Power",2,1,1,0.6666666666666666
+semantic_known_subject,19,Rotational Motion,4,8,4,0.6666666666666666
+semantic_known_subject,20,Gravitation,1,4,1,0.4
+semantic_known_subject,21,Properties of Solids and Liquids,3,1,1,0.5
+semantic_known_subject,22,Thermodynamics,1,1,1,1.0
+semantic_known_subject,23,Kinetic Theory of Gases,0,1,0,0.0
+semantic_known_subject,24,Oscillations and Waves,2,2,2,1.0
+semantic_known_subject,25,Electrostatics,1,4,1,0.4
+semantic_known_subject,26,Current Electricity,1,2,1,0.6666666666666666
+semantic_known_subject,27,Magnetic Effects of Current and Magnetism,4,4,4,1.0
+semantic_known_subject,28,Electromagnetic Induction and Alternating Currents,2,4,2,0.6666666666666666
+semantic_known_subject,29,Electromagnetic Waves,3,1,0,0.0
+semantic_known_subject,30,Optics,4,4,4,1.0
+semantic_known_subject,31,Dual Nature of Matter and Radiation,1,1,1,1.0
+semantic_known_subject,32,Atoms and Nuclei,6,3,3,0.6666666666666666
+semantic_known_subject,33,Electronic Devices,3,2,2,0.8
+semantic_known_subject,34,Experimental Skills,0,2,0,0.0
+semantic_known_subject,35,Some Basic Concepts in Chemistry,2,0,0,0.0
+semantic_known_subject,36,Atomic Structure,3,3,2,0.6666666666666666
+semantic_known_subject,37,Chemical Bonding and Molecular Structure,6,4,3,0.6
+semantic_known_subject,38,Chemical Thermodynamics,2,1,1,0.6666666666666666
+semantic_known_subject,39,Solutions,1,3,1,0.5
+semantic_known_subject,40,Equilibrium,2,0,0,0.0
+semantic_known_subject,41,Redox Reactions and Electrochemistry,3,0,0,0.0
+semantic_known_subject,42,Chemical Kinetics,4,6,2,0.4
+semantic_known_subject,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+semantic_known_subject,44,p-Block Elements,6,1,0,0.0
+semantic_known_subject,45,d- and f-Block Elements,0,4,0,0.0
+semantic_known_subject,46,Coordination Compounds,2,1,1,0.6666666666666666
+semantic_known_subject,47,Purification and Characterisation of Organic Compounds,0,6,0,0.0
+semantic_known_subject,48,Some Basic Principles of Organic Chemistry,1,8,1,0.2222222222222222
+semantic_known_subject,49,Hydrocarbons,1,3,0,0.0
+semantic_known_subject,50,Organic Compounds Containing Halogens,1,0,0,0.0
+semantic_known_subject,51,Organic Compounds Containing Oxygen,7,2,2,0.4444444444444444
+semantic_known_subject,52,Organic Compounds Containing Nitrogen,0,0,0,0
+semantic_known_subject,53,Biomolecules,2,2,2,1.0
+semantic_known_subject,54,Principles Related to Practical Chemistry,3,3,0,0.0
+fitted_semantic,1,"Sets, Relations and Functions",2,1,0,0.0
+fitted_semantic,2,Complex Numbers and Quadratic Equations,3,0,0,0.0
+fitted_semantic,3,Matrices and Determinants,5,7,4,0.6666666666666666
+fitted_semantic,4,Permutations and Combinations,5,5,5,1.0
+fitted_semantic,5,Binomial Theorem and its Simple Applications,3,1,0,0.0
+fitted_semantic,6,Sequence and Series,2,0,0,0.0
+fitted_semantic,7,"Limit, Continuity and Differentiability",5,5,3,0.6
+fitted_semantic,8,Integral Calculus,6,8,3,0.42857142857142855
+fitted_semantic,9,Differential Equations,0,0,0,0
+fitted_semantic,10,Co-ordinate Geometry,12,24,12,0.6666666666666666
+fitted_semantic,11,Three Dimensional Geometry,1,0,0,0.0
+fitted_semantic,12,Vector Algebra,1,0,0,0.0
+fitted_semantic,13,Statistics and Probability,1,0,0,0.0
+fitted_semantic,14,Trigonometry,1,0,0,0.0
+fitted_semantic,15,Units and Measurements,1,0,0,0.0
+fitted_semantic,16,Kinematics,9,19,8,0.5714285714285714
+fitted_semantic,17,Laws of Motion,2,0,0,0.0
+fitted_semantic,18,"Work, Energy and Power",2,0,0,0.0
+fitted_semantic,19,Rotational Motion,4,3,2,0.5714285714285714
+fitted_semantic,20,Gravitation,1,0,0,0.0
+fitted_semantic,21,Properties of Solids and Liquids,3,3,2,0.6666666666666666
+fitted_semantic,22,Thermodynamics,1,0,0,0.0
+fitted_semantic,23,Kinetic Theory of Gases,0,0,0,0
+fitted_semantic,24,Oscillations and Waves,2,1,0,0.0
+fitted_semantic,25,Electrostatics,1,0,0,0.0
+fitted_semantic,26,Current Electricity,1,0,0,0.0
+fitted_semantic,27,Magnetic Effects of Current and Magnetism,4,6,4,0.8
+fitted_semantic,28,Electromagnetic Induction and Alternating Currents,2,1,1,0.6666666666666666
+fitted_semantic,29,Electromagnetic Waves,3,0,0,0.0
+fitted_semantic,30,Optics,4,4,4,1.0
+fitted_semantic,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+fitted_semantic,32,Atoms and Nuclei,6,9,5,0.6666666666666666
+fitted_semantic,33,Electronic Devices,3,4,3,0.8571428571428571
+fitted_semantic,34,Experimental Skills,0,0,0,0
+fitted_semantic,35,Some Basic Concepts in Chemistry,2,0,0,0.0
+fitted_semantic,36,Atomic Structure,3,2,0,0.0
+fitted_semantic,37,Chemical Bonding and Molecular Structure,6,7,3,0.46153846153846156
+fitted_semantic,38,Chemical Thermodynamics,2,2,0,0.0
+fitted_semantic,39,Solutions,1,0,0,0.0
+fitted_semantic,40,Equilibrium,2,0,0,0.0
+fitted_semantic,41,Redox Reactions and Electrochemistry,3,1,0,0.0
+fitted_semantic,42,Chemical Kinetics,4,2,2,0.6666666666666666
+fitted_semantic,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+fitted_semantic,44,p-Block Elements,6,11,3,0.35294117647058826
+fitted_semantic,45,d- and f-Block Elements,0,0,0,0
+fitted_semantic,46,Coordination Compounds,2,0,0,0.0
+fitted_semantic,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+fitted_semantic,48,Some Basic Principles of Organic Chemistry,1,0,0,0.0
+fitted_semantic,49,Hydrocarbons,1,0,0,0.0
+fitted_semantic,50,Organic Compounds Containing Halogens,1,0,0,0.0
+fitted_semantic,51,Organic Compounds Containing Oxygen,7,17,5,0.4166666666666667
+fitted_semantic,52,Organic Compounds Containing Nitrogen,0,0,0,0
+fitted_semantic,53,Biomolecules,2,0,0,0.0
+fitted_semantic,54,Principles Related to Practical Chemistry,3,1,0,0.0
+fitted_semantic_known_subject,1,"Sets, Relations and Functions",2,1,0,0.0
+fitted_semantic_known_subject,2,Complex Numbers and Quadratic Equations,3,0,0,0.0
+fitted_semantic_known_subject,3,Matrices and Determinants,5,7,4,0.6666666666666666
+fitted_semantic_known_subject,4,Permutations and Combinations,5,5,5,1.0
+fitted_semantic_known_subject,5,Binomial Theorem and its Simple Applications,3,1,0,0.0
+fitted_semantic_known_subject,6,Sequence and Series,2,0,0,0.0
+fitted_semantic_known_subject,7,"Limit, Continuity and Differentiability",5,4,3,0.6666666666666666
+fitted_semantic_known_subject,8,Integral Calculus,6,8,3,0.42857142857142855
+fitted_semantic_known_subject,9,Differential Equations,0,0,0,0
+fitted_semantic_known_subject,10,Co-ordinate Geometry,12,21,12,0.7272727272727273
+fitted_semantic_known_subject,11,Three Dimensional Geometry,1,0,0,0.0
+fitted_semantic_known_subject,12,Vector Algebra,1,0,0,0.0
+fitted_semantic_known_subject,13,Statistics and Probability,1,0,0,0.0
+fitted_semantic_known_subject,14,Trigonometry,1,0,0,0.0
+fitted_semantic_known_subject,15,Units and Measurements,1,0,0,0.0
+fitted_semantic_known_subject,16,Kinematics,9,17,8,0.6153846153846154
+fitted_semantic_known_subject,17,Laws of Motion,2,0,0,0.0
+fitted_semantic_known_subject,18,"Work, Energy and Power",2,1,0,0.0
+fitted_semantic_known_subject,19,Rotational Motion,4,3,2,0.5714285714285714
+fitted_semantic_known_subject,20,Gravitation,1,1,0,0.0
+fitted_semantic_known_subject,21,Properties of Solids and Liquids,3,2,2,0.8
+fitted_semantic_known_subject,22,Thermodynamics,1,0,0,0.0
+fitted_semantic_known_subject,23,Kinetic Theory of Gases,0,0,0,0
+fitted_semantic_known_subject,24,Oscillations and Waves,2,1,0,0.0
+fitted_semantic_known_subject,25,Electrostatics,1,0,0,0.0
+fitted_semantic_known_subject,26,Current Electricity,1,0,0,0.0
+fitted_semantic_known_subject,27,Magnetic Effects of Current and Magnetism,4,6,4,0.8
+fitted_semantic_known_subject,28,Electromagnetic Induction and Alternating Currents,2,1,1,0.6666666666666666
+fitted_semantic_known_subject,29,Electromagnetic Waves,3,0,0,0.0
+fitted_semantic_known_subject,30,Optics,4,4,4,1.0
+fitted_semantic_known_subject,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+fitted_semantic_known_subject,32,Atoms and Nuclei,6,10,6,0.75
+fitted_semantic_known_subject,33,Electronic Devices,3,4,3,0.8571428571428571
+fitted_semantic_known_subject,34,Experimental Skills,0,0,0,0
+fitted_semantic_known_subject,35,Some Basic Concepts in Chemistry,2,0,0,0.0
+fitted_semantic_known_subject,36,Atomic Structure,3,2,2,0.8
+fitted_semantic_known_subject,37,Chemical Bonding and Molecular Structure,6,8,4,0.5714285714285714
+fitted_semantic_known_subject,38,Chemical Thermodynamics,2,1,0,0.0
+fitted_semantic_known_subject,39,Solutions,1,1,0,0.0
+fitted_semantic_known_subject,40,Equilibrium,2,0,0,0.0
+fitted_semantic_known_subject,41,Redox Reactions and Electrochemistry,3,1,0,0.0
+fitted_semantic_known_subject,42,Chemical Kinetics,4,2,2,0.6666666666666666
+fitted_semantic_known_subject,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+fitted_semantic_known_subject,44,p-Block Elements,6,12,3,0.3333333333333333
+fitted_semantic_known_subject,45,d- and f-Block Elements,0,0,0,0
+fitted_semantic_known_subject,46,Coordination Compounds,2,0,0,0.0
+fitted_semantic_known_subject,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+fitted_semantic_known_subject,48,Some Basic Principles of Organic Chemistry,1,0,0,0.0
+fitted_semantic_known_subject,49,Hydrocarbons,1,0,0,0.0
+fitted_semantic_known_subject,50,Organic Compounds Containing Halogens,1,0,0,0.0
+fitted_semantic_known_subject,51,Organic Compounds Containing Oxygen,7,18,5,0.4
+fitted_semantic_known_subject,52,Organic Compounds Containing Nitrogen,0,0,0,0
+fitted_semantic_known_subject,53,Biomolecules,2,1,0,0.0
+fitted_semantic_known_subject,54,Principles Related to Practical Chemistry,3,1,0,0.0
+fitted_tfidf,1,"Sets, Relations and Functions",2,1,0,0.0
+fitted_tfidf,2,Complex Numbers and Quadratic Equations,3,0,0,0.0
+fitted_tfidf,3,Matrices and Determinants,5,4,3,0.6666666666666666
+fitted_tfidf,4,Permutations and Combinations,5,1,1,0.3333333333333333
+fitted_tfidf,5,Binomial Theorem and its Simple Applications,3,4,0,0.0
+fitted_tfidf,6,Sequence and Series,2,0,0,0.0
+fitted_tfidf,7,"Limit, Continuity and Differentiability",5,3,0,0.0
+fitted_tfidf,8,Integral Calculus,6,19,4,0.32
+fitted_tfidf,9,Differential Equations,0,0,0,0
+fitted_tfidf,10,Co-ordinate Geometry,12,23,6,0.34285714285714286
+fitted_tfidf,11,Three Dimensional Geometry,1,1,0,0.0
+fitted_tfidf,12,Vector Algebra,1,1,0,0.0
+fitted_tfidf,13,Statistics and Probability,1,0,0,0.0
+fitted_tfidf,14,Trigonometry,1,1,0,0.0
+fitted_tfidf,15,Units and Measurements,1,0,0,0.0
+fitted_tfidf,16,Kinematics,9,14,4,0.34782608695652173
+fitted_tfidf,17,Laws of Motion,2,0,0,0.0
+fitted_tfidf,18,"Work, Energy and Power",2,1,0,0.0
+fitted_tfidf,19,Rotational Motion,4,2,0,0.0
+fitted_tfidf,20,Gravitation,1,0,0,0.0
+fitted_tfidf,21,Properties of Solids and Liquids,3,4,2,0.5714285714285714
+fitted_tfidf,22,Thermodynamics,1,0,0,0.0
+fitted_tfidf,23,Kinetic Theory of Gases,0,0,0,0
+fitted_tfidf,24,Oscillations and Waves,2,0,0,0.0
+fitted_tfidf,25,Electrostatics,1,0,0,0.0
+fitted_tfidf,26,Current Electricity,1,0,0,0.0
+fitted_tfidf,27,Magnetic Effects of Current and Magnetism,4,8,3,0.5
+fitted_tfidf,28,Electromagnetic Induction and Alternating Currents,2,1,1,0.6666666666666666
+fitted_tfidf,29,Electromagnetic Waves,3,1,0,0.0
+fitted_tfidf,30,Optics,4,0,0,0.0
+fitted_tfidf,31,Dual Nature of Matter and Radiation,1,0,0,0.0
+fitted_tfidf,32,Atoms and Nuclei,6,8,1,0.14285714285714285
+fitted_tfidf,33,Electronic Devices,3,3,2,0.6666666666666666
+fitted_tfidf,34,Experimental Skills,0,0,0,0
+fitted_tfidf,35,Some Basic Concepts in Chemistry,2,1,0,0.0
+fitted_tfidf,36,Atomic Structure,3,3,0,0.0
+fitted_tfidf,37,Chemical Bonding and Molecular Structure,6,6,4,0.6666666666666666
+fitted_tfidf,38,Chemical Thermodynamics,2,2,0,0.0
+fitted_tfidf,39,Solutions,1,0,0,0.0
+fitted_tfidf,40,Equilibrium,2,1,0,0.0
+fitted_tfidf,41,Redox Reactions and Electrochemistry,3,2,0,0.0
+fitted_tfidf,42,Chemical Kinetics,4,1,0,0.0
+fitted_tfidf,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+fitted_tfidf,44,p-Block Elements,6,9,1,0.13333333333333333
+fitted_tfidf,45,d- and f-Block Elements,0,0,0,0
+fitted_tfidf,46,Coordination Compounds,2,0,0,0.0
+fitted_tfidf,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+fitted_tfidf,48,Some Basic Principles of Organic Chemistry,1,1,0,0.0
+fitted_tfidf,49,Hydrocarbons,1,0,0,0.0
+fitted_tfidf,50,Organic Compounds Containing Halogens,1,1,0,0.0
+fitted_tfidf,51,Organic Compounds Containing Oxygen,7,15,3,0.2727272727272727
+fitted_tfidf,52,Organic Compounds Containing Nitrogen,0,0,0,0
+fitted_tfidf,53,Biomolecules,2,0,0,0.0
+fitted_tfidf,54,Principles Related to Practical Chemistry,3,2,0,0.0
+fitted_tfidf_known_subject,1,"Sets, Relations and Functions",2,1,0,0.0
+fitted_tfidf_known_subject,2,Complex Numbers and Quadratic Equations,3,0,0,0.0
+fitted_tfidf_known_subject,3,Matrices and Determinants,5,4,3,0.6666666666666666
+fitted_tfidf_known_subject,4,Permutations and Combinations,5,1,1,0.3333333333333333
+fitted_tfidf_known_subject,5,Binomial Theorem and its Simple Applications,3,2,0,0.0
+fitted_tfidf_known_subject,6,Sequence and Series,2,1,0,0.0
+fitted_tfidf_known_subject,7,"Limit, Continuity and Differentiability",5,1,0,0.0
+fitted_tfidf_known_subject,8,Integral Calculus,6,17,4,0.34782608695652173
+fitted_tfidf_known_subject,9,Differential Equations,0,0,0,0
+fitted_tfidf_known_subject,10,Co-ordinate Geometry,12,18,8,0.5333333333333333
+fitted_tfidf_known_subject,11,Three Dimensional Geometry,1,1,0,0.0
+fitted_tfidf_known_subject,12,Vector Algebra,1,0,0,0.0
+fitted_tfidf_known_subject,13,Statistics and Probability,1,0,0,0.0
+fitted_tfidf_known_subject,14,Trigonometry,1,1,0,0.0
+fitted_tfidf_known_subject,15,Units and Measurements,1,1,1,1.0
+fitted_tfidf_known_subject,16,Kinematics,9,16,6,0.48
+fitted_tfidf_known_subject,17,Laws of Motion,2,1,0,0.0
+fitted_tfidf_known_subject,18,"Work, Energy and Power",2,1,0,0.0
+fitted_tfidf_known_subject,19,Rotational Motion,4,2,0,0.0
+fitted_tfidf_known_subject,20,Gravitation,1,0,0,0.0
+fitted_tfidf_known_subject,21,Properties of Solids and Liquids,3,2,2,0.8
+fitted_tfidf_known_subject,22,Thermodynamics,1,0,0,0.0
+fitted_tfidf_known_subject,23,Kinetic Theory of Gases,0,0,0,0
+fitted_tfidf_known_subject,24,Oscillations and Waves,2,0,0,0.0
+fitted_tfidf_known_subject,25,Electrostatics,1,0,0,0.0
+fitted_tfidf_known_subject,26,Current Electricity,1,0,0,0.0
+fitted_tfidf_known_subject,27,Magnetic Effects of Current and Magnetism,4,6,3,0.6
+fitted_tfidf_known_subject,28,Electromagnetic Induction and Alternating Currents,2,1,1,0.6666666666666666
+fitted_tfidf_known_subject,29,Electromagnetic Waves,3,1,0,0.0
+fitted_tfidf_known_subject,30,Optics,4,1,1,0.4
+fitted_tfidf_known_subject,31,Dual Nature of Matter and Radiation,1,1,0,0.0
+fitted_tfidf_known_subject,32,Atoms and Nuclei,6,14,4,0.4
+fitted_tfidf_known_subject,33,Electronic Devices,3,3,3,1.0
+fitted_tfidf_known_subject,34,Experimental Skills,0,0,0,0
+fitted_tfidf_known_subject,35,Some Basic Concepts in Chemistry,2,3,1,0.4
+fitted_tfidf_known_subject,36,Atomic Structure,3,2,0,0.0
+fitted_tfidf_known_subject,37,Chemical Bonding and Molecular Structure,6,7,4,0.6153846153846154
+fitted_tfidf_known_subject,38,Chemical Thermodynamics,2,3,0,0.0
+fitted_tfidf_known_subject,39,Solutions,1,1,0,0.0
+fitted_tfidf_known_subject,40,Equilibrium,2,2,0,0.0
+fitted_tfidf_known_subject,41,Redox Reactions and Electrochemistry,3,3,0,0.0
+fitted_tfidf_known_subject,42,Chemical Kinetics,4,2,1,0.3333333333333333
+fitted_tfidf_known_subject,43,Classification of Elements and Periodicity in Properties,1,0,0,0.0
+fitted_tfidf_known_subject,44,p-Block Elements,6,4,1,0.2
+fitted_tfidf_known_subject,45,d- and f-Block Elements,0,0,0,0
+fitted_tfidf_known_subject,46,Coordination Compounds,2,2,2,1.0
+fitted_tfidf_known_subject,47,Purification and Characterisation of Organic Compounds,0,0,0,0
+fitted_tfidf_known_subject,48,Some Basic Principles of Organic Chemistry,1,2,0,0.0
+fitted_tfidf_known_subject,49,Hydrocarbons,1,0,0,0.0
+fitted_tfidf_known_subject,50,Organic Compounds Containing Halogens,1,0,0,0.0
+fitted_tfidf_known_subject,51,Organic Compounds Containing Oxygen,7,14,3,0.2857142857142857
+fitted_tfidf_known_subject,52,Organic Compounds Containing Nitrogen,0,0,0,0
+fitted_tfidf_known_subject,53,Biomolecules,2,0,0,0.0
+fitted_tfidf_known_subject,54,Principles Related to Practical Chemistry,3,2,0,0.0

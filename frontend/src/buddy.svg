@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="buddy" viewBox="62 24 200 202" stroke="#103d34" stroke-width="4" fill="none" aria-hidden="true"><g transform="rotate(-13 160 123)">
+<path d="M148 52Q158 30 170 51L190 88L236 96Q256 100 241 116L208 145L212 186Q214 203 197 196L159 177L121 196Q103 204 106 185L111 145L78 115Q63 100 85 95L128 88Z" fill="#ffcf36"/>
+<path d="M238 101L198 142L203 193L210 191L206 144L241 111Z" fill="#efbc33" stroke="none"/>
+<path d="M87 104l32-7m18-10 13-25" stroke="#fff4b7" stroke-width="5"/>
+<g fill="#103d34"><ellipse cx="151" cy="115" rx="5" ry="11"/><ellipse cx="189" cy="115" rx="5" ry="11"/><path d="M157 132Q170 136 182 131Q169 155 157 132Z"/></g>
+<path d="M131 130l-4 5m12-5-4 5m67-6-4 5m12-5-4 5" stroke="#eb782f"/>
+<path d="M142 98q6-5 11-3m30 1q5-3 11 1" stroke-width="2.4"/>
+</g></svg>

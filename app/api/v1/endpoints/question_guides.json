@@ -1,0 +1,1898 @@
+{
+  "385f14e9b66b8632-Q011": {
+    "pixel_sha256": "363eeeaf1d09dadcc8e1b157afccd80b51388944a227391400bb16025249b1bd",
+    "paper_sha256": "385f14e9b66b863278466a583eb5dbee7f8a30f2d4d6dfd2182369d5bc8eae9c",
+    "printed_answer": "1",
+    "size": [
+      1190,
+      293
+    ],
+    "region": [
+      509,
+      34,
+      23,
+      124
+    ],
+    "options": [
+      [
+        110,
+        199.0,
+        104,
+        42.0
+      ],
+      [
+        590,
+        199.0,
+        104,
+        42.0
+      ],
+      [
+        110,
+        241.0,
+        104,
+        42.0
+      ],
+      [
+        590,
+        241.0,
+        104,
+        42.0
+      ]
+    ],
+    "title": "Follow the right-hand wire.",
+    "hint": "The highlighted wire connects the upper rail to the lower one. Trace it without crossing a capacitor.",
+    "checkpoint": "What is the voltage across each vertical capacitor?",
+    "choices": [
+      "Zero",
+      "Half the supply"
+    ],
+    "index": 0,
+    "reason": "A continuous ideal wire puts both plates at the same potential.",
+    "steps": [
+      "Q = C ΔV = 0",
+      "The two remaining capacitors share both end nodes, so add their capacitances."
+    ],
+    "follow_up": [
+      "Why not series?",
+      "A series pair would have just one shared junction. Here both left plates share a node and both right plates share another."
+    ]
+  },
+  "e4670ed72bb3c76e-Q052": {
+    "pixel_sha256": "309f45d8bd914d3ab37b07efd6315346e8bec36e0c22d965faa42821e0715f2a",
+    "paper_sha256": "e4670ed72bb3c76ef83d1c083defd155f628dac67cadf69817c9f925e46d160c",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      183
+    ],
+    "region": [
+      414,
+      3,
+      191,
+      29
+    ],
+    "options": [
+      [
+        108,
+        99.0,
+        75,
+        34.0
+      ],
+      [
+        588,
+        99.0,
+        75,
+        34.0
+      ],
+      [
+        108,
+        133.0,
+        75,
+        34.0
+      ],
+      [
+        588,
+        133.0,
+        75,
+        34.0
+      ]
+    ],
+    "title": "Find the expiry point.",
+    "hint": "The printed threshold tells you when to stop counting. Follow the concentration through each halving.",
+    "checkpoint": "At what concentration does the drug expire?",
+    "choices": [
+      "4 mg/mL",
+      "8 mg/mL"
+    ],
+    "index": 1,
+    "reason": "50% decomposition leaves half of the initial concentration.",
+    "steps": [
+      "2 half-lives = 12 months",
+      "First-order kinetics gives equal half-lives. Divide the total time by two."
+    ],
+    "follow_up": [
+      "Why equal times?",
+      "The half-life ln(2)/k does not depend on the starting concentration."
+    ]
+  },
+  "df014ba292b9b9b0-Q006": {
+    "pixel_sha256": "a3ecc7bf5e32e2dd802651ce9a2e7f9d4aa51946cc65f29d3e9c6703eda564f3",
+    "paper_sha256": "df014ba292b9b9b0fc30833d096585e7d8c61534cc54d23e92d60c1f34f2584d",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      150
+    ],
+    "region": [
+      387,
+      2,
+      401,
+      30
+    ],
+    "options": [
+      [
+        103,
+        67.0,
+        95,
+        35.0
+      ],
+      [
+        583,
+        67.0,
+        95,
+        35.0
+      ],
+      [
+        103,
+        102.0,
+        95,
+        35.0
+      ],
+      [
+        583,
+        102.0,
+        95,
+        35.0
+      ]
+    ],
+    "title": "Start with seven ones.",
+    "hint": "Each position contributes at least one. Count how many more units you need.",
+    "checkpoint": "How many units can one digit gain?",
+    "choices": [
+      "Two",
+      "Three"
+    ],
+    "index": 0,
+    "reason": "The largest allowed digit is 3, so a 1 can gain at most two.",
+    "steps": [
+      "1+1+1+1  •  2+1+1  •  2+2",
+      "Count the positions separately for each partition."
+    ],
+    "follow_up": [
+      "Where does 105 come from?",
+      "Choose one of seven positions for a 3, then two of the remaining six for the 2s. This gives 7 × 15."
+    ]
+  },
+  "81e4d9321616b8af-Q050": {
+    "pixel_sha256": "b5a593a100455dab99da943f7e78045cf33cee374b81ce2451d6387dbb2be4ee",
+    "paper_sha256": "81e4d9321616b8af59036353e9aeddc81811b79a48a441f78e3af65bf47f522d",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      84
+    ],
+    "region": [
+      369,
+      2,
+      302,
+      31
+    ],
+    "options": [],
+    "title": "Trace both paths.",
+    "hint": "The wire has three equal sides. Between two vertices you can take one side or go around the other two.",
+    "checkpoint": "How are the two paths connected?",
+    "choices": [
+      "Series",
+      "Parallel"
+    ],
+    "index": 1,
+    "reason": "Both paths begin and end at the same two vertices.",
+    "steps": [
+      "1/R = 1/3 + 1/6",
+      "Combine the single side with the two remaining sides in series."
+    ],
+    "follow_up": [
+      "Why is one path 6 Ω?",
+      "Current in the longer path passes through two sides in succession, so their resistances add."
+    ]
+  },
+  "380f8ce68898c658-Q056": {
+    "pixel_sha256": "cb6ae131b42a2556dbd795a1c92d02928fd675ebba5e374ae7bed8184844c72e",
+    "paper_sha256": "380f8ce68898c6580d9c954641c602f4c33a0ba3ffb1496212a8dc6f09c4adbf",
+    "printed_answer": "3",
+    "size": [
+      1190,
+      84
+    ],
+    "region": [
+      265,
+      2,
+      82,
+      30
+    ],
+    "options": [],
+    "title": "Look at what remains.",
+    "hint": "Change each completion percentage to a fraction of reactant left.",
+    "checkpoint": "What remains after 90% completion?",
+    "choices": [
+      "0.1",
+      "0.9"
+    ],
+    "index": 0,
+    "reason": "Subtract the fraction consumed from one.",
+    "steps": [
+      "t = ln(1/f) / k",
+      "Divide the time for three tenfold decreases by the time for one."
+    ],
+    "follow_up": [
+      "Why logarithms?",
+      "For first-order kinetics the remaining fraction is exp(−kt). Taking logs isolates time."
+    ]
+  },
+  "380f8ce68898c658-Q069": {
+    "pixel_sha256": "406a30d3a904f9edd19ed4e396f6fd5fc2b3df04e96ef82ce20524f58a35cfd5",
+    "paper_sha256": "380f8ce68898c6580d9c954641c602f4c33a0ba3ffb1496212a8dc6f09c4adbf",
+    "printed_answer": "3",
+    "size": [
+      1190,
+      150
+    ],
+    "region": [
+      575,
+      34,
+      162,
+      31
+    ],
+    "options": [
+      [
+        105,
+        67.0,
+        134,
+        34.5
+      ],
+      [
+        585,
+        67.0,
+        134,
+        34.5
+      ],
+      [
+        105,
+        101.5,
+        134,
+        34.5
+      ],
+      [
+        585,
+        101.5,
+        134,
+        34.5
+      ]
+    ],
+    "title": "Repair both totals.",
+    "hint": "Correct the sum and the sum of squares before calculating the new variance.",
+    "checkpoint": "How much does the mean increase?",
+    "choices": [
+      "4",
+      "0.2"
+    ],
+    "index": 1,
+    "reason": "Spread the increase of four over twenty observations.",
+    "steps": [
+      "σ² = E[X²] − E[X]²",
+      "The second moment increases by 80/20. Subtract the square of the corrected mean."
+    ],
+    "follow_up": [
+      "Why correct the squares?",
+      "The standard deviation depends on both moments. The observation changes its contribution to the sum of squares by 144 − 64."
+    ]
+  },
+  "2d050279fcc91a4c-Q068": {
+    "pixel_sha256": "b55a8e9fcbf8485454227126c3277494d272914aa9c87c9f37fc7ba906ee1319",
+    "paper_sha256": "2d050279fcc91a4cfda8f2e8d8da11dda721cea237122cf1d19dee6dcffe1462",
+    "printed_answer": "3",
+    "size": [
+      1192,
+      149
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [
+      [
+        122,
+        72,
+        26,
+        24
+      ],
+      [
+        600,
+        72,
+        26,
+        24
+      ],
+      [
+        122,
+        105,
+        26,
+        24
+      ],
+      [
+        600,
+        105,
+        26,
+        24
+      ]
+    ],
+    "title": "Circumradius",
+    "hint": "Start with the side opposite C.",
+    "checkpoint": "What is sin C?",
+    "choices": [
+      "1/2",
+      "1"
+    ],
+    "index": 0,
+    "reason": "AB = 2R sin C.",
+    "steps": [
+      "Start with the side opposite C.",
+      "Reject the obtuse C using the given B. Then use the angle sum."
+    ],
+    "follow_up": [
+      "What is sin C?",
+      "AB = 2R sin C."
+    ]
+  },
+  "eff86355713c4745-Q083": {
+    "pixel_sha256": "a6525f1cdc054e34eccfe6ebb3eb308e8dc1c6bcfd96fc333a56b8c69d2873e7",
+    "paper_sha256": "eff86355713c4745ab0ecb7fa8181a1ef912e04a65a34d4588257ea56c25c73c",
+    "printed_answer": "286",
+    "size": [
+      1190,
+      84
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [],
+    "title": "Telescoping products",
+    "hint": "Write consecutive terms as differences of shorter fractions.",
+    "checkpoint": "Which multiplier belongs before 1/[n(n+1)] − 1/[(n+1)(n+2)]?",
+    "choices": [
+      "1/2",
+      "1"
+    ],
+    "index": 0,
+    "reason": "The difference has numerator 2 over the full product.",
+    "steps": [
+      "Write consecutive terms as differences of shorter fractions.",
+      "Keep only the first and last fractions after cancellation."
+    ],
+    "follow_up": [
+      "Which multiplier belongs before 1/[n(n+1)] − 1/[(n+1)(n+2)]?",
+      "The difference has numerator 2 over the full product."
+    ]
+  },
+  "c4f83528e084d198-Q066": {
+    "pixel_sha256": "333420657df2e45e07216759ace2fa1107a0d3d2648716a94d7b55cdb43b8efb",
+    "paper_sha256": "c4f83528e084d19851af8e477f1a292f49bf9266db888ac70cac6823fee38e4e",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      150
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        123,
+        71,
+        25,
+        24
+      ],
+      [
+        600,
+        71,
+        26,
+        24
+      ],
+      [
+        123,
+        104,
+        25,
+        24
+      ],
+      [
+        600,
+        104,
+        26,
+        24
+      ]
+    ],
+    "title": "Intersect two altitudes",
+    "hint": "Compute the slopes of two sides before writing the altitudes.",
+    "checkpoint": "What is the slope perpendicular to a line of slope −2?",
+    "choices": [
+      "1/2",
+      "2"
+    ],
+    "index": 0,
+    "reason": "Perpendicular nonvertical lines have slopes whose product is −1.",
+    "steps": [
+      "Compute the slopes of two sides before writing the altitudes.",
+      "Find α and β, then form the sum and product of the requested roots."
+    ],
+    "follow_up": [
+      "What is the slope perpendicular to a line of slope −2?",
+      "Perpendicular nonvertical lines have slopes whose product is −1."
+    ]
+  },
+  "c231d71ac6890b64-Q003": {
+    "pixel_sha256": "d1b2244617d7336e121c33976a7704110d9e7f25f80c64d9c9d3de5cb1b380e6",
+    "paper_sha256": "c231d71ac6890b6418fdb79d0ec9b12245a442dae4bd5558c46192bd054c14a6",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      232
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        112,
+        150,
+        26,
+        24
+      ],
+      [
+        595,
+        150,
+        26,
+        24
+      ],
+      [
+        112,
+        184,
+        26,
+        25
+      ],
+      [
+        595,
+        184,
+        26,
+        25
+      ]
+    ],
+    "title": "Project onto the median",
+    "hint": "Use the base area and volume to find the perpendicular height.",
+    "checkpoint": "How is the area of ABC related to the magnitude of AB × AC?",
+    "choices": [
+      "Half of it",
+      "Twice it"
+    ],
+    "index": 0,
+    "reason": "The cross product gives the parallelogram area.",
+    "steps": [
+      "Use the base area and volume to find the perpendicular height.",
+      "Use AD² = AE² + DE² and compare AE with the median length."
+    ],
+    "follow_up": [
+      "How is the area of ABC related to the magnitude of AB × AC?",
+      "The cross product gives the parallelogram area."
+    ]
+  },
+  "30483d66b2c86a13-Q071": {
+    "pixel_sha256": "abbd52403e77fbc608b4feb2efa443ef62935ea0d3cb6b8128401aa0073701e3",
+    "paper_sha256": "30483d66b2c86a13de5fe258cb30c5a03d9cd5554191196c09d862f81e05901d",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      289
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        161,
+        217,
+        23,
+        22
+      ],
+      [
+        600,
+        217,
+        24,
+        22
+      ],
+      [
+        161,
+        247,
+        23,
+        22
+      ],
+      [
+        600,
+        247,
+        24,
+        22
+      ]
+    ],
+    "title": "Use the fourth equation",
+    "hint": "Use the first three equations to find the point before finding λ.",
+    "checkpoint": "What is the length of the plane normal (2,−2,1)?",
+    "choices": [
+      "9",
+      "3"
+    ],
+    "index": 1,
+    "reason": "Its squared norm is 4 + 4 + 1.",
+    "steps": [
+      "Use the first three equations to find the point before finding λ.",
+      "Substitute the point in equation four and divide the absolute plane residual by the normal length."
+    ],
+    "follow_up": [
+      "What is the length of the plane normal (2,−2,1)?",
+      "Its squared norm is 4 + 4 + 1."
+    ]
+  },
+  "2908aca9d45acf62-Q051": {
+    "pixel_sha256": "ac3b6be3ca92c568b3dae8d3310ba6beecb3fc915fe574f4dd0a63a2ff4bc9d8",
+    "paper_sha256": "2908aca9d45acf62f8e77098f30417c1bc04a0b3a9d358b70876d8ffecf8152a",
+    "printed_answer": "2",
+    "size": [
+      1192,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      36
+    ],
+    "options": [
+      [
+        122,
+        38,
+        26,
+        24
+      ],
+      [
+        600,
+        38,
+        26,
+        24
+      ],
+      [
+        122,
+        71,
+        26,
+        24
+      ],
+      [
+        600,
+        71,
+        26,
+        24
+      ]
+    ],
+    "title": "Split the absolute values",
+    "hint": "Set t = 3ˣ and locate both breakpoints.",
+    "checkpoint": "Can t be negative?",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "index": 0,
+    "reason": "An exponential with positive base stays positive.",
+    "steps": [
+      "Set t = 3ˣ and locate both breakpoints.",
+      "Check each root against its own interval."
+    ],
+    "follow_up": [
+      "Can t be negative?",
+      "An exponential with positive base stays positive."
+    ]
+  },
+  "df9eda48d3b51faa-Q088": {
+    "pixel_sha256": "b826c8483e2099bc51e85a231eb9bb2d8f31bcc8408549d3b2c5a58a370cc687",
+    "paper_sha256": "df9eda48d3b51faa287bbd99e203cab7767c3e1391c529d35dd056631143aed5",
+    "printed_answer": "702",
+    "size": [
+      1192,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [],
+    "title": "Count distinct sums",
+    "hint": "Order the elements and count the sums along an increasing path through the addition table.",
+    "checkpoint": "How many entries are on a shortest right-and-down path across a 20 × 20 table?",
+    "choices": [
+      "40",
+      "39"
+    ],
+    "index": 1,
+    "reason": "There are 38 moves plus the starting cell.",
+    "steps": [
+      "Order the elements and count the sums along an increasing path through the addition table.",
+      "Compare two paths differing only in the order of a right and a down move."
+    ],
+    "follow_up": [
+      "How many entries are on a shortest right-and-down path across a 20 × 20 table?",
+      "There are 38 moves plus the starting cell."
+    ]
+  },
+  "4c5f034dc2ebafbe-Q028": {
+    "pixel_sha256": "5ff3dc3028b1f2830be96e6ff4f0cf4db6454e8b16661d16921b1c1674ba4e2e",
+    "paper_sha256": "4c5f034dc2ebafbe0cace174cc48efbe958b8230cab148c3b57f3bfc116679f2",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      161
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        149,
+        67,
+        25,
+        23
+      ],
+      [
+        600,
+        67,
+        24,
+        23
+      ],
+      [
+        149,
+        108,
+        25,
+        23
+      ],
+      [
+        600,
+        108,
+        24,
+        23
+      ]
+    ],
+    "title": "Quantized circular motion",
+    "hint": "Combine magnetic centripetal force with Bohr angular momentum.",
+    "checkpoint": "Which expression equals mv/r?",
+    "choices": [
+      "qB",
+      "qB²"
+    ],
+    "index": 0,
+    "reason": "For perpendicular motion, mv²/r = qvB using the charge magnitude.",
+    "steps": [
+      "Combine magnetic centripetal force with Bohr angular momentum.",
+      "Multiply mv/r by mvr and use the kinetic energy formula."
+    ],
+    "follow_up": [
+      "Which expression equals mv/r?",
+      "For perpendicular motion, mv²/r = qvB using the charge magnitude."
+    ]
+  },
+  "f85ed1343471d072-Q015": {
+    "pixel_sha256": "6144e15ad7fa8500ec868f25974121d77bec8140f0a77eeb17e7e77fe3ced0f3",
+    "paper_sha256": "f85ed1343471d07272c3377c73bad18bd709892ce95e3db881ed8459d1ef6f56",
+    "printed_answer": "3",
+    "size": [
+      1190,
+      382
+    ],
+    "region": [
+      85,
+      49,
+      446,
+      173
+    ],
+    "options": [
+      [
+        133,
+        223,
+        25,
+        24
+      ],
+      [
+        600,
+        223,
+        25,
+        24
+      ],
+      [
+        133,
+        295,
+        25,
+        24
+      ],
+      [
+        600,
+        295,
+        25,
+        24
+      ]
+    ],
+    "title": "Voltage across a capacitor",
+    "hint": "Identify which component the oscilloscope measures.",
+    "checkpoint": "Can this capacitor voltage jump at a switching instant with finite current?",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "index": 1,
+    "reason": "The current equals C times the voltage derivative.",
+    "steps": [
+      "Identify which component the oscilloscope measures.",
+      "Compare the curvature during charging and discharging."
+    ],
+    "follow_up": [
+      "Can this capacitor voltage jump at a switching instant with finite current?",
+      "The current equals C times the voltage derivative."
+    ]
+  },
+  "049276cf43f40c12-Q051": {
+    "pixel_sha256": "cdfca2590516b5fb50be8817bf5e1bea12ac57c2e413a7073f5e4a1dd27eadc0",
+    "paper_sha256": "049276cf43f40c12ca6c67d16d24144f95deb238b7e3f5b1a86ca63f654c00c4",
+    "printed_answer": "12",
+    "size": [
+      1190,
+      166
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [],
+    "title": "Nickel chelation",
+    "hint": "Identify the oxime ligand and count its methyl groups.",
+    "checkpoint": "How many methyl groups does one dimethylglyoxime ligand have?",
+    "choices": [
+      "Two",
+      "Four"
+    ],
+    "index": 0,
+    "reason": "Its two adjacent oxime carbons each carry a methyl group.",
+    "steps": [
+      "Identify the oxime ligand and count its methyl groups.",
+      "Count the ligands around Ni²⁺ and exclude hydrogen-bonded oxime protons."
+    ],
+    "follow_up": [
+      "How many methyl groups does one dimethylglyoxime ligand have?",
+      "Its two adjacent oxime carbons each carry a methyl group."
+    ]
+  },
+  "9145ce8efd6c149c-Q055": {
+    "pixel_sha256": "5ffa2e197f07ffa1038fae75c878a36ca966d23796539d6e4b4e219f38367d0c",
+    "paper_sha256": "9145ce8efd6c149c82bba897051738b2dee30d85bac4eca459c2db1f6fba5da7",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      219
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [],
+    "title": "Balance iron charges",
+    "hint": "Let the amounts of Fe²⁺ and Fe³⁺ be x and y per oxygen.",
+    "checkpoint": "What must 2x + 3y equal?",
+    "choices": [
+      "0.93",
+      "2"
+    ],
+    "index": 1,
+    "reason": "One oxide ion has charge −2.",
+    "steps": [
+      "Let the amounts of Fe²⁺ and Fe³⁺ be x and y per oxygen.",
+      "Use total iron occupancy and compare the Fe²⁺ amount with electrons lost on oxidation."
+    ],
+    "follow_up": [
+      "What must 2x + 3y equal?",
+      "One oxide ion has charge −2."
+    ]
+  },
+  "c51c0793d29fed39-Q052": {
+    "pixel_sha256": "2c5e6a88be1196aaed782a4c5ea71fa435fdba9755439796e4ecbdc5ddf6427c",
+    "paper_sha256": "c51c0793d29fed39a513990f7cd49e4ae7d8efc16026769f9612c408119c4aca",
+    "printed_answer": "3",
+    "size": [
+      1192,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      35
+    ],
+    "options": [
+      [
+        122,
+        37,
+        26,
+        25
+      ],
+      [
+        600,
+        37,
+        26,
+        25
+      ],
+      [
+        122,
+        70,
+        26,
+        25
+      ],
+      [
+        600,
+        70,
+        26,
+        25
+      ]
+    ],
+    "title": "Trace sulfur connectivity",
+    "hint": "Distinguish a direct bond from an oxygen bridge.",
+    "checkpoint": "Does an S–O–O–S bridge contain a direct S–S bond?",
+    "choices": [
+      "No",
+      "Yes"
+    ],
+    "index": 0,
+    "reason": "The two oxygens separate the sulfur atoms.",
+    "steps": [
+      "Distinguish a direct bond from an oxygen bridge.",
+      "Draw thiosulfate, dithionate and peroxydisulfate separately."
+    ],
+    "follow_up": [
+      "Does an S–O–O–S bridge contain a direct S–S bond?",
+      "The two oxygens separate the sulfur atoms."
+    ]
+  },
+  "0a8b4758c87d1a59-Q048": {
+    "pixel_sha256": "797eb851c28884ee70e6499602243b0063f3a4723e21ff3faeb593798970aa48",
+    "paper_sha256": "0a8b4758c87d1a59e3f7b23a5d8d8fe4ee477b27849fdf24e983a146ef5c832d",
+    "printed_answer": "1",
+    "size": [
+      1190,
+      150
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        123,
+        70,
+        25,
+        25
+      ],
+      [
+        600,
+        70,
+        26,
+        25
+      ],
+      [
+        123,
+        103,
+        25,
+        25
+      ],
+      [
+        600,
+        103,
+        26,
+        25
+      ]
+    ],
+    "title": "Identify the bridge",
+    "hint": "Sketch the connectivity of each nitrogen oxide.",
+    "checkpoint": "What links the two NO₂ groups in N₂O₄?",
+    "choices": [
+      "An N–N bond",
+      "An oxygen atom"
+    ],
+    "index": 0,
+    "reason": "Dimerization joins the two nitrogen centres.",
+    "steps": [
+      "Sketch the connectivity of each nitrogen oxide.",
+      "Compare the links in N₂O₃ and molecular N₂O₅."
+    ],
+    "follow_up": [
+      "What links the two NO₂ groups in N₂O₄?",
+      "Dimerization joins the two nitrogen centres."
+    ]
+  },
+  "26faaa26ac279845-Q077": {
+    "pixel_sha256": "9482682f8dfaf7b3fcbe205c07bdf48a13b014e0acf816f0af360e829fc66f6b",
+    "paper_sha256": "26faaa26ac27984547195ed2986dbf8ef7566b2ccbd81510a8daf7e9cd706ea5",
+    "printed_answer": "2",
+    "size": [
+      1192,
+      172
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [
+      [
+        125,
+        93,
+        26,
+        24
+      ],
+      [
+        600,
+        93,
+        26,
+        24
+      ],
+      [
+        125,
+        126,
+        26,
+        24
+      ],
+      [
+        600,
+        126,
+        26,
+        24
+      ]
+    ],
+    "title": "Expand the determinant",
+    "hint": "Only two cyclic terms survive.",
+    "checkpoint": "What equation follows from the determinant?",
+    "choices": [
+      "cos³x = sin³x",
+      "cos³x = −sin³x"
+    ],
+    "index": 0,
+    "reason": "One cyclic product contains a minus sign.",
+    "steps": [
+      "Only two cyclic terms survive.",
+      "Solve on the printed interval and use the period of tangent."
+    ],
+    "follow_up": [
+      "What equation follows from the determinant?",
+      "One cyclic product contains a minus sign."
+    ]
+  },
+  "38d87f9534915c57-Q070": {
+    "pixel_sha256": "e2fa4f2adc5ea1b0cb923101e2e45539112680a1fa10e5a4393be47e5d77d16e",
+    "paper_sha256": "38d87f9534915c57855f849b505707ae5607a1a5bb285539c313220b434f3745",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      183
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        123,
+        104,
+        25,
+        24
+      ],
+      [
+        600,
+        104,
+        26,
+        24
+      ],
+      [
+        123,
+        137,
+        25,
+        24
+      ],
+      [
+        600,
+        137,
+        26,
+        24
+      ]
+    ],
+    "title": "Match electron counts",
+    "hint": "Count equatorial lone pairs before writing the d configurations.",
+    "checkpoint": "How many electron domains surround chlorine in ClF₃?",
+    "choices": [
+      "Three",
+      "Five"
+    ],
+    "index": 1,
+    "reason": "There are three bond pairs and two lone pairs.",
+    "steps": [
+      "Count equatorial lone pairs before writing the d configurations.",
+      "Remove 4s electrons first for the transition metal ions."
+    ],
+    "follow_up": [
+      "How many electron domains surround chlorine in ClF₃?",
+      "There are three bond pairs and two lone pairs."
+    ]
+  },
+  "38d87f9534915c57-Q073": {
+    "pixel_sha256": "becabcb38120462f0b0fd8c8e97a4ffc8a1ed5084fc0aa826f05ed4f79e399e0",
+    "paper_sha256": "38d87f9534915c57855f849b505707ae5607a1a5bb285539c313220b434f3745",
+    "printed_answer": "93",
+    "size": [
+      1190,
+      396
+    ],
+    "region": [
+      84,
+      33,
+      692,
+      218
+    ],
+    "options": [],
+    "title": "Follow the carbon count",
+    "hint": "Identify the amide formed before the final rearrangement.",
+    "checkpoint": "Does Hofmann degradation retain the carbonyl carbon in the amine?",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "index": 1,
+    "reason": "The primary amide gives an amine with one fewer carbon.",
+    "steps": [
+      "Identify the amide formed before the final rearrangement.",
+      "Use the one-to-one mole ratio from chlorobenzene to the final amine."
+    ],
+    "follow_up": [
+      "Does Hofmann degradation retain the carbonyl carbon in the amine?",
+      "The primary amide gives an amine with one fewer carbon."
+    ]
+  },
+  "c1419d829f89808a-Q043": {
+    "pixel_sha256": "00d16b5f13e375343e9ef324a0a28617fe5bdd8e43af2a77bf2702bce237c3ae",
+    "paper_sha256": "c1419d829f89808abc80b81e7897eeb8c14611558af3deaeb4773a32bd5e3ce2",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      183
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        123,
+        104,
+        25,
+        24
+      ],
+      [
+        600,
+        104,
+        26,
+        24
+      ],
+      [
+        123,
+        137,
+        25,
+        24
+      ],
+      [
+        600,
+        137,
+        26,
+        24
+      ]
+    ],
+    "title": "Track electron transfer",
+    "hint": "Write the two oxidation states in the iron catalyst cycle.",
+    "checkpoint": "Does Fe³⁺ gain or lose an electron to become Fe²⁺?",
+    "choices": [
+      "Gain",
+      "Lose"
+    ],
+    "index": 0,
+    "reason": "Reduction lowers the oxidation number.",
+    "steps": [
+      "Write the two oxidation states in the iron catalyst cycle.",
+      "Identify which reagent regenerates Fe³⁺."
+    ],
+    "follow_up": [
+      "Does Fe³⁺ gain or lose an electron to become Fe²⁺?",
+      "Reduction lowers the oxidation number."
+    ]
+  },
+  "e69031676f2822c3-Q038": {
+    "pixel_sha256": "cc131c1e2c8ce5ec4e79fd3aa07019461c6f39e0504eb5cc56f83bf66ade797c",
+    "paper_sha256": "e69031676f2822c35bd2267fcafd9770b59b185112b1220d47131a8be109e4e3",
+    "printed_answer": "4",
+    "size": [
+      1190,
+      141
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        163,
+        99,
+        24,
+        22
+      ],
+      [
+        381,
+        99,
+        24,
+        22
+      ],
+      [
+        600,
+        99,
+        24,
+        22
+      ],
+      [
+        819,
+        99,
+        23,
+        22
+      ]
+    ],
+    "title": "Convert to carbonate equivalents",
+    "hint": "Find the moles of each divalent ion in 100 mL.",
+    "checkpoint": "How many moles of CaCO₃ represent one mole of Mg²⁺ hardness?",
+    "choices": [
+      "One",
+      "Two"
+    ],
+    "index": 0,
+    "reason": "The charges of the two cations are equal.",
+    "steps": [
+      "Find the moles of each divalent ion in 100 mL.",
+      "Convert the combined equivalents to milligrams per litre."
+    ],
+    "follow_up": [
+      "How many moles of CaCO₃ represent one mole of Mg²⁺ hardness?",
+      "The charges of the two cations are equal."
+    ]
+  },
+  "df5c4ade6d2ea502-Q010": {
+    "pixel_sha256": "b9e8916c2ab2a6579b1924b76fb66ea71a743ecb607ba9b3d072311e4de8ef06",
+    "paper_sha256": "df5c4ade6d2ea5021c429a0ab1e348b7bc9e73a3c568f56fceb966700a168dbf",
+    "printed_answer": "1",
+    "size": [
+      1192,
+      205
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [
+      [
+        122,
+        103,
+        26,
+        25
+      ],
+      [
+        600,
+        103,
+        26,
+        25
+      ],
+      [
+        122,
+        147,
+        26,
+        24
+      ],
+      [
+        600,
+        147,
+        26,
+        24
+      ]
+    ],
+    "title": "Linear restoring force",
+    "hint": "Write the two opposing Coulomb forces at a small displacement x.",
+    "checkpoint": "At the midpoint what is the net electric field?",
+    "choices": [
+      "Twice either field",
+      "Zero"
+    ],
+    "index": 1,
+    "reason": "Identical sources at equal distances produce opposite fields.",
+    "steps": [
+      "Write the two opposing Coulomb forces at a small displacement x.",
+      "Keep only terms linear in x and compare with −mω²x."
+    ],
+    "follow_up": [
+      "At the midpoint what is the net electric field?",
+      "Identical sources at equal distances produce opposite fields."
+    ]
+  },
+  "42b3cce9ae5d4094-Q077": {
+    "pixel_sha256": "edfec36968ee93d067eb1b683a956b885c8f828303dad815808fe5e20ddbab69",
+    "paper_sha256": "42b3cce9ae5d4094d1691f5353247c1bdff1dc0437798d72e35c623c17eb8249",
+    "printed_answer": "1",
+    "size": [
+      1190,
+      254
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [
+      [
+        123,
+        108,
+        25,
+        25
+      ],
+      [
+        600,
+        108,
+        26,
+        25
+      ],
+      [
+        123,
+        174,
+        25,
+        25
+      ],
+      [
+        600,
+        174,
+        26,
+        25
+      ]
+    ],
+    "title": "Resolve the perpendicular part",
+    "hint": "Express r as b plus a multiple of a.",
+    "checkpoint": "What is the squared norm of a?",
+    "choices": [
+      "14",
+      "6"
+    ],
+    "index": 0,
+    "reason": "Its components give 1 + 4 + 9.",
+    "steps": [
+      "Express r as b plus a multiple of a.",
+      "Project b perpendicular to a and test the triangle inequality separately."
+    ],
+    "follow_up": [
+      "What is the squared norm of a?",
+      "Its components give 1 + 4 + 9."
+    ]
+  },
+  "b7af3dd189c4c81a-Q033": {
+    "pixel_sha256": "680a2b0b0c97257899c1229b3b18f9d4ed68e336a47099721594d35b2422d41c",
+    "paper_sha256": "b7af3dd189c4c81ab73e94941631940bd494eedf0c21637f441ac7ca0dcc89ea",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      183
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      36
+    ],
+    "options": [
+      [
+        123,
+        38,
+        25,
+        24
+      ],
+      [
+        600,
+        38,
+        26,
+        24
+      ],
+      [
+        123,
+        104,
+        25,
+        24
+      ],
+      [
+        600,
+        104,
+        26,
+        24
+      ]
+    ],
+    "title": "Separate the ions",
+    "hint": "Recognize the tetrahedral chloroaluminate unit.",
+    "checkpoint": "What charge does AlCl₄ carry with Al in oxidation state +3?",
+    "choices": [
+      "+1",
+      "−1"
+    ],
+    "index": 1,
+    "reason": "Four chloride ions contribute −4.",
+    "steps": [
+      "Recognize the tetrahedral chloroaluminate unit.",
+      "Balance the complex anion with a gallium cation."
+    ],
+    "follow_up": [
+      "What charge does AlCl₄ carry with Al in oxidation state +3?",
+      "Four chloride ions contribute −4."
+    ]
+  },
+  "5e319c4db68a0aaa-Q051": {
+    "pixel_sha256": "9c10a6d12059830dbc01732e862c0879de4596ebe4562f72e36f2dca33090137",
+    "paper_sha256": "5e319c4db68a0aaafe5372fad928952636854236f882d09100dd83aa186d17a2",
+    "printed_answer": "3",
+    "size": [
+      1192,
+      51
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [],
+    "title": "Significant figures",
+    "hint": "Separate place-holding zeros from measured digits.",
+    "checkpoint": "Do zeros before the first nonzero digit count?",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "index": 1,
+    "reason": "They only locate the decimal point.",
+    "steps": [
+      "Separate place-holding zeros from measured digits.",
+      "Check whether the final zero conveys precision."
+    ],
+    "follow_up": [
+      "Do zeros before the first nonzero digit count?",
+      "They only locate the decimal point."
+    ]
+  },
+  "e20c226862d32389-Q050": {
+    "pixel_sha256": "eef09f1d7fe67616acf00ceeb0952ec460fc6f75a955e843936e7396076fd008",
+    "paper_sha256": "e20c226862d323897379c73f823cbd84183b10b78c429014ba0fbb57e59308cf",
+    "printed_answer": "3",
+    "size": [
+      1192,
+      354
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      45
+    ],
+    "options": [
+      [
+        122,
+        275,
+        26,
+        24
+      ],
+      [
+        600,
+        275,
+        26,
+        24
+      ],
+      [
+        122,
+        308,
+        26,
+        24
+      ],
+      [
+        600,
+        308,
+        26,
+        24
+      ]
+    ],
+    "title": "Match catalyst signatures",
+    "hint": "Begin with the polymerization and sulfuric acid processes.",
+    "checkpoint": "Which listed catalyst is associated with the contact process?",
+    "choices": [
+      "V₂O₅",
+      "PdCl₂"
+    ],
+    "index": 0,
+    "reason": "Vanadium(V) oxide catalyses SO₂ oxidation.",
+    "steps": [
+      "Begin with the polymerization and sulfuric acid processes.",
+      "Use the transition-metal chlorides to distinguish the other processes."
+    ],
+    "follow_up": [
+      "Which listed catalyst is associated with the contact process?",
+      "Vanadium(V) oxide catalyses SO₂ oxidation."
+    ]
+  },
+  "e20c226862d32389-Q051": {
+    "pixel_sha256": "5e4cee5b08008f235ed85182fdfdaeaf2c7e468589afd77cc601c2a0a71dd805",
+    "paper_sha256": "e20c226862d323897379c73f823cbd84183b10b78c429014ba0fbb57e59308cf",
+    "printed_answer": "2",
+    "size": [
+      1192,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      36
+    ],
+    "options": [
+      [
+        122,
+        38,
+        26,
+        24
+      ],
+      [
+        600,
+        38,
+        26,
+        24
+      ],
+      [
+        122,
+        71,
+        26,
+        24
+      ],
+      [
+        600,
+        71,
+        26,
+        24
+      ]
+    ],
+    "title": "Compare precipitate colours",
+    "hint": "Read the negative qualifier before selecting a compound.",
+    "checkpoint": "Is barium chromate yellow?",
+    "choices": [
+      "Yes",
+      "No"
+    ],
+    "index": 0,
+    "reason": "Barium chromate is a yellow precipitate.",
+    "steps": [
+      "Read the negative qualifier before selecting a compound.",
+      "Compare cobaltinitrite and arsenomolybdate with zinc ferrocyanide."
+    ],
+    "follow_up": [
+      "Is barium chromate yellow?",
+      "Barium chromate is a yellow precipitate."
+    ]
+  },
+  "95e77197a55524d6-Q075": {
+    "pixel_sha256": "4e17a079d9c8c5da0e5750e2a019538d633a5dc37f63bf227b9dfc0a927edafc",
+    "paper_sha256": "95e77197a55524d6b147ebd83750bfd0d4df12c99c9fa1cc7c565868760eee8e",
+    "printed_answer": "2",
+    "size": [
+      1190,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      35
+    ],
+    "options": [
+      [
+        123,
+        37,
+        25,
+        25
+      ],
+      [
+        600,
+        37,
+        26,
+        25
+      ],
+      [
+        123,
+        70,
+        25,
+        25
+      ],
+      [
+        600,
+        70,
+        26,
+        25
+      ]
+    ],
+    "title": "Positive substitution",
+    "hint": "Set t = eˣ and count admissible polynomial roots.",
+    "checkpoint": "Which values can t take?",
+    "choices": [
+      "All real values",
+      "Strictly positive"
+    ],
+    "index": 1,
+    "reason": "The exponential has range (0,∞).",
+    "steps": [
+      "Set t = eˣ and count admissible polynomial roots.",
+      "Count sign changes and establish a crossing."
+    ],
+    "follow_up": [
+      "Which values can t take?",
+      "The exponential has range (0,∞)."
+    ]
+  },
+  "beb9bdbee51dd857-Q072": {
+    "pixel_sha256": "860a537d4e26e3773de27b3e243c00d09b1bb195cccacb8f7a2643a5de62f381",
+    "paper_sha256": "beb9bdbee51dd857da8edbe453362a1912bba6e46972ab822bbb9212a203950c",
+    "printed_answer": "2",
+    "size": [
+      1192,
+      117
+    ],
+    "region": [
+      64,
+      1,
+      1080,
+      35
+    ],
+    "options": [
+      [
+        122,
+        37,
+        26,
+        25
+      ],
+      [
+        600,
+        37,
+        26,
+        25
+      ],
+      [
+        122,
+        70,
+        26,
+        25
+      ],
+      [
+        600,
+        70,
+        26,
+        25
+      ]
+    ],
+    "title": "Recover the side ratios",
+    "hint": "Express the three pair sums as 11k, 12k and 13k.",
+    "checkpoint": "What is a + b + c?",
+    "choices": [
+      "36k",
+      "18k"
+    ],
+    "index": 1,
+    "reason": "Adding the three equations counts each side twice.",
+    "steps": [
+      "Express the three pair sums as 11k, 12k and 13k.",
+      "Subtract each pair sum from the total and apply the cosine rule."
+    ],
+    "follow_up": [
+      "What is a + b + c?",
+      "Adding the three equations counts each side twice."
+    ]
+  },
+  "4c5f034dc2ebafbe-Q067": {
+    "pixel_sha256": "2a9aa36424d7560f6877101e5e16cc626936557c59d73935eefa02288080e25a",
+    "paper_sha256": "4c5f034dc2ebafbe0cace174cc48efbe958b8230cab148c3b57f3bfc116679f2",
+    "printed_answer": "1",
+    "size": [
+      1190,
+      111
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      34
+    ],
+    "options": [
+      [
+        149,
+        36,
+        25,
+        23
+      ],
+      [
+        600,
+        36,
+        24,
+        23
+      ],
+      [
+        149,
+        67,
+        25,
+        23
+      ],
+      [
+        600,
+        67,
+        24,
+        23
+      ]
+    ],
+    "title": "Use the sine rule",
+    "hint": "Rewrite the side ratio in terms of the opposite angles.",
+    "checkpoint": "What is A + B?",
+    "choices": [
+      "120°",
+      "60°"
+    ],
+    "index": 0,
+    "reason": "C is 60° and the three angles sum to 180°.",
+    "steps": [
+      "Rewrite the side ratio in terms of the opposite angles.",
+      "Compare sin A / sin B with the given ratio."
+    ],
+    "follow_up": [
+      "What is A + B?",
+      "C is 60° and the three angles sum to 180°."
+    ]
+  },
+  "182d98e16378450d-Q016": {
+    "pixel_sha256": "a8589ad845faa5149790c46d22f64ac011bf693fa33b3bdf5dd6ffe674653735",
+    "paper_sha256": "182d98e16378450d52dd52f3b22be97cb8f79258fb81f33785d4acd1fdd3bdad",
+    "printed_answer": "4",
+    "size": [
+      1192,
+      429
+    ],
+    "region": [
+      378,
+      44,
+      347,
+      263
+    ],
+    "options": [
+      [
+        122,
+        350,
+        26,
+        24
+      ],
+      [
+        600,
+        350,
+        26,
+        24
+      ],
+      [
+        122,
+        383,
+        26,
+        24
+      ],
+      [
+        600,
+        383,
+        26,
+        24
+      ]
+    ],
+    "title": "Read the decay graph",
+    "hint": "Identify the voltage at one time constant.",
+    "checkpoint": "What fraction remains at t = RC?",
+    "choices": [
+      "1/2",
+      "1/e"
+    ],
+    "index": 1,
+    "reason": "The discharge law is V = V₀ exp(−t/RC).",
+    "steps": [
+      "Identify the voltage at one time constant.",
+      "Find where the curve crosses that fraction of 25 V."
+    ],
+    "follow_up": [
+      "What fraction remains at t = RC?",
+      "The discharge law is V = V₀ exp(−t/RC)."
+    ]
+  },
+  "c4f83528e084d198-Q026": {
+    "pixel_sha256": "551ec334fae102ffe57fc30d23d3a9aac0bf8eed27ae2e327500af872be9dda6",
+    "paper_sha256": "c4f83528e084d19851af8e477f1a292f49bf9266db888ac70cac6823fee38e4e",
+    "printed_answer": "25",
+    "size": [
+      1190,
+      119
+    ],
+    "region": [
+      64,
+      1,
+      1078,
+      45
+    ],
+    "options": [],
+    "title": "Balance length",
+    "hint": "Keep the potential gradient fixed between readings.",
+    "checkpoint": "What is the second null length?",
+    "choices": [
+      "100 cm",
+      "40 cm"
+    ],
+    "index": 0,
+    "reason": "The new length increases by 40 cm from 60 cm.",
+    "steps": [
+      "Keep the potential gradient fixed between readings.",
+      "Use the ratio of balance lengths and the printed voltage scale."
+    ],
+    "follow_up": [
+      "What is the second null length?",
+      "The new length increases by 40 cm from 60 cm."
+    ]
+  },
+  "9b5e78e7971eaa3c-Q020": {
+    "pixel_sha256": "77a344054c549edb335fdc4d8f8a176e4ee352912f7d62bfdffe882d09a7c31b",
+    "paper_sha256": "9b5e78e7971eaa3c8539838b3db62bf9df6638413d625fe8ccc61c9c6a455603",
+    "printed_answer": "1",
+    "size": [
+      1190,
+      255
+    ],
+    "region": [
+      206,
+      27,
+      289,
+      138
+    ],
+    "options": [
+      [
+        144,
+        180,
+        25,
+        23
+      ],
+      [
+        600,
+        180,
+        24,
+        23
+      ],
+      [
+        144,
+        211,
+        25,
+        24
+      ],
+      [
+        600,
+        211,
+        24,
+        24
+      ]
+    ],
+    "title": "Read the colour bands",
+    "hint": "Read away from the silver tolerance band.",
+    "checkpoint": "Which digit is violet?",
+    "choices": [
+      "6",
+      "7"
+    ],
+    "index": 1,
+    "reason": "The resistor colour sequence assigns violet the digit seven.",
+    "steps": [
+      "Read away from the silver tolerance band.",
+      "Use red as the first digit and orange as the multiplier."
+    ],
+    "follow_up": [
+      "Which digit is violet?",
+      "The resistor colour sequence assigns violet the digit seven."
+    ]
+  },
+  "4904e63091292641-Q027": {
+    "pixel_sha256": "dc1e295de3cd0961dd78125d813aa535b1c6836a838314b802dff849a9d23ba6",
+    "paper_sha256": "4904e63091292641d874178f040df9ed3381ccb9d05a66fe07e336f1731d837b",
+    "printed_answer": "1",
+    "size": [
+      1192,
+      679
+    ],
+    "region": [
+      452,
+      287,
+      351,
+      310
+    ],
+    "options": [],
+    "title": "Trace the folded wire",
+    "hint": "Count each one-metre run starting at A, reversing direction at each bend.",
+    "checkpoint": "On the fourth run, do you measure from the right or left?",
+    "choices": [
+      "Right",
+      "Left"
+    ],
+    "index": 0,
+    "reason": "The first run goes left to right, so the fourth goes right to left.",
+    "steps": [
+      "Count each one-metre run starting at A, reversing direction at each bend.",
+      "Add the completed runs to the partial distance for each jockey."
+    ],
+    "follow_up": [
+      "On the fourth run, do you measure from the right or left?",
+      "The first run goes left to right, so the fourth goes right to left."
+    ]
+  }
+}

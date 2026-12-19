@@ -1,0 +1,138 @@
+{
+  "df5c4ade6d2ea502-Q085": {
+    "chapter": 13,
+    "family": "replace",
+    "solution": "The original sum is 150 and the sum of squares is 10(15 + 15²) = 2400. Replace 25 with 15 in both totals to get 140 and 2000. The corrected variance is 200 − 14² = 4. Take the square root to get 2.",
+    "pixel_sha256": "7502dc9659c3b5b1fd346f8f4e5342779a9d277603c90f73dc501deba43b9c51",
+    "paper_sha256": "df5c4ade6d2ea5021c429a0ab1e348b7bc9e73a3c568f56fceb966700a168dbf",
+    "answer": "2"
+  },
+  "380f8ce68898c658-Q069": {
+    "chapter": 13,
+    "family": "replace",
+    "solution": "The original second moment is 2² + 10² = 104. Replacing 8 with 12 raises the mean by 4/20 and the second moment by (144 − 64)/20. The standard deviation is √(108 − 10.2²) = √3.96.",
+    "pixel_sha256": "406a30d3a904f9edd19ed4e396f6fd5fc2b3df04e96ef82ce20524f58a35cfd5",
+    "paper_sha256": "380f8ce68898c6580d9c954641c602f4c33a0ba3ffb1496212a8dc6f09c4adbf",
+    "answer": "3"
+  },
+  "df014ba292b9b9b0-Q001": {
+    "chapter": 13,
+    "family": "transform",
+    "solution": "The mean is 5. Expanding about that mean gives 98 = 10(4/5) + 10(5 − β)². Since β > 2, β = 8. The transformed mean is 40 and the variance is 4 × 4/5 = 3.2. Thus 8μ/σ² = 100.",
+    "pixel_sha256": "a6fc0aa3a4e0834ffec0ffb6779a1f6bb5046f8046345353aba73d6cff4cf94c",
+    "paper_sha256": "df014ba292b9b9b0fc30833d096585e7d8c61534cc54d23e92d60c1f34f2584d",
+    "answer": "1"
+  },
+  "4be2ec9cb392c4e1-Q073": {
+    "chapter": 13,
+    "family": "remove",
+    "solution": "Remove 3, 4 and 5 from both totals. With 97 observations left, the mean is 388/97 = 4 and the mean square is 2425/97 = 25. Subtract 4² to get variance 9.",
+    "pixel_sha256": "c6afa6a525b1d8a14f7fe09e790189c34d37f9158593e3d75d1d8e69caa0aa1a",
+    "paper_sha256": "4be2ec9cb392c4e1d5ca794b3190a6d727fbddd5d7d57f725fe76167521c07fb",
+    "answer": "3"
+  },
+  "9f00b45c2a95752a-Q071": {
+    "chapter": 13,
+    "family": "pool",
+    "solution": "Equal group sizes give a combined mean of 3. Each group mean is one unit away. Add the average within-group variance (4 + 5)/2 to the variance of the means, 1. The result is 11/2.",
+    "pixel_sha256": "6347ed63615f337d29da472e2b91a38222500a601e88ab85f6564f5f04c954c2",
+    "paper_sha256": "9f00b45c2a95752a23573531d4c2214e97b3a2738c2e1c0f45257d5c8e719836",
+    "answer": "1"
+  },
+  "b8418696427b0e69-Q074": {
+    "chapter": 13,
+    "family": "missing",
+    "solution": "Eight values with mean 8 must total 64. The seven given values total 54, so the missing value is 10. The squared deviations sum to 8. Dividing by 8 gives variance 1.",
+    "pixel_sha256": "12090270074bbe745f27930b3d7c87996e8a24e59140c2d8def48ddbe83aaa5b",
+    "paper_sha256": "b8418696427b0e696ea1177f1a2d385308b426919cbf460c9ee359470b3ac9fc",
+    "answer": "4"
+  },
+  "c4c7dad8250cc256-Q024": {
+    "chapter": 25,
+    "family": "share",
+    "solution": "The initial energy is ½ × 50 pF × (100 V)² = 250 nJ. Sharing the same total charge between identical capacitors doubles the capacitance. At fixed charge, energy Q²/(2C) halves. The loss is 125 nJ.",
+    "pixel_sha256": "dd1b7fbab73370f92aa7ff372b95943fe8d06283745b353b42c55ccd69d2bad1",
+    "paper_sha256": "c4c7dad8250cc25600cba0e152eeed561d1dbf6f55ab71bd09f562afc63e446f",
+    "answer": "125"
+  },
+  "e177bfeb0adff1a5-Q024": {
+    "chapter": 25,
+    "family": "combine",
+    "solution": "Parallel capacitance is 100 μF. For series, add reciprocals to get 86/900 per μF. At fixed voltage the energy ratio equals the capacitance ratio, (900/86)/100 = 9/86. Therefore x = 86.",
+    "pixel_sha256": "013f2c16b740cd59ac9c9b73129b2d6fa827a58f371157324e701a6b31a264fb",
+    "paper_sha256": "e177bfeb0adff1a52de1657e7fa04d6d8ad44e8b07edce9def344ad62799ca68",
+    "answer": "86"
+  },
+  "294f1bfcecbdcdc0-Q032": {
+    "chapter": 25,
+    "family": "layers",
+    "solution": "The field crosses the two layers in sequence. The effective gap is d/2 + d/(2 × 5) = 0.6d. Capacitance becomes 5C/3, so the increase is (5/3 − 1) × 100% ≈ 66.67%.",
+    "pixel_sha256": "d905d7c0a8589df076f5d93d2cebd7c179e8bfcc23dba4f0fd11f2859e953064",
+    "paper_sha256": "294f1bfcecbdcdc0426a26ce43b9fba366ffffc3a18c03e28b43bc2f6777b32d",
+    "answer": "2"
+  },
+  "385f14e9b66b8632-Q011": {
+    "chapter": 25,
+    "family": "short",
+    "solution": "Trace the wire at the right. It connects the two ends of each vertical capacitor to the same potential. Those capacitors have zero voltage. The two remaining capacitors are in parallel, so their sum is 2C.",
+    "pixel_sha256": "363eeeaf1d09dadcc8e1b157afccd80b51388944a227391400bb16025249b1bd",
+    "paper_sha256": "385f14e9b66b863278466a583eb5dbee7f8a30f2d4d6dfd2182369d5bc8eae9c",
+    "answer": "1"
+  },
+  "9697982aec3ead04-Q010": {
+    "chapter": 25,
+    "family": "combine",
+    "solution": "The two capacitances are 40 and 40K in μF. In series, 40K/(1 + K) = 24. Rearranging gives 16K = 24 and K = 1.5.",
+    "pixel_sha256": "679c2fb9f4ca642ed4748f55a00395b7c2358b9154e26437dd2609c7d1b5a775",
+    "paper_sha256": "9697982aec3ead04a745146f106b982faeb03dfc452717884d7990e1da8e54ab",
+    "answer": "1"
+  },
+  "e88d814939a276f2-Q027": {
+    "chapter": 25,
+    "family": "fixed-charge",
+    "solution": "After disconnection the charge stays fixed. Inserting the slab multiplies capacitance by 7 and divides the electrical energy by 7. Of the initial ½ × 14 × 12² = 1008 pJ, the fraction 6/7 becomes mechanical energy, giving 864 pJ.",
+    "pixel_sha256": "d440b794b5920e93135118a166b76adfbfbf988c6b2bd7ef662c6f0a773e2fb6",
+    "paper_sha256": "e88d814939a276f2651806d2547edfa7dd8405a584f1e1678f21e51289f1aef5",
+    "answer": "864"
+  },
+  "380f8ce68898c658-Q056": {
+    "chapter": 42,
+    "family": "conversion",
+    "solution": "For first-order decay, time scales with the logarithm of the reciprocal of the fraction remaining. The two fractions are 0.001 and 0.1. The ratio log(1000)/log(10) is 3.",
+    "pixel_sha256": "cb6ae131b42a2556dbd795a1c92d02928fd675ebba5e374ae7bed8184844c72e",
+    "paper_sha256": "380f8ce68898c6580d9c954641c602f4c33a0ba3ffb1496212a8dc6f09c4adbf",
+    "answer": "3"
+  },
+  "e4670ed72bb3c76e-Q052": {
+    "chapter": 42,
+    "family": "halving",
+    "solution": "In this model the concentration falls from 16 to 8 to 4 in two equal half-lives. Two half-lives take 12 months. The specified 50% threshold occurs after one half-life, or 6 months.",
+    "pixel_sha256": "309f45d8bd914d3ab37b07efd6315346e8bec36e0c22d965faa42821e0715f2a",
+    "paper_sha256": "e4670ed72bb3c76ef83d1c083defd155f628dac67cadf69817c9f925e46d160c",
+    "answer": "2"
+  },
+  "e9efd322c3d3b59d-Q058": {
+    "chapter": 42,
+    "family": "log",
+    "solution": "After 9 hours the number of half-lives is 9/3.33. Thus log₁₀(1/f) = (9/3.33) × 0.693/2.303 ≈ 0.813. Multiplying by 100 and rounding gives 81.",
+    "pixel_sha256": "54b9831e2f099383e0810680b5dece59b825e5bdad03238ab53b65316c5c62cc",
+    "paper_sha256": "e9efd322c3d3b59df8508c83cc002e9c7a3ce8b3e86564056d3c75399a894f58",
+    "answer": "81"
+  },
+  "88607d31b5b97044-Q049": {
+    "chapter": 42,
+    "family": "conversion",
+    "solution": "The fractions remaining are 0.25 and 0.40. Their reciprocal logarithms are log 4 = 0.60 and log 2.5 = 0.40. The second time is 90 × 0.40/0.60 = 60 minutes.",
+    "pixel_sha256": "5d1ca58c39cd5170b9103a9d71954c3cb69e594c513e561e60d08e5201f13cbf",
+    "paper_sha256": "88607d31b5b97044c2b968ffc7ff4433b8b01a28fca9ef164aba2b3f19170102",
+    "answer": "60"
+  },
+  "a00aac70a7863dba-Q052": {
+    "chapter": 42,
+    "family": "pressure",
+    "solution": "Two moles of reactant give five moles of gas, so pressure at completion is 50 × 5/2 = 125 mmHg. The pressure gap to completion halves from 75 to 37.5 in 50 minutes. After another 50 minutes it is 18.75. Subtract from 125 to obtain 106.25 mmHg.",
+    "pixel_sha256": "2bc32e5fa25d00faa6fbf4b380b4bbebfdcde84391908e72fce5eb1622656b32",
+    "paper_sha256": "a00aac70a7863dbadb8ceb5c56dfac14e849cef1798d8c69a717475c26d80dea",
+    "answer": "2"
+  }
+}

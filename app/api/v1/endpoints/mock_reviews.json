@@ -1,0 +1,214 @@
+{
+  "965fb7b798165513-Q132": {
+    "eligible": true,
+    "digest": "5a877114756c31566866dcd020aba6e2e5ac92b0a373861bb2188bfd9ee59301",
+    "evidence": "2003 PDF page 17, all four options and stem visually checked. Page 27 key: 3."
+  },
+  "965fb7b798165513-Q127": {
+    "eligible": false,
+    "evidence": "Option 3 lost its exponent; extracted text changes the mathematical answer."
+  },
+  "c231d71ac6890b64-Q001": {
+    "eligible": true,
+    "digest": "4083ca95d26cfe24582eee1ad3af2cc9a3463eb00a82f7a980355c930b41898a",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2025_01_23_S1.pdf, question page 1, answer-key page 13, option 1."
+  },
+  "1ac90bd406b15b68-Q068": {
+    "eligible": true,
+    "digest": "f0c839df7d111adab9b7a60d74b05db8e61928bd5548f4f4a0d907b8a36d1ec0",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2023_01_30_S1.pdf, question page 13, answer-key page 16, option 4.",
+    "stem": "Q68.If 𝑃( ℎ, 𝑘) be point on the parabola 𝑥= 4𝑦², which is nearest to the point 𝑄( 0, 33 ) , then the distance of 𝑃\nfrom the directrix of the parabola 𝑦² = 4 ( 𝑥+ 𝑦) is equal to:"
+  },
+  "c4f83528e084d198-Q080": {
+    "eligible": true,
+    "digest": "cac8fce0be0f407972fcdd9776d69ba02a023ae98a16a58b6768a35bb3a7f7eb",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2023_02_01_S1.pdf, question page 15, answer-key page 17, option 2."
+  },
+  "001d7bbee9ed4a43-Q066": {
+    "eligible": true,
+    "digest": "2124b8715c3e4572cb5e3056d16d06a8d8bd415881eb79e7efa45fb514e0717a",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2021_07_25_S1.pdf, question page 12, answer-key page 16, option 1.",
+    "stem": "Q66.The locus of the centroid of the triangle formed by any point 𝑃 on the hyperbola\n16𝑥² - 9𝑦² + 32𝑥+ 36𝑦- 164 = 0 and its foci is",
+    "option_texts": [
+      "16𝑥² - 9𝑦² + 32𝑥+ 36𝑦- 36 = 0",
+      "9𝑥² - 16𝑦² + 36𝑥+ 32𝑦- 144 = 0",
+      "16𝑥² - 9𝑦² + 32𝑥+ 36𝑦- 144 = 0",
+      "9𝑥² - 16𝑦² + 36𝑥+ 32𝑦- 36 = 0"
+    ]
+  },
+  "c8294a3e0c3fff04-Q066": {
+    "eligible": true,
+    "digest": "bff56c6f232e4a92f660d66759d6080e0aaa10367be6c0a394ca6d5d5f8bf10c",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2021_08_26_S2.pdf, question page 12, answer-key page 15, option 1.",
+    "stem": "Q66. The locus of the mid points of the chords of the hyperbola x² − y² = 4, which touch the parabola y² = 8x, is:",
+    "option_texts": [
+      "y²(x − 2) = x³",
+      "x³(x − 2) = y²",
+      "x²(x − 2) = y³",
+      "y³(x − 2) = x²"
+    ]
+  },
+  "22aac175f7b9b128-Q069": {
+    "eligible": true,
+    "digest": "e8f636a212a682a2908e93a260e74127b3c113368cafcf1773efc377cf7da419",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2023_04_13_S2.pdf, question page 9, answer-key page 12, option 2."
+  },
+  "33c386d2a953763f-Q061": {
+    "eligible": true,
+    "digest": "f238d9c22f1fc76913540df5d45b62be1a4baaebae8c85ff94ee3e8ee26fd88a",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2024_01_30_S2.pdf, question page 10, answer-key page 14, option 2.",
+    "stem": "Q61. If z is a complex number, then the number of common roots of the equations z¹⁹⁸⁵ + z¹⁰⁰ + 1 = 0 and z³ + 2z² + 2z + 1 = 0 is equal to:"
+  },
+  "b1690e1ffbbbbcae-Q069": {
+    "eligible": true,
+    "digest": "6402998c01c504b233d6202723774e2abb3fbd8eda1fd3b1b17a02d3a582c39f",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2021_09_01_S2.pdf, question page 12, answer-key page 15, option 1."
+  },
+  "26752a5cb89a229c-Q053": {
+    "eligible": true,
+    "digest": "0c724f7fb718fb1a994f0ac5a7ce10eddc7657055a468cd1e77c4166d41c916e",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2020_09_06_S1.pdf, question page 11, answer-key page 14, option 2.",
+    "option_texts": [
+      "2! 3! 4!",
+      "(3!)³ · (4!)",
+      "(3!)2. (4!)",
+      "3! (4!)³"
+    ]
+  },
+  "03ec4268cd10eeaf-Q062": {
+    "eligible": true,
+    "digest": "bd720dec163a6d737e3e36255c83bd4c3462673069e2c354e969040df37d0c26",
+    "subject": "Mathematics",
+    "evidence": "JEEMAIN_2024_01_31_S2.pdf, question page 11, answer-key page 15, option 2.",
+    "stem": "Q62. Let z₁ and z₂ be two complex numbers such that z₁ + z₂ = 5 and z₁³ + z₂³ = 20 + 15i. Then z₁⁴ + z₂⁴ equals:"
+  },
+  "545585ce93db8933-Q014": {
+    "eligible": true,
+    "digest": "cf1ab6464dbafc2f392fc811c83d544ad7d1a5ecd80c1769c951b46e642b4cb1",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2024_01_27_S2.pdf, question page 3, answer-key page 14, option 3."
+  },
+  "f85ed1343471d072-Q007": {
+    "eligible": true,
+    "digest": "2f63e85f27328ba15c7763f24d0f58771a887406c4d5cc25c12ba681db53a1ea",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2021_03_16_S1.pdf, question page 2, answer-key page 15, option 1."
+  },
+  "03ec4268cd10eeaf-Q012": {
+    "eligible": true,
+    "digest": "867f9768039f5c2ca65839857ef58bf1b9dc7a5b6152ee32cfeade36ba0a765d",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2024_01_31_S2.pdf, question page 2, answer-key page 15, option 4."
+  },
+  "61e68887238cad5f-Q020": {
+    "eligible": true,
+    "digest": "0623593b229a820941d95eeb14880df4eceb254a77aa93eed3ba69986ef443c6",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2024_01_27_S1.pdf, question page 3, answer-key page 13, option 2."
+  },
+  "9697982aec3ead04-Q010": {
+    "eligible": true,
+    "digest": "6db3e04b48ae93fc947b31b046013d01005d0a93e6595f00a445d71cce0d12ec",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2022_07_28_S1.pdf, question page 2, answer-key page 15, option 1."
+  },
+  "9697982aec3ead04-Q020": {
+    "eligible": true,
+    "digest": "9453812ce07ac0fcdb148acd6999af429b55bf3c5a1dfd9ea7a18f048a9fe41c",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2022_07_28_S1.pdf, question page 4, answer-key page 15, option 1."
+  },
+  "9697982aec3ead04-Q007": {
+    "eligible": true,
+    "digest": "e40a3b1c5288a306c6367e8ec76b541a50ebb95cf570acbffc62c534796eae81",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2022_07_28_S1.pdf, question page 1, answer-key page 15, option 3."
+  },
+  "2dcb9cdc2312df40-Q007": {
+    "eligible": true,
+    "digest": "dc3c1b236a1fe71ad0a8770b1553109174744acdb742c01c8e6b5eefb25862c4",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2024_04_04_S2.pdf, question page 2, answer-key page 13, option 1."
+  },
+  "e04de1a3a0534c01-Q020": {
+    "eligible": true,
+    "digest": "23d2b8ae0c3eee5f71d45cd84e8ce8877148585970cc92ba603dfad34ca87858",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2021_02_24_S1.pdf, question page 5, answer-key page 16, option 4."
+  },
+  "c231d71ac6890b64-Q032": {
+    "eligible": true,
+    "digest": "537593665e46e2f329908d2cb15521f2bbf1bbc1c40788a92e85ccd83ae9197f",
+    "subject": "Physics",
+    "evidence": "JEEMAIN_2025_01_23_S1.pdf, question page 5, answer-key page 13, option 3."
+  },
+  "b7af3dd189c4c81a-Q050": {
+    "eligible": true,
+    "digest": "2778bf1f2633cf33c53bf4c8853507aece0f66bb13104c2e7d12c7a42bf42b35",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2023_04_11_S1.pdf, question page 9, answer-key page 15, option 1."
+  },
+  "eeba13b8463a0d69-Q041": {
+    "eligible": true,
+    "digest": "a597b6b74e46f97a00972e07f3f91ca6f598bf94a0e6deebae5c45c98f352dfb",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2021_08_31_S2.pdf, question page 8, answer-key page 15, option 2."
+  },
+  "3010da4dc92a8e6b-Q049": {
+    "eligible": true,
+    "digest": "61e18a14cd231f3c5478da118a58a171bf8f2bedda884ad08feb699a2547819e",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2022_07_26_S1.pdf, question page 10, answer-key page 16, option 4."
+  },
+  "afa6a7179500141d-Q031": {
+    "eligible": true,
+    "digest": "368932a33a5ae33dddae099d17ded43e0085bb10c14bfe78f7a7b7746053f2ce",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2024_04_04_S1.pdf, question page 6, answer-key page 15, option 2."
+  },
+  "38d87f9534915c57-Q069": {
+    "eligible": true,
+    "digest": "fb7d5aca67e6be17b5cc1e197bfdebfb03b82ba28b7f6f753f7296742f0eeecb",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2025_01_28_S1.pdf, question page 13, answer-key page 15, option 2."
+  },
+  "df6427af8fc00654-Q042": {
+    "eligible": true,
+    "digest": "3bae50449c295b64b5f90ddea42bca1505306033a363b0ceabf3f8d35c090c0a",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2021_07_27_S2.pdf, question page 10, answer-key page 16, option 2."
+  },
+  "2dcb9cdc2312df40-Q032": {
+    "eligible": true,
+    "digest": "0302a4380884c2bd5044fadeb923a2eba2291bc70c6332a82aeafa4535d1bebd",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2024_04_04_S2.pdf, question page 5, answer-key page 13, option 3."
+  },
+  "d8f05a69e194b599-Q070": {
+    "eligible": true,
+    "digest": "a87b9a4eea7059a7ac6095b5ff84cc82453e668c1c1e17df5e39208c12df2c42",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2025_01_23_S2.pdf, question page 13, answer-key page 15, option 4."
+  },
+  "38d87f9534915c57-Q068": {
+    "eligible": true,
+    "digest": "b360704b77858e2200985c128197c30e57740118a5b4f86e7c1de74b425aa716",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2025_01_28_S1.pdf, question page 13, answer-key page 15, option 2."
+  },
+  "bf745d1393deb007-Q034": {
+    "eligible": true,
+    "digest": "4fa95155312cc5768a900e11613d0d1d6778a249c029549ebbd5e720513bfe28",
+    "subject": "Chemistry",
+    "evidence": "JEEMAIN_2022_07_25_S2.pdf, question page 5, answer-key page 13, option 1."
+  }
+}

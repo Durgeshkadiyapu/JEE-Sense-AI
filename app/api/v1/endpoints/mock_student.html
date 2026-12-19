@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Exam room · JEE Sense AI</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:960px;margin:auto;padding:1rem;font:16px/1.55 system-ui;color:#162e43}
+button,select,input{font:inherit;padding:.55rem .8rem;color:inherit;border:1px solid #97acba;border-radius:.5rem;background:white;max-width:100%}
+button{cursor:pointer;font-weight:600;background:#07685e;color:white;border-color:#07685e}
+button:disabled{opacity:.6;cursor:default}
+a{color:#006b60}nav,.row,.entry{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+nav,summary{font-weight:650}h1{margin:1.2rem 0 .25rem;line-height:1.15}h2{font-size:1.1rem}
+article,.entry{border-top:1px solid #d6e1e6;padding:.8rem 0}
+.entry{font-size:.93rem}summary{cursor:pointer;padding:.8rem 0}
+img{display:block;width:100%;height:auto;margin:.5rem 0}
+output{display:block;font-weight:bold;margin-top:.6rem}
+#bar{position:sticky;top:0;z-index:1;border-radius:.65rem;background:#e8f6f2;padding:.7rem 1rem;margin:1rem 0;font-weight:600}
+#bar.warn{background:#fff1d8;color:#753700}
+#save{font-size:.9rem}#room{background:#f2f6f8;border-radius:1rem;padding:1rem;margin:1rem 0}
+.scroll-tip{display:none}p{margin:.5rem 0 1rem}
+@media(max-width:600px){.question-image{overflow-x:auto}.question-image a{display:block;width:max-content}.question-image img{width:auto;max-width:none}.scroll-tip{display:block;font-size:.875rem;margin:.4rem 0}}
+.reflection,#agenda,#guide{padding:1rem;border-left:4px solid #078472;background:#eef8f5;margin:1rem 0;border-radius:.4rem;overflow-wrap:anywhere}
+#agenda h2,#guide p{margin:0}
+#topics a{display:inline-block;padding:.4rem .7rem;background:white;border:1px solid #80aaa3;border-radius:.5rem;margin:0 .4rem .5rem 0}
+#guide{background:#fff6df;border-color:#dda24a}
+article{scroll-margin-top:6rem}
+</style>
+<nav><a href="/">← Question library</a><a href="student">My revision</a></nav>
+<h1>Exam room</h1><a href="simulator">Start a timed simulation →</a>
+<p>Correct +4 · Incorrect −1 · Skipped 0</p>
+<div id="room">
+<div class="row"><select id="size" aria-label="New session size"><option value="1">Practice one question</option><option value="30" selected>30-question mock</option><option value="75">75-question mock</option></select>
+<button id="start">Start new</button></div>
+<details id="history"><summary>Attempt history</summary>
+<p>Saved for this browser profile. Clearing cookies removes access to your attempts.</p>
+<div id="entries"></div><button id="more" hidden>Show older attempts</button>
+</details></div>
+<div id="guide" hidden></div>
+<div id="bar" class="row" role="status"><span id="message">Choose a session or resume an attempt.</span>
+<span id="save"></span><button id="retry" hidden>Retry save</button><a id="reload" hidden href="">Reload saved version</a></div>
+<strong id="outcome"></strong>
+<section id="agenda" hidden><h2>My revision</h2><div id="timeline" aria-live="polite"></div><div id="topics"></div></section>
+<form id="exam" autocomplete="off"></form>
+<script>
+const $=id=>document.getElementById(id)
+const exam=$('exam'), message=$('message'), start=$('start')
+let current, revision=0, dirty=false, saving=null, timer, conflict=false, finished=false, offset=0
+function element(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+async function api(path,method='GET',body){
+ const res=await fetch(path,{method,cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:JSON.stringify(body)})
+ const data=await res.json()
+ if(!res.ok){
+  const err=Error(data.detail?.message || (typeof data.detail==='string'?data.detail:'Check the answer format.'))
+  err.status=res.status
+  throw err
+ }
+ return data
+}
+function status(text,warn=false){
+ $('save').textContent=text
+ $('bar').classList.toggle('warn',warn)
+ $('retry').hidden=!warn||conflict||!dirty
+ $('reload').hidden=!conflict
+}
+async function list(reset=false){
+ if(reset)offset=0
+ const data=await api('attempts?offset='+offset)
+ if(reset)$('entries').replaceChildren()
+ if(!data.items.length&&!offset)$('entries').textContent='No attempts yet.'
+ for(const item of data.items){
+  const line=element('div',''), link=element('a',item.score===null?'Resume →':'Review '+item.score+' / '+item.total*4+' →')
+  line.className='entry'
+  link.href='student?attempt='+encodeURIComponent(item.attempt_id)
+  const when=new Date(item.updated.replace(' ','T')+'Z').toLocaleString()
+  line.append(element('span',(item.deadline?'Timed · ':'')+item.total+(item.total===1?' question':' questions')+' · '+when),link)
+  $('entries').append(line)
+ }
+ offset+=data.items.length
+ $('more').hidden=!data.more
+}
+function historyError(){ $('entries').textContent='Could not load history. Reopen to retry.' }
+$('history').ontoggle=()=>{if($('history').open)list(true).catch(historyError)}
+$('more').onclick=()=>list().catch(historyError)
+function path(){return 'attempt/'+encodeURIComponent(current.attempt_id)}
+function lock(value){for(const input of exam.elements)input.disabled=value}
+const agenda=$('agenda')
+function linkTo(id,label){
+ const a=element('a',label)
+ a.href='student?attempt='+encodeURIComponent(id)
+ return a
+}
+function reviewCard(q,item,reasons){
+ const card=element('div','')
+ card.className='reflection'
+ if(item.chapter)card.append(element('strong',item.chapter))
+ if(item.explanation){
+  const detail=element('details','')
+  detail.open=q.marks<0
+  detail.append(element('summary','Worked solution · AI checked'),element('p',item.explanation))
+  card.append(detail)
+ }else if(q.marks<0)card.append(element('p','No worked solution yet. Compare your steps with the printed answer.'))
+ if(item.can_reflect){
+  const select=element('select','')
+  select.add(new Option('Choose a reason (optional)',''))
+  for(const [id,[text]] of Object.entries(reasons))select.add(new Option(text,id))
+  select.value=item.reason||''
+  const label=element('label','What happened? ')
+  label.append(select)
+  const tip=element('p',reasons[item.reason]?.[1]||'')
+  tip.setAttribute('role','status')
+  select.onchange=async()=>{
+   select.disabled=true
+   try{
+    await api(path()+'/review/'+encodeURIComponent(q.record_id)+'?reason='+encodeURIComponent(select.value),'PUT')
+    item.reason=select.value
+    tip.textContent=select.value?'Saved · '+reasons[select.value][1]:'Reason cleared'
+    loadAgenda()
+   }catch(err){select.value=item.reason||'';tip.textContent='Could not save. '+err.message}
+   finally{select.disabled=false}
+  }
+  card.append(label,tip)
+ }
+ if(card.childElementCount)exam.elements.namedItem(q.record_id).closest('article').append(card)
+}
+async function showReview(data){
+ const misses=data.questions.filter(q=>q.marks<0)
+ $('outcome').textContent=misses.length+' incorrect · '+data.questions.filter(q=>q.marks===0).length+' skipped · '+data.questions.filter(q=>q.marks===4).length+' correct'
+ try{
+  const review=await api(path()+'/review')
+  for(const q of data.questions){
+   const item=review.items[q.record_id]
+   if(item&&(q.marks<0||item.explanation))reviewCard(q,item,review.reasons)
+  }
+ }catch(e){$('outcome').append(' · Review unavailable. Refresh to retry.')}
+}
+function taskLine(task){
+ const line=element('div','')
+ line.className='entry'
+ const title=element('div','')
+ const kind=task.day?'Day '+task.day+' check':'Practice now'
+ const origin=linkTo(task.source,task.rid.split('-').pop())
+ origin.href+='#item-'+task.rid
+ title.append(element('strong',task.chapter+' · '+kind),element('br',''),origin,
+  document.createTextNode(' · '+task.subject+(task.reason?' · '+task.reason:'')))
+ line.append(title)
+ if(task.child){
+  const text=task.score===null?'Resume →':task.score===4?'Correct':task.score===0?'Skipped':'Incorrect'
+  line.append(linkTo(task.child,text+' · '+task.scope))
+ }else if(!task.available)line.append(element('span','Chapter review pending'))
+ else if(!task.ready)line.append(element('span',new Date(task.due*1000).toLocaleString()))
+ else{
+  const btn=element('button',task.day?'Start check':'Practise →')
+  btn.type='button'
+  btn.onclick=async()=>{
+   btn.disabled=true
+   try{
+    const out=await api('attempt/'+task.source+'/revision/'+encodeURIComponent(task.rid)+'/'+task.day,'POST')
+    location.assign('student?attempt='+encodeURIComponent(out.attempt_id))
+   }catch(e){btn.replaceWith(element('span',e.message))}
+  }
+  line.append(btn)
+ }
+ return line
+}
+let queueVersion=0
+async function loadAgenda(){
+ const version=++queueVersion
+ agenda.hidden=false
+ try{
+  const tasks=await api('revision')
+  if(version!==queueVersion)return
+  const due=tasks.filter(t=>t.ready&&t.available&&t.score===null)
+  const completed=tasks.filter(t=>t.score!==null)
+  const upcoming=tasks.filter(t=>!t.ready&&t.available&&!t.child)
+  const pending=tasks.filter(t=>!t.available&&!t.child&&t.day===0)
+  const checks=completed.filter(t=>t.day>0&&t.scope==='skill')
+  const summary=element('p',due.length+' ready · '+upcoming.length+' scheduled · '+completed.length+' completed')
+  const panel=$('timeline')
+  panel.replaceChildren(summary)
+  if(checks.length){
+   panel.append(element('p',checks.filter(t=>t.score===4).length+' / '+checks.length+' delayed skill checks correct. Chapter practice is counted separately.'))
+  }
+  if(tasks.length){
+   panel.append(element('p','Each miss schedules practice and checks after 1 and 7 days. Matches use this browser’s attempt history. A chapter match may test a different skill.'))
+  }else panel.append(element('p','Miss a question in practice or a mock to start a revision plan. Skips stay separate.'))
+  for(const [label,group] of [['Ready now',due],['Upcoming',upcoming],['Completed',completed],['Waiting for a chapter label',pending]]){
+   if(!group.length)continue
+   const section=element('details','')
+   section.open=group===due
+   section.append(element('summary',label+' ('+group.length+')'))
+   if(current)group.sort((a,b)=>Number(b.source===current.attempt_id)-Number(a.source===current.attempt_id))
+   for(const t of group)section.append(taskLine(t))
+   panel.append(section)
+  }
+ }catch(e){$('timeline').textContent='Could not load your revision plan. Refresh to retry.'}
+}
+async function topics(){
+ try{
+  const choices=await api('revision/topics')
+  if(!choices.length)return
+  $('topics').append(element('h2','Try a question with a worked solution'))
+  for(const item of choices){
+   const a=element('a',item.title+' →')
+   a.href='student?question='+item.rid
+   $('topics').append(a)
+  }
+ }catch(e){$('topics').textContent='Practice suggestions unavailable.'}
+}
+
+function result(data){
+ finished=true
+ lock(true)
+ message.textContent='Score '+data.score+' / '+data.maximum
+ status('Submitted')
+ if(data.exam){
+  const report=element('section','')
+  report.id='report'
+  const elapsed=data.exam.elapsed
+  report.append(element('h2',(data.exam.expired?'Time expired · auto-submitted':'Submitted')+' · '+Math.floor(elapsed/60)+'m '+elapsed%60+'s'))
+  for(const [subject,v] of Object.entries(data.exam.subjects)){
+   const row=element('div','')
+   row.className='entry'
+   const tried=v.correct+v.incorrect
+   row.append(element('strong',subject+' · '+v.score+' / 100'),element('span',v.correct+' correct · '+v.incorrect+' wrong · '+v.skipped+' blank · '+v.flagged+' flagged · '+(tried?Math.round(100*v.correct/tried)+'% accuracy':'No attempts')))
+   report.append(row)
+  }
+  const jump=element('a','Review all responses ↓')
+  jump.href='#exam'
+  report.append(jump)
+  $('outcome').before(report)
+ }
+ for(const q of data.questions){
+  const input=exam.elements.namedItem(q.record_id)
+  input.value=q.response
+  input.nextElementSibling.textContent=(q.flagged?'Flagged · ':'')+'Printed answer '+q.printed_answer+' · Marks '+q.marks
+ }
+ $('submit').hidden=true
+ showReview(data)
+ loadAgenda()
+}
+function render(data){
+ if(data.exam&&!data.result){
+  location.replace('simulator?attempt='+encodeURIComponent(data.attempt_id))
+  return
+ }
+ current=data
+ if(data.guidance){
+  const g=data.guidance
+  $('guide').hidden=false
+  $('guide').append(element('strong',(g.day?'Day '+g.day+' check':'Practice')+' · '+(g.scope==='skill'?'Different problem family':'Chapter match')))
+  if(g.hint)$('guide').append(element('p',g.hint))
+ }
+ revision=data.revision||0
+ const anchor=location.hash.slice(1)
+ window.history.replaceState(null,'','student?attempt='+encodeURIComponent(data.attempt_id))
+ 
+ exam.replaceChildren()
+ message.textContent=data.total_questions+(data.total_questions===1?' question':' questions')
+ status(revision?'Saved':'Ready')
+ data.questions.forEach((q,i)=>{
+  const section=element('article','')
+  section.id='item-'+q.record_id;section.append(element('h2',(i+1)+'. '+q.subject))
+  const img=document.createElement('img')
+  img.src=path()+'/image/'+encodeURIComponent(q.record_id)
+  img.alt='Printed question '+(i+1)
+  const zoom=document.createElement('a')
+  zoom.href=img.src
+  zoom.target='_blank'
+  zoom.rel='noopener'
+  zoom.append(img)
+  const frame=element('div','')
+  frame.className='question-image'
+  frame.append(zoom)
+  const tip=element('p','Swipe across to read the question, or tap it to open the full image.')
+  tip.className='scroll-tip'
+  section.append(tip,frame)
+  const input=document.createElement(q.type==='MCQ'?'select':'input')
+  input.name=q.record_id
+  input.setAttribute('aria-label','Answer to question '+(i+1))
+  if(q.type==='MCQ'){
+   for(const n of ['','1','2','3','4'])input.add(new Option(n||'Skip',n))
+  }else{input.placeholder='Numerical answer';input.maxLength=80}
+  input.value=data.answers?.[q.record_id]||''
+  section.append(input,element('output',''))
+  exam.append(section)
+ })
+ const submit=element('button','Submit for grading')
+ submit.id='submit'
+ exam.append(submit)
+ if(data.result)result(data.result)
+ if(anchor&&data.result)Promise.allSettled([...exam.querySelectorAll('img')].map(i=>i.decode())).then(()=>$(anchor)?.scrollIntoView())
+}
+function failure(e){
+ conflict=e.status===409||e.status===404
+ status((dirty?'Unsaved · ':'')+(e.status?e.message:'Connection lost. Check your network.'),true)
+ if(conflict)lock(true)
+}
+async function flush(){
+ clearTimeout(timer)
+ if(saving)return saving
+ if(conflict)return false
+ if(!dirty)return true
+ saving=(async()=>{
+  while(dirty){
+   const snapshot=JSON.stringify(Object.fromEntries(new FormData(exam)))
+   status('Saving…')
+   const data=await api(path()+'/answers?revision='+revision,'PUT',JSON.parse(snapshot))
+   revision=data.revision
+   dirty=snapshot!==JSON.stringify(Object.fromEntries(new FormData(exam)))
+  }
+  status('Saved')
+  return true
+ })().catch(e=>{failure(e);return false}).finally(()=>{saving=null})
+ return saving
+}
+exam.oninput=()=>{
+ if(finished||conflict)return
+ dirty=true
+ status('Unsaved')
+ clearTimeout(timer)
+ timer=setTimeout(flush,300)
+}
+exam.onchange=()=>{if(dirty)flush()}
+$('retry').onclick=flush
+window.addEventListener('online',()=>{if(dirty)flush()})
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
+$('reload').onclick=e=>{
+ e.preventDefault()
+ if(!dirty||confirm('Discard local edits and load the saved version?')){dirty=false;location.reload()}
+}
+exam.onsubmit=async e=>{
+ e.preventDefault()
+ if(finished||conflict||$('submit').disabled)return
+ $('submit').disabled=start.disabled=true
+ try{
+  if(!await flush())return
+  lock(true)
+  status('Submitting…')
+  result(await api(path()+'/submit?revision='+revision,'POST'))
+  if($('history').open)list(true).catch(historyError)
+ }catch(e){failure(e)}
+ finally{
+  if(!finished&&!conflict)lock(false)
+  start.disabled=false
+  $('bar').scrollIntoView()
+ }
+}
+start.onclick=async()=>{
+ start.disabled=true
+ if(await flush())location.assign('student?size='+$('size').value)
+ else start.disabled=false
+}
+async function openRoom(){
+ const params=new URLSearchParams(location.search)
+ start.disabled=true
+ try{
+  if(params.has('attempt'))render(await api('attempt/'+encodeURIComponent(params.get('attempt'))))
+  else if(params.has('question'))render(await api('library/'+encodeURIComponent(params.get('question'))+'/practice','POST'))
+  else if(['1','30','75'].includes(params.get('size'))){
+   $('size').value=params.get('size')
+   render(await api('attempts?num_questions='+$('size').value,'POST'))
+  }else { $('history').open=true;loadAgenda();topics() }
+  if(current)$('size').value=String(current.total_questions)
+ }catch(e){message.textContent=e.message}
+ finally{start.disabled=false}
+}
+openRoom()
+</script></html>

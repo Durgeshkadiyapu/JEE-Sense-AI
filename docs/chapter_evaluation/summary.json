@@ -1,0 +1,56 @@
+{
+  "sample": 150,
+  "papers": 100,
+  "in_scope": 144,
+  "units_represented": 48,
+  "subject_correct": 93,
+  "fallback": {
+    "corpus": 8060,
+    "approved": 705
+  },
+  "corpus": 15825,
+  "approved": 1396,
+  "reference_sha256": "ddd9f58e857faae52a5d261d4533422b507e6537c23b359887721401012295ec",
+  "metrics": {
+    "stored": {
+      "correct": 41,
+      "macro_f1_supported": 0.2509
+    },
+    "rules_known_subject": {
+      "correct": 61,
+      "macro_f1_supported": 0.4191
+    },
+    "tfidf": {
+      "correct": 19,
+      "macro_f1_supported": 0.1415
+    },
+    "tfidf_known_subject": {
+      "correct": 35,
+      "macro_f1_supported": 0.2293
+    },
+    "semantic": {
+      "correct": 61,
+      "macro_f1_supported": 0.3765
+    },
+    "semantic_known_subject": {
+      "correct": 65,
+      "macro_f1_supported": 0.433
+    },
+    "fitted_semantic": {
+      "correct": 69,
+      "macro_f1_supported": 0.2304
+    },
+    "fitted_semantic_known_subject": {
+      "correct": 73,
+      "macro_f1_supported": 0.2567
+    },
+    "fitted_tfidf": {
+      "correct": 35,
+      "macro_f1_supported": 0.1173
+    },
+    "fitted_tfidf_known_subject": {
+      "correct": 49,
+      "macro_f1_supported": 0.2096
+    }
+  }
+}

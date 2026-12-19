@@ -1,0 +1,49 @@
+{
+  "benchmark": {
+    "original": {
+      "correct": 41,
+      "in_scope": 144,
+      "assigned_in_scope": 144,
+      "assigned_all": 150,
+      "macro_f1": 0.2509
+    },
+    "revised": {
+      "correct": 59,
+      "in_scope": 144,
+      "assigned_in_scope": 97,
+      "assigned_all": 98,
+      "macro_f1": 0.4383
+    }
+  },
+  "counts": {
+    "corpus": 15825,
+    "corpus_labeled": 7765,
+    "approved": 1396,
+    "approved_labeled": 905
+  },
+  "top10_overlap": 7,
+  "top10_before": [
+    35,
+    15,
+    1,
+    39,
+    14,
+    10,
+    18,
+    25,
+    27,
+    17
+  ],
+  "top10_after": [
+    39,
+    14,
+    10,
+    27,
+    18,
+    25,
+    17,
+    16,
+    12,
+    6
+  ]
+}

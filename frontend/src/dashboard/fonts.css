@@ -1,0 +1,37 @@
+@font-face {
+  font-family: JeeDM;
+  font-weight: 400;
+  src: url(./assets/DM-Regular.ttf);
+}
+@font-face {
+  font-family: JeeDM;
+  font-weight: 700;
+  src: url(./assets/DM-Bold.ttf);
+}
+@font-face {
+  font-family: JeePen;
+  font-weight: 400;
+  src: url(./assets/Pen.ttf);
+}
+
+#root:has(> .selectedDash) {
+  padding: 0;
+}
+.selectedDash {
+  min-height: 100dvh;
+  background: #fffcf3;
+  color: #103d34;
+  color-scheme: light;
+}
+.selectedDash .opening {
+  padding: 12vh 8%;
+  font-family: JeeDM, sans-serif;
+}
+.selectedDash .opening:after {
+  content: "";
+  display: block;
+  background: #ffedab;
+  border-radius: 20px;
+  height: 250px;
+  margin-top: 24px;
+}

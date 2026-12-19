@@ -1,0 +1,44 @@
+{
+  "development": {
+    "papers": 100,
+    "before": {
+      "in_scope": 144,
+      "correct": 59,
+      "assigned": 97,
+      "wrong": 38,
+      "unclassified": 47,
+      "macro_f1": 0.4383,
+      "out_of_scope_assigned": 1
+    },
+    "after": {
+      "in_scope": 144,
+      "correct": 82,
+      "assigned": 103,
+      "wrong": 21,
+      "unclassified": 41,
+      "macro_f1": 0.6043,
+      "out_of_scope_assigned": 1
+    }
+  },
+  "fresh": {
+    "papers": 54,
+    "before": {
+      "in_scope": 56,
+      "correct": 27,
+      "assigned": 42,
+      "wrong": 15,
+      "unclassified": 14,
+      "macro_f1": 0.4368,
+      "out_of_scope_assigned": 2
+    },
+    "after": {
+      "in_scope": 56,
+      "correct": 29,
+      "assigned": 41,
+      "wrong": 12,
+      "unclassified": 15,
+      "macro_f1": 0.4807,
+      "out_of_scope_assigned": 0
+    }
+  }
+}

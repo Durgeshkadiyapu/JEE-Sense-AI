@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 340" aria-hidden="true" fill="none" stroke="#103d34" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<defs><pattern id="gridDots" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(35)"><circle r="1.15" cx="2" cy="2" fill="#103d34" opacity=".5" stroke="none"/></pattern>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M1 0v5" stroke-width="1.4"/></pattern>
+<path id="spark" d="M0-15Q2-2 12 0Q2 1 0 15Q-1 1-12 0Q-2-1 0-15Z" fill="#fffef2" stroke-width="2.5"/></defs>
+<circle cx="206" cy="167" r="119" fill="url(#gridDots)" opacity=".4" stroke="none"/>
+<path d="M71 340Q67 311 102 295Q114 263 151 274Q181 249 201 288Q223 275 240 301Q279 274 298 306Q343 273 369 313V350" stroke-width="2.6" fill="#fff8d7"/>
+<path d="M158 340Q162 317 199 323Q224 300 249 323Q282 300 305 325Q340 301 358 338" opacity=".5" stroke-width="2.1"/>
+<path d="M55 326Q76 277 137 226L164 246Q138 285 116 345" fill="#fffef2" stroke="none"/>
+<path d="M41 318q21-40 78-89M55 334q24-56 87-112M124 326q6-23 34-71M75 333l19-30M302 210l39-29m-32 35 22-14" stroke-width="2.6"/>
+<use href="#spark" transform="translate(49 135) scale(.97)"/><use href="#spark" transform="translate(311 256) scale(.8)"/><use href="#spark" transform="translate(212 36) scale(.67)"/>
+<g transform="rotate(-35 200 174)">
+<path d="M133 165Q57 160 12 189Q63 214 135 195Z" fill="#ff9a53"/><path d="M121 175Q75 170 46 188Q80 197 124 189" fill="#ffdf41" stroke="none"/>
+<path d="M113 157l-26-7v59l26-7Z" fill="#1c725a"/><path d="M88 155l18 4m-18 41 18-3m-18-33 14 3m-15 22h17" stroke-width="2"/>
+<path d="M105 152Q95 123 61 110Q112 90 161 133Z" fill="#60c499"/>
+<path d="M103 150Q159 117 231 130Q298 143 343 179Q287 230 193 230Q135 228 103 205Z" fill="#fffef4"/>
+<path d="M105 183Q209 227 337 179Q283 228 196 228Q135 226 105 204Z" fill="#b3e6ce" stroke="none"/>
+<path d="M113 192Q217 235 322 190Q257 241 160 224L112 207Z" fill="url(#gridDots)" stroke="none"/>
+<path d="M275 143Q312 154 343 179Q314 206 275 217Q293 187 275 143Z" fill="#21856c"/>
+<path d="M288 154l30 15" stroke="#b1f0d1"/>
+<path d="M117 144v65m8-67v71" stroke-width="2"/>
+<circle cx="232" cy="177" r="33" fill="#ffcf46"/><circle cx="232" cy="177" r="25" fill="#103d34"/><path d="M217 172q2-9 14-11" stroke="white" stroke-width="4"/>
+<path d="M122 206Q100 239 65 253Q131 263 168 220Z" fill="#299675"/>
+<path d="M88 250L154 220Q127 251 88 250" fill="url(#hatch)" stroke="none"/>
+<path d="M167 182Q112 163 66 178Q117 202 167 182Z" fill="#68cf9f"/>
+</g>
+<path d="M130 151Q90 159 80 113" stroke-width="11"/>
+<g transform="translate(78 113) rotate(-28)" fill="#fffef4"><path d="M-12 1Q-23-7-25-20Q-26-31-15-24L-19-43Q-19-55-10-51Q-6-48-5-29L1-49Q6-59 13-52Q16-48 9-29Q22-24 16-16Q25-5 12 3Z"/><path d="M-15-24Q3-29 1-17Q-1-13-9-13Q-2-10-4-6M16-16Q6-9 5-16Q4-21 9-29"/><rect x="-16" y="0" width="32" height="10" rx="5"/></g>
+<path d="M145 171Q153 210 187 212" stroke-width="12"/>
+<g transform="rotate(-13 160 123)">
+<path d="M148 52Q158 30 170 51L190 88L236 96Q256 100 241 116L208 145L212 186Q214 203 197 196L159 177L121 196Q103 204 106 185L111 145L78 115Q63 100 85 95L128 88Z" fill="#ffcf36"/>
+<path d="M238 101L198 142L203 193L210 191L206 144L241 111Z" fill="url(#gridDots)" stroke="none"/>
+<path d="M87 104l32-7m18-10 13-25" stroke="#fff4b7" stroke-width="5"/>
+<g fill="#103d34"><ellipse cx="151" cy="115" rx="5" ry="11"/><ellipse cx="189" cy="115" rx="5" ry="11"/><path d="M157 132Q170 136 182 131Q169 155 157 132Z"/></g>
+<path d="M131 130l-4 5m12-5-4 5m67-6-4 5m12-5-4 5" stroke="#eb782f"/>
+<path d="M142 98q6-5 11-3m30 1q5-3 11 1" stroke-width="2.4"/>
+</g>
+<path d="M225 139Q246 157 227 180" stroke-width="12"/>
+<g fill="#fffef4"><path d="M230 167Q245 169 237 182L220 195Q206 205 198 192Q184 190 193 177Q190 166 205 165L216 161Q225 158 230 167Z"/><path d="M194 177l12-4m-7 18 13-9"/></g>
+<path d="M42 71l-12-6m20-5-4-13m12 9 4-15M312 77l12-15m-1 27 17-7M62 204l-30 21m42-18-19 15" stroke-width="3"/>
+</svg>

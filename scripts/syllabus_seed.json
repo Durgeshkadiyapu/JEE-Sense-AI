@@ -1,0 +1,288 @@
+{
+  "subjects": [
+    {
+      "id": 1,
+      "name": "Mathematics"
+    },
+    {
+      "id": 2,
+      "name": "Physics"
+    },
+    {
+      "id": 3,
+      "name": "Chemistry"
+    }
+  ],
+  "chapters": [
+    {
+      "id": 1,
+      "subject_id": 1,
+      "name": "Sets, Relations and Functions"
+    },
+    {
+      "id": 2,
+      "subject_id": 1,
+      "name": "Complex Numbers and Quadratic Equations"
+    },
+    {
+      "id": 3,
+      "subject_id": 1,
+      "name": "Matrices and Determinants"
+    },
+    {
+      "id": 4,
+      "subject_id": 1,
+      "name": "Permutations and Combinations"
+    },
+    {
+      "id": 5,
+      "subject_id": 1,
+      "name": "Binomial Theorem and its Simple Applications"
+    },
+    {
+      "id": 6,
+      "subject_id": 1,
+      "name": "Sequence and Series"
+    },
+    {
+      "id": 7,
+      "subject_id": 1,
+      "name": "Limit, Continuity and Differentiability"
+    },
+    {
+      "id": 8,
+      "subject_id": 1,
+      "name": "Integral Calculus"
+    },
+    {
+      "id": 9,
+      "subject_id": 1,
+      "name": "Differential Equations"
+    },
+    {
+      "id": 10,
+      "subject_id": 1,
+      "name": "Co-ordinate Geometry"
+    },
+    {
+      "id": 11,
+      "subject_id": 1,
+      "name": "Three Dimensional Geometry"
+    },
+    {
+      "id": 12,
+      "subject_id": 1,
+      "name": "Vector Algebra"
+    },
+    {
+      "id": 13,
+      "subject_id": 1,
+      "name": "Statistics and Probability"
+    },
+    {
+      "id": 14,
+      "subject_id": 1,
+      "name": "Trigonometry"
+    },
+    {
+      "id": 15,
+      "subject_id": 2,
+      "name": "Units and Measurements"
+    },
+    {
+      "id": 16,
+      "subject_id": 2,
+      "name": "Kinematics"
+    },
+    {
+      "id": 17,
+      "subject_id": 2,
+      "name": "Laws of Motion"
+    },
+    {
+      "id": 18,
+      "subject_id": 2,
+      "name": "Work, Energy and Power"
+    },
+    {
+      "id": 19,
+      "subject_id": 2,
+      "name": "Rotational Motion"
+    },
+    {
+      "id": 20,
+      "subject_id": 2,
+      "name": "Gravitation"
+    },
+    {
+      "id": 21,
+      "subject_id": 2,
+      "name": "Properties of Solids and Liquids"
+    },
+    {
+      "id": 22,
+      "subject_id": 2,
+      "name": "Thermodynamics"
+    },
+    {
+      "id": 23,
+      "subject_id": 2,
+      "name": "Kinetic Theory of Gases"
+    },
+    {
+      "id": 24,
+      "subject_id": 2,
+      "name": "Oscillations and Waves"
+    },
+    {
+      "id": 25,
+      "subject_id": 2,
+      "name": "Electrostatics"
+    },
+    {
+      "id": 26,
+      "subject_id": 2,
+      "name": "Current Electricity"
+    },
+    {
+      "id": 27,
+      "subject_id": 2,
+      "name": "Magnetic Effects of Current and Magnetism"
+    },
+    {
+      "id": 28,
+      "subject_id": 2,
+      "name": "Electromagnetic Induction and Alternating Currents"
+    },
+    {
+      "id": 29,
+      "subject_id": 2,
+      "name": "Electromagnetic Waves"
+    },
+    {
+      "id": 30,
+      "subject_id": 2,
+      "name": "Optics"
+    },
+    {
+      "id": 31,
+      "subject_id": 2,
+      "name": "Dual Nature of Matter and Radiation"
+    },
+    {
+      "id": 32,
+      "subject_id": 2,
+      "name": "Atoms and Nuclei"
+    },
+    {
+      "id": 33,
+      "subject_id": 2,
+      "name": "Electronic Devices"
+    },
+    {
+      "id": 34,
+      "subject_id": 2,
+      "name": "Experimental Skills"
+    },
+    {
+      "id": 35,
+      "subject_id": 3,
+      "name": "Some Basic Concepts in Chemistry"
+    },
+    {
+      "id": 36,
+      "subject_id": 3,
+      "name": "Atomic Structure"
+    },
+    {
+      "id": 37,
+      "subject_id": 3,
+      "name": "Chemical Bonding and Molecular Structure"
+    },
+    {
+      "id": 38,
+      "subject_id": 3,
+      "name": "Chemical Thermodynamics"
+    },
+    {
+      "id": 39,
+      "subject_id": 3,
+      "name": "Solutions"
+    },
+    {
+      "id": 40,
+      "subject_id": 3,
+      "name": "Equilibrium"
+    },
+    {
+      "id": 41,
+      "subject_id": 3,
+      "name": "Redox Reactions and Electrochemistry"
+    },
+    {
+      "id": 42,
+      "subject_id": 3,
+      "name": "Chemical Kinetics"
+    },
+    {
+      "id": 43,
+      "subject_id": 3,
+      "name": "Classification of Elements and Periodicity in Properties"
+    },
+    {
+      "id": 44,
+      "subject_id": 3,
+      "name": "p-Block Elements"
+    },
+    {
+      "id": 45,
+      "subject_id": 3,
+      "name": "d- and f-Block Elements"
+    },
+    {
+      "id": 46,
+      "subject_id": 3,
+      "name": "Coordination Compounds"
+    },
+    {
+      "id": 47,
+      "subject_id": 3,
+      "name": "Purification and Characterisation of Organic Compounds"
+    },
+    {
+      "id": 48,
+      "subject_id": 3,
+      "name": "Some Basic Principles of Organic Chemistry"
+    },
+    {
+      "id": 49,
+      "subject_id": 3,
+      "name": "Hydrocarbons"
+    },
+    {
+      "id": 50,
+      "subject_id": 3,
+      "name": "Organic Compounds Containing Halogens"
+    },
+    {
+      "id": 51,
+      "subject_id": 3,
+      "name": "Organic Compounds Containing Oxygen"
+    },
+    {
+      "id": 52,
+      "subject_id": 3,
+      "name": "Organic Compounds Containing Nitrogen"
+    },
+    {
+      "id": 53,
+      "subject_id": 3,
+      "name": "Biomolecules"
+    },
+    {
+      "id": 54,
+      "subject_id": 3,
+      "name": "Principles Related to Practical Chemistry"
+    }
+  ]
+}

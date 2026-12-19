@@ -1,0 +1,442 @@
+.resultView .pagehead {
+  background: #103e34;
+}
+.climbHero {
+  position: relative;
+  isolation: isolate;
+  color: #fffced;
+  background: #103e34;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: clamp(405px, 29.25vw, 520px);
+}
+.ridge {
+  position: absolute;
+  inset: 0 0 0 37%;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
+}
+.ridge .landscapeArt,
+.ridge .route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ridge .route {
+  overflow: visible;
+}
+.ridge .summit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  border: 3px solid #103e34;
+  box-shadow: 0 0 0 2px #ffdb55;
+  border-radius: 50%;
+  background: #ffdb55;
+}
+.ridge .summit b {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  background: #103e34;
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.ridge .summit:last-of-type {
+  background: white;
+}
+.ridge .summit:last-of-type b {
+  background: #ffdb55;
+  color: #103e34;
+}
+.peak {
+  position: absolute;
+  width: 18%;
+  transform: translate(-36%, -102%);
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.peak img:first-child {
+  width: 62%;
+  transform: rotate(-13deg);
+  filter: drop-shadow(0 4px 2px #103e3455);
+}
+.peak img:last-child {
+  width: 39%;
+  position: relative;
+  bottom: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ridge .route path:nth-child(even) {
+    animation: trace 0.4s both linear;
+  }
+  .peak {
+    animation: summit 0.7s ease-out both;
+  }
+  @keyframes trace {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes summit {
+    from {
+      opacity: 0.3;
+      transform: translate(-50%, -85%);
+    }
+  }
+}
+.resultCopy,
+.resultGrid,
+.reviewBlock {
+  width: min(92%, 1240px);
+  margin-inline: auto;
+}
+.resultCopy {
+  pointer-events: none;
+  padding: 28px 0;
+}
+.resultCopy > strong {
+  font-size: 14px;
+  letter-spacing: 1.4px;
+  color: #c3dcd1;
+  text-transform: uppercase;
+}
+#root .resultCopy h1 {
+  font: 700 clamp(37px, 3.8vw, 58px)/1.1 DM;
+  letter-spacing: -0.055em;
+  color: inherit;
+  margin: 18px 0 16px;
+}
+.resultCopy h1 em {
+  color: #ffdb55;
+  font-style: normal;
+  position: relative;
+}
+.resultCopy h1 em:after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 1%;
+  bottom: -10px;
+  height: 8px;
+  border-top: 4px solid;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+.scoreLine,
+.climbActions,
+.splitTitle,
+.splitTitle span,
+.scoreFooter,
+.bars,
+.nextMove strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scoreLine {
+  color: #c7ded5;
+  font-size: 27px;
+  gap: 5px;
+}
+.scoreLine b {
+  font-size: clamp(68px, 6.7vw, 105px);
+  line-height: 1.2;
+  letter-spacing: -0.07em;
+  color: #fffdf0;
+}
+.scoreLine small {
+  background: #ffffff14;
+  color: #b5f2cc;
+  padding: 7px 13px;
+  margin-left: 17px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.climbActions {
+  margin-top: 32px;
+  pointer-events: auto;
+  width: fit-content;
+}
+#root .climbActions button.replay {
+  border: 1px solid #ffffff55;
+  padding-inline: 17px;
+  min-height: 49px;
+}
+.resultGrid {
+  margin-block: 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.subjectReport,
+.nextMove {
+  border-radius: 22px;
+  padding: 28px;
+  border: 1px solid #dfdfd2;
+  background: #fffefb;
+  box-shadow: 0 4px 12px #103e3405;
+}
+.splitTitle,
+.scoreFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#root .resultView h2 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+.splitTitle span {
+  font-size: 13px;
+  color: #526b63;
+  gap: 7px;
+}
+.splitTitle span i,
+.bars i {
+  background: #1b9173;
+  height: 10px;
+  width: 10px;
+  border-radius: 3px;
+}
+.splitTitle span i:nth-child(2),
+.bars i:nth-child(2) {
+  background: #ff906e;
+}
+.splitTitle span i:nth-child(3),
+.bars i:nth-child(3) {
+  background: #dfe4d9;
+}
+#root .resultView button.subjectScores {
+  display: grid;
+  grid-template-columns: 46px 126px 1fr 79px 18px;
+  gap: 15px;
+  width: 100%;
+  text-align: left;
+  border-radius: 0;
+  border-bottom: 1px solid #e1e3d8;
+  min-height: 81px;
+  padding: 10px 0;
+  font-size: 16px;
+}
+.subjectScores > i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+}
+.tile0 {
+  background: #d5f1e7;
+}
+.tile1 {
+  background: #ffe5c7;
+}
+.tile2 {
+  background: #e7e4ff;
+}
+.subjectScores b {
+  text-align: right;
+  font-size: 20px;
+}
+.subjectScores small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.bars {
+  gap: 3px;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.bars i {
+  height: 14px;
+  border-radius: 0;
+}
+.scoreFooter {
+  margin-top: 13px;
+  font-size: 15px;
+}
+.scoreFooter b {
+  margin-right: 5px;
+}
+.nextMove {
+  background: linear-gradient(120deg, #fff5c0, #ffec95);
+  position: relative;
+  border-color: #ffd356;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+  gap: 17px;
+  isolation: isolate;
+}
+.nextMove > img {
+  width: 39%;
+  position: absolute;
+  bottom: -4%;
+  right: -4%;
+  z-index: -1;
+}
+#root .nextMove h2 {
+  font-size: 30px;
+  max-width: 76%;
+}
+.nextMove p {
+  max-width: 66%;
+  margin: 0;
+}
+.reviewBlock {
+  padding: 20px 0 60px;
+  scroll-margin-top: 15px;
+}
+.reviewBlock > .splitTitle {
+  margin-bottom: 18px;
+}
+.reviewBlock .tabs {
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .resultGrid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .subjectReport,
+  .nextMove {
+    padding: 18px;
+  }
+  .nextMove > img {
+    width: 34%;
+  }
+  .resultCopy h1 {
+    max-width: 47%;
+  }
+  #root .resultView button.subjectScores {
+    grid-template-columns: 40px 110px 1fr 75px 17px;
+    gap: 8px;
+  }
+  .subjectScores > i {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 900px) {
+  .resultGrid {
+    grid-template-columns: 100%;
+  }
+  .nextMove > img {
+    width: 150px;
+  }
+  .climbHero {
+    display: block;
+    min-height: 0;
+  }
+  .ridge {
+    position: relative;
+    inset: auto;
+    height: clamp(210px, 48vw, 340px);
+    mask-image: linear-gradient(transparent, black 22%);
+  }
+  .resultCopy {
+    position: relative;
+    order: -1;
+    padding-bottom: 0;
+  }
+  .climbHero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .resultCopy h1 {
+    max-width: none;
+  }
+  .climbActions {
+    margin-top: 12px;
+  }
+  .scoreLine {
+    font-size: 21px;
+  }
+  .scoreLine small {
+    font-size: 12px;
+  }
+  .peak {
+    width: 16%;
+  }
+  .peak img:last-child {
+    bottom: 6px;
+  }
+  .ridge .summit b {
+    top: 16px;
+  }
+}
+@media (max-width: 520px) {
+  #root .resultView button.subjectScores {
+    grid-template-columns: 34px 1fr auto 17px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .subjectScores > i {
+    width: 30px;
+    height: 30px;
+  }
+  .subjectScores b {
+    font-size: 16px;
+  }
+  .bars {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .bars i {
+    height: 9px;
+  }
+  .resultGrid {
+    margin-top: 15px;
+  }
+  .scoreFooter {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .scoreLine {
+    flex-wrap: wrap;
+  }
+  .scoreLine small {
+    margin-left: 4px;
+  }
+  .scoreLine b {
+    font-size: 56px;
+  }
+  .climbActions {
+    gap: 7px;
+  }
+  #root .climbActions button.sun,
+  #root .climbActions button.replay {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .nextMove > img {
+    width: 34%;
+  }
+  .nextMove p {
+    font-size: 14px;
+  }
+  .ridge .summit {
+    width: 14px;
+    height: 14px;
+  }
+  .ridge .summit b {
+    padding: 2px 5px;
+    font-size: 12px;
+  }
+}

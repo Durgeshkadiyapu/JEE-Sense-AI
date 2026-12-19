@@ -1,0 +1,440 @@
+{
+  "method": "Custom",
+  "period": "2016 through April 2026",
+  "records": 4393,
+  "scope": "Historical study sample. Scores and ranks within subject only.",
+  "items": [
+    {
+      "chapter_id": 51,
+      "subject": "Chemistry",
+      "name": "Organic Compounds Containing Oxygen",
+      "records": 99,
+      "score": 0.07166875621881755,
+      "rank": 1
+    },
+    {
+      "chapter_id": 41,
+      "subject": "Chemistry",
+      "name": "Redox Reactions and Electrochemistry",
+      "records": 87,
+      "score": 0.06455962221553774,
+      "rank": 2
+    },
+    {
+      "chapter_id": 37,
+      "subject": "Chemistry",
+      "name": "Chemical Bonding and Molecular Structure",
+      "records": 87,
+      "score": 0.06405590031902388,
+      "rank": 3
+    },
+    {
+      "chapter_id": 46,
+      "subject": "Chemistry",
+      "name": "Coordination Compounds",
+      "records": 78,
+      "score": 0.06176707750078356,
+      "rank": 4
+    },
+    {
+      "chapter_id": 39,
+      "subject": "Chemistry",
+      "name": "Solutions",
+      "records": 75,
+      "score": 0.05887373532675388,
+      "rank": 5
+    },
+    {
+      "chapter_id": 40,
+      "subject": "Chemistry",
+      "name": "Equilibrium",
+      "records": 74,
+      "score": 0.058512604067016846,
+      "rank": 6
+    },
+    {
+      "chapter_id": 45,
+      "subject": "Chemistry",
+      "name": "d- and f-Block Elements",
+      "records": 76,
+      "score": 0.05461388201715218,
+      "rank": 7
+    },
+    {
+      "chapter_id": 48,
+      "subject": "Chemistry",
+      "name": "Some Basic Principles of Organic Chemistry",
+      "records": 72,
+      "score": 0.052325561266215986,
+      "rank": 8
+    },
+    {
+      "chapter_id": 42,
+      "subject": "Chemistry",
+      "name": "Chemical Kinetics",
+      "records": 64,
+      "score": 0.0513255932533783,
+      "rank": 9
+    },
+    {
+      "chapter_id": 35,
+      "subject": "Chemistry",
+      "name": "Some Basic Concepts in Chemistry",
+      "records": 63,
+      "score": 0.05131219031385936,
+      "rank": 10
+    },
+    {
+      "chapter_id": 49,
+      "subject": "Chemistry",
+      "name": "Hydrocarbons",
+      "records": 59,
+      "score": 0.04663468462479982,
+      "rank": 11
+    },
+    {
+      "chapter_id": 53,
+      "subject": "Chemistry",
+      "name": "Biomolecules",
+      "records": 59,
+      "score": 0.04645522571080089,
+      "rank": 12
+    },
+    {
+      "chapter_id": 36,
+      "subject": "Chemistry",
+      "name": "Atomic Structure",
+      "records": 55,
+      "score": 0.04454876675031249,
+      "rank": 13
+    },
+    {
+      "chapter_id": 52,
+      "subject": "Chemistry",
+      "name": "Organic Compounds Containing Nitrogen",
+      "records": 61,
+      "score": 0.044318354278155586,
+      "rank": 14
+    },
+    {
+      "chapter_id": 38,
+      "subject": "Chemistry",
+      "name": "Chemical Thermodynamics",
+      "records": 58,
+      "score": 0.044131153866885126,
+      "rank": 15
+    },
+    {
+      "chapter_id": 47,
+      "subject": "Chemistry",
+      "name": "Purification and Characterisation of Organic Compounds",
+      "records": 52,
+      "score": 0.04224680996881455,
+      "rank": 16
+    },
+    {
+      "chapter_id": 43,
+      "subject": "Chemistry",
+      "name": "Classification of Elements and Periodicity in Properties",
+      "records": 53,
+      "score": 0.04053207298754664,
+      "rank": 17
+    },
+    {
+      "chapter_id": 54,
+      "subject": "Chemistry",
+      "name": "Principles Related to Practical Chemistry",
+      "records": 48,
+      "score": 0.0358671349631914,
+      "rank": 18
+    },
+    {
+      "chapter_id": 44,
+      "subject": "Chemistry",
+      "name": "p-Block Elements",
+      "records": 48,
+      "score": 0.035493353994327216,
+      "rank": 19
+    },
+    {
+      "chapter_id": 50,
+      "subject": "Chemistry",
+      "name": "Organic Compounds Containing Halogens",
+      "records": 42,
+      "score": 0.030757520356626985,
+      "rank": 20
+    },
+    {
+      "chapter_id": 10,
+      "subject": "Mathematics",
+      "name": "Co-ordinate Geometry",
+      "records": 235,
+      "score": 0.1600604124320874,
+      "rank": 1
+    },
+    {
+      "chapter_id": 7,
+      "subject": "Mathematics",
+      "name": "Limit, Continuity and Differentiability",
+      "records": 157,
+      "score": 0.1026384656206634,
+      "rank": 2
+    },
+    {
+      "chapter_id": 8,
+      "subject": "Mathematics",
+      "name": "Integral Calculus",
+      "records": 131,
+      "score": 0.08746426159139357,
+      "rank": 3
+    },
+    {
+      "chapter_id": 3,
+      "subject": "Mathematics",
+      "name": "Matrices and Determinants",
+      "records": 117,
+      "score": 0.08144287894246402,
+      "rank": 4
+    },
+    {
+      "chapter_id": 6,
+      "subject": "Mathematics",
+      "name": "Sequence and Series",
+      "records": 102,
+      "score": 0.07210499790185296,
+      "rank": 5
+    },
+    {
+      "chapter_id": 13,
+      "subject": "Mathematics",
+      "name": "Statistics and Probability",
+      "records": 98,
+      "score": 0.0718836957396343,
+      "rank": 6
+    },
+    {
+      "chapter_id": 2,
+      "subject": "Mathematics",
+      "name": "Complex Numbers and Quadratic Equations",
+      "records": 101,
+      "score": 0.07023928359498541,
+      "rank": 7
+    },
+    {
+      "chapter_id": 4,
+      "subject": "Mathematics",
+      "name": "Permutations and Combinations",
+      "records": 78,
+      "score": 0.05911733300417123,
+      "rank": 8
+    },
+    {
+      "chapter_id": 14,
+      "subject": "Mathematics",
+      "name": "Trigonometry",
+      "records": 78,
+      "score": 0.058639456078038873,
+      "rank": 9
+    },
+    {
+      "chapter_id": 1,
+      "subject": "Mathematics",
+      "name": "Sets, Relations and Functions",
+      "records": 78,
+      "score": 0.057098981136951915,
+      "rank": 10
+    },
+    {
+      "chapter_id": 5,
+      "subject": "Mathematics",
+      "name": "Binomial Theorem and its Simple Applications",
+      "records": 69,
+      "score": 0.04966979496364966,
+      "rank": 11
+    },
+    {
+      "chapter_id": 11,
+      "subject": "Mathematics",
+      "name": "Three Dimensional Geometry",
+      "records": 64,
+      "score": 0.048342670196213224,
+      "rank": 12
+    },
+    {
+      "chapter_id": 9,
+      "subject": "Mathematics",
+      "name": "Differential Equations",
+      "records": 61,
+      "score": 0.04076100153128037,
+      "rank": 13
+    },
+    {
+      "chapter_id": 12,
+      "subject": "Mathematics",
+      "name": "Vector Algebra",
+      "records": 57,
+      "score": 0.04053676726661358,
+      "rank": 14
+    },
+    {
+      "chapter_id": 30,
+      "subject": "Physics",
+      "name": "Optics",
+      "records": 141,
+      "score": 0.08950474399210068,
+      "rank": 1
+    },
+    {
+      "chapter_id": 21,
+      "subject": "Physics",
+      "name": "Properties of Solids and Liquids",
+      "records": 127,
+      "score": 0.07917278200529268,
+      "rank": 2
+    },
+    {
+      "chapter_id": 25,
+      "subject": "Physics",
+      "name": "Electrostatics",
+      "records": 126,
+      "score": 0.07572425322896369,
+      "rank": 3
+    },
+    {
+      "chapter_id": 27,
+      "subject": "Physics",
+      "name": "Magnetic Effects of Current and Magnetism",
+      "records": 107,
+      "score": 0.06341657572201116,
+      "rank": 4
+    },
+    {
+      "chapter_id": 16,
+      "subject": "Physics",
+      "name": "Kinematics",
+      "records": 110,
+      "score": 0.06230516234942023,
+      "rank": 5
+    },
+    {
+      "chapter_id": 28,
+      "subject": "Physics",
+      "name": "Electromagnetic Induction and Alternating Currents",
+      "records": 95,
+      "score": 0.057230983835271455,
+      "rank": 6
+    },
+    {
+      "chapter_id": 24,
+      "subject": "Physics",
+      "name": "Oscillations and Waves",
+      "records": 96,
+      "score": 0.054768274924968836,
+      "rank": 7
+    },
+    {
+      "chapter_id": 19,
+      "subject": "Physics",
+      "name": "Rotational Motion",
+      "records": 89,
+      "score": 0.05442866848142376,
+      "rank": 8
+    },
+    {
+      "chapter_id": 15,
+      "subject": "Physics",
+      "name": "Units and Measurements",
+      "records": 87,
+      "score": 0.05392315440892943,
+      "rank": 9
+    },
+    {
+      "chapter_id": 26,
+      "subject": "Physics",
+      "name": "Current Electricity",
+      "records": 84,
+      "score": 0.048695150215375765,
+      "rank": 10
+    },
+    {
+      "chapter_id": 32,
+      "subject": "Physics",
+      "name": "Atoms and Nuclei",
+      "records": 83,
+      "score": 0.04847559921636951,
+      "rank": 11
+    },
+    {
+      "chapter_id": 17,
+      "subject": "Physics",
+      "name": "Laws of Motion",
+      "records": 75,
+      "score": 0.042808508213756966,
+      "rank": 12
+    },
+    {
+      "chapter_id": 33,
+      "subject": "Physics",
+      "name": "Electronic Devices",
+      "records": 63,
+      "score": 0.03893690984436614,
+      "rank": 13
+    },
+    {
+      "chapter_id": 31,
+      "subject": "Physics",
+      "name": "Dual Nature of Matter and Radiation",
+      "records": 61,
+      "score": 0.038537514699422085,
+      "rank": 14
+    },
+    {
+      "chapter_id": 20,
+      "subject": "Physics",
+      "name": "Gravitation",
+      "records": 59,
+      "score": 0.03694738996187959,
+      "rank": 15
+    },
+    {
+      "chapter_id": 29,
+      "subject": "Physics",
+      "name": "Electromagnetic Waves",
+      "records": 58,
+      "score": 0.03674672918670223,
+      "rank": 16
+    },
+    {
+      "chapter_id": 18,
+      "subject": "Physics",
+      "name": "Work, Energy and Power",
+      "records": 60,
+      "score": 0.03595446117603527,
+      "rank": 17
+    },
+    {
+      "chapter_id": 22,
+      "subject": "Physics",
+      "name": "Thermodynamics",
+      "records": 55,
+      "score": 0.035335907120226995,
+      "rank": 18
+    },
+    {
+      "chapter_id": 23,
+      "subject": "Physics",
+      "name": "Kinetic Theory of Gases",
+      "records": 49,
+      "score": 0.02851755410776185,
+      "rank": 19
+    },
+    {
+      "chapter_id": 34,
+      "subject": "Physics",
+      "name": "Experimental Skills",
+      "records": 32,
+      "score": 0.018569677309721637,
+      "rank": 20
+    }
+  ]
+}

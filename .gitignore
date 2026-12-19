@@ -14,3 +14,18 @@ wheels/
 # Project data
 data/raw/
 data/processed/
+# Local exam corpus and generated extraction artifacts
+/data/papers/
+/output/
+/sample_output/
+.pytest_cache/
+
+# Local reference documents, exam content and student records
+/data/reference/
+/data/inventory/
+/tests/fixtures/corpus_outputs/
+/docs/*.pdf
+.env.*
+!.env.example
+*.sqlite*
+*.db

@@ -1,0 +1,410 @@
+.folioBody,
+.spaceContent {
+  width: min(92%, 1240px);
+  margin: auto;
+  padding: 0 0 45px;
+}
+.spaceContent {
+  padding-top: 25px;
+}
+.withSpace .spaceContent > div:first-child {
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dedfd2;
+}
+#root .withSpace h1,
+#root .folio h1 {
+  font: bold clamp(30px, 3vw, 44px)/1.12 DM;
+  letter-spacing: -0.05em;
+}
+#root .withSpace h2,
+#root .folio h2 {
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+#root .spaceContent .roomGrid {
+  grid-template-columns: minmax(0, 2.25fr) minmax(295px, 1fr);
+}
+#root .roomGrid .panel {
+  border: 1px solid #dedfd2;
+  box-shadow: 0 3px 8px #0d352c04;
+}
+#root .roomGrid .panel button[aria-pressed="true"],
+#root .folio button[aria-pressed="true"] {
+  background: #103d34;
+  color: #fffcf3;
+}
+#root .roomGrid .image {
+  background: white;
+  min-height: 175px;
+}
+#root .roomGrid .image img {
+  max-height: 50vh;
+  object-fit: contain;
+  width: 100%;
+}
+#root .roomGrid .crop:after {
+  display: none;
+}
+.roomGrid details {
+  background: #ffedac;
+}
+.moreLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid #dedfd2;
+}
+.moreLinks a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: bold 14px DM;
+  min-height: 40px;
+  color: #426559;
+}
+.moreLinks a:hover {
+  text-decoration: underline;
+}
+.folio .board {
+  border-radius: 0;
+  position: relative;
+  padding: 32px 0;
+  overflow: visible;
+  background: none;
+  margin-bottom: 30px;
+  min-height: 210px;
+}
+.folio .board:before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  background: radial-gradient(ellipse at 78% 85%, #22614e, #103d34 68%);
+  z-index: -1;
+}
+.folio {
+  overflow-x: clip;
+}
+#root .folio .board h1 {
+  color: #fffdf2;
+}
+.folio .board img {
+  width: 42%;
+  max-width: 500px;
+  max-height: 210px;
+}
+.archiveGrid,
+.reviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.planList,
+.pastList,
+.paperTile,
+.continueCard {
+  border: 1px solid #dfdfd1;
+  background: #fffefb;
+  box-shadow: 0 4px 9px #16392805;
+  border-radius: 20px;
+  padding: 25px;
+  min-width: 0;
+}
+.paperTile,
+.continueCard {
+  margin-bottom: 20px;
+}
+.continueCard {
+  border-color: #edd16d;
+  background:
+    radial-gradient(#a7863626 0.9px, transparent 1px) 0 0/14px 14px,
+    #ffefb4;
+}
+.folio :is(.planList, .pastList, .paperTile, .continueCard) h2 {
+  font-size: 23px;
+  margin-bottom: 18px;
+}
+.folio :is(.planList, .pastList, .paperTile, .continueCard) p {
+  color: #557064;
+  margin: 12px 0;
+}
+#root .folio :is(.planList, .pastList) .tile {
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-top: 1px solid #dfdfd1;
+  padding: 18px 0;
+  margin: 0;
+  border-radius: 0;
+}
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+  align-items: center;
+}
+.monthGrid b {
+  font-size: 13px;
+  color: #748279;
+}
+#root .monthGrid button {
+  padding: 0;
+  min-height: 35px;
+  border-color: transparent;
+  background: none;
+  font-size: 13px;
+}
+#root .monthGrid button.hasWork {
+  background: #e0f2e9;
+}
+#root .monthGrid button.currentDay {
+  background: #ffdb55;
+  color: #103d34;
+}
+#root .monthGrid button[aria-pressed="true"] {
+  background: #103d34;
+}
+.trend {
+  display: flex;
+  gap: 9px;
+  align-items: end;
+  justify-content: center;
+  padding: 12px;
+}
+.trend a {
+  width: 18%;
+  display: grid;
+  text-align: center;
+  font-size: 13px;
+}
+.trend i {
+  display: block;
+  background: #247f64;
+  border-radius: 6px;
+}
+#root .mistakesPage .board {
+  min-height: 110px;
+  background: none;
+  color: #103d34;
+  justify-content: flex-start;
+  padding: 24px 0 0;
+  margin-bottom: 16px;
+}
+#root .mistakesPage .board:before {
+  display: none;
+}
+#root .mistakesPage .board h1 {
+  color: #103d34;
+}
+.mistakesPage .board p {
+  color: #526e65;
+  margin-top: 4px;
+}
+.mistakesPage .board img {
+  width: 85px;
+}
+.notebook .indexList {
+  position: relative;
+}
+.notebook .indexList:after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 8px;
+  right: 3px;
+  width: 11px;
+  background: radial-gradient(circle, #103d34 4px, transparent 5px) center
+    top/11px 42px;
+}
+.notebook .indexList button {
+  padding: 12px 15px;
+  border-radius: 11px;
+}
+#root .notebook .indexList button[aria-pressed="true"] {
+  color: #103d34;
+  background: #dcf2e7;
+  border-color: #68ad91;
+}
+.settingsBook {
+  padding-top: 28px;
+  align-items: start;
+  grid-template-columns: minmax(290px, 0.65fr) minmax(0, 1fr);
+}
+.settingsBook .cover {
+  min-height: 560px;
+  background: radial-gradient(ellipse at center, #22604d, #103d34);
+  position: relative;
+  overflow: hidden;
+}
+.settingsBook .studentTicket {
+  background: #fffdf3;
+  box-shadow: 0 18px 30px #02282050;
+  color: #103d34;
+  padding: 36px 20px 22px;
+  transform: rotate(4deg);
+  width: min(300px, 95%);
+  border-radius: 18px;
+  border-bottom: 15px solid #ffdb55;
+  position: relative;
+}
+.studentTicket {
+  max-width: 100%;
+}
+.settingsBook .studentTicket:before {
+  content: "";
+  width: 45px;
+  height: 230px;
+  position: absolute;
+  left: calc(50% - 22px);
+  bottom: 94%;
+  background: linear-gradient(90deg, #ffdb55 15%, #fff1ac 15% 22%, #ffdb55 22%);
+  border-bottom: 13px solid #103d34;
+  border-radius: 4px;
+}
+.settingsBook .studentTicket:after {
+  content: "";
+  display: block;
+  width: 75%;
+  height: 31px;
+  margin: 22px auto 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #103d34 0 1px,
+    transparent 1px 4px,
+    #103d34 4px 6px,
+    transparent 6px 8px,
+    #103d34 8px 12px,
+    transparent 12px 15px
+  );
+}
+.settingsBook .cover img {
+  width: 130px;
+  margin-inline: auto;
+}
+#root .settingsBook .board {
+  min-height: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+#root .settingsBook .board:before {
+  display: none;
+}
+#root .settingsBook .board h1 {
+  color: #103d34;
+}
+.settingsBook .cover h2 {
+  font: 700 2rem Pen;
+}
+.planBook .cover img {
+  margin-inline: auto;
+}
+.examPage .title {
+  padding-top: 25px;
+}
+.examPage .briefing {
+  max-width: 860px;
+  margin: 20px auto;
+  background: #fffefb;
+  padding: clamp(16px, 3vw, 36px);
+}
+.examPage .briefing > div:first-child {
+  background: #ffedab;
+  border-radius: 12px;
+  padding: 18px;
+  font-weight: bold;
+}
+.examPage .briefing .primary {
+  width: 100%;
+}
+#root :is(.folio, .withSpace) .primary {
+  background: #103d34;
+  color: #fffcf3;
+}
+@media (max-width: 1170px) {
+  .spaceContent {
+    padding-top: 18px;
+  }
+  .spaceContent > div:first-child,
+  .spaceContent > h1:first-child {
+    padding-left: 44px;
+  }
+}
+@media (max-width: 910px) {
+  .reviewGrid,
+  .archiveGrid,
+  #root .spaceContent .roomGrid,
+  .settingsBook {
+    grid-template-columns: 100%;
+  }
+  .reviewGrid > aside,
+  .recentCard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .settingsBook .cover {
+    display: none;
+  }
+  .folio .board {
+    min-height: 170px;
+  }
+  .folio .board img {
+    width: 36%;
+  }
+}
+@media (max-width: 620px) {
+  .reviewGrid > aside,
+  .recentCard {
+    display: block;
+  }
+  .planList,
+  .pastList,
+  .paperTile,
+  .continueCard {
+    padding: 15px;
+  }
+  .folio .board {
+    padding: 22px 0;
+    min-height: 135px;
+  }
+  .folio .board img {
+    align-self: center;
+    width: 33%;
+  }
+  .folio .board h1 {
+    font-size: 27px;
+  }
+  .folio .board p {
+    font-size: 13px;
+  }
+  .folio .line,
+  .folio .tabs {
+    flex-wrap: wrap;
+  }
+  .folio .tabs button {
+    padding-inline: 7px;
+  }
+  .moreLinks {
+    gap: 5px 14px;
+  }
+  .moreLinks a {
+    font-size: 12px;
+  }
+  .roomGrid .between {
+    flex-wrap: wrap;
+  }
+  .mistakesPage .board img {
+    width: 64px;
+  }
+  .notebook .indexList:after {
+    display: none;
+  }
+  .historyPage .pastList select {
+    width: 100%;
+  }
+}

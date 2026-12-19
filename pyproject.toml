@@ -1,25 +1,50 @@
 [project]
 name = "jee-sense-ai"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0"
+description = "JEE SENSE AI — Forensic Question Extraction Pipeline & Ingestion System"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.10"
+authors = [
+    { name = "Durgesh Kumar" }
+]
 dependencies = [
-    "alembic>=1.19.0",
-    "asyncpg>=0.31.0",
-    "fastapi>=0.141.1",
-    "psycopg[binary]>=3.3.4",
-    "pydantic-settings>=2.15.0",
-    "sqlalchemy>=2.0.51",
-    "uvicorn>=0.52.1",
+    "pymupdf>=1.24.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+    "pillow>=10.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "sqlalchemy>=2.0.29",
+    "alembic>=1.13.0",
+    "asyncpg>=0.29.0",
+    "psycopg[binary]>=3.1.18",
+    "fastembed>=0.2.7",
+    "scipy>=1.11.0",
+    "streamlit>=1.35.0",
+    "langgraph>=0.0.50",
+    "langchain-core>=0.2.0",
+    "langchain-groq>=0.1.3",
+    "httpx>=0.27.0",
+    "reportlab>=4.0.0",
 ]
 
-[dependency-groups]
+[project.optional-dependencies]
 dev = [
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
-    "ruff>=0.16.2",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+    "ruff>=0.4.0",
 ]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
 [tool.pytest.ini_options]
-pythonpath = ["."]
-asyncio_mode = "auto"
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-ra --ignore=tests/test_database.py --ignore=tests/database"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

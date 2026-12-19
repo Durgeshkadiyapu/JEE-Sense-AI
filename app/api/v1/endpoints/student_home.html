@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question library · JEE Sense AI</title>
+<style>
+:root{font-family:Inter,"Segoe UI",sans-serif;color:#162e2d;background:#f6f7f3;--green:#125948;--line:#ced8d1}
+*{box-sizing:border-box}body{margin:0}header{background:#113d35;color:white}header div,main{max-width:1120px;margin:auto;padding:18px clamp(18px,4vw,48px)}header div{display:flex;align-items:center;justify-content:space-between}header strong{letter-spacing:.02em}header a{color:#fff}main{padding-bottom:64px}h1,h2,p{margin:0}h1{font:normal clamp(36px,6vw,64px)/1.12 Georgia,serif;margin:28px 0 12px}h2{font-size:23px;margin:0 0 12px}.summary{color:#435b53}.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:24px 0 34px}.mode{padding:18px;background:#e5eee7;color:#163e32;border:1px solid var(--line);border-radius:10px;text-decoration:none}.mode:first-child{background:var(--green);color:white}.mode strong,.mode span{display:block}.mode span{font-size:14px;margin-top:5px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:grid;gap:4px;font-size:13px;font-weight:600}label:first-child{flex:1 1 190px}input,select,button{font:inherit;font-size:15px;padding:10px;border:1px solid #9eafa5;border-radius:6px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}.apply{background:var(--green);color:white}.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}article{background:white;border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}article h3{margin:0;font-size:17px}article p{color:#4f605a;font-size:14px;margin:6px 0 12px}details{margin-bottom:12px}summary{cursor:pointer}article img{max-width:100%;display:block;margin:12px 0}.act{color:var(--green);font-weight:650}.pager{display:flex;align-items:center;gap:12px;justify-content:end;margin-top:14px}#status{min-height:24px;margin:16px 0 8px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e99631;outline-offset:2px}
+label{max-width:100%}select[name=chapter]{width: min(285px,100%);min-width:0}</style></head>
+<body><header><div><strong>JEE Sense AI</strong><a href="/api/v1/mock/student">Exams &amp; revision</a></div></header>
+<main><h1>Question library</h1><p id="coverage" class="summary" aria-live="polite"></p>
+<nav aria-label="Practice formats" class="modes">
+<a class="mode" href="/api/v1/mock/simulator"><strong>Exam simulator →</strong><span>180 minutes · 75 questions · 300 marks</span></a>
+<a class="mode" href="/api/v1/mock/student?size=1"><strong>Quick practice →</strong><span>One random question</span></a>
+<a class="mode" href="/api/v1/mock/student?size=30"><strong>30-question mock →</strong><span>10 questions per subject</span></a>
+<a class="mode" href="/api/v1/mock/student?size=75"><strong>75 questions · untimed →</strong><span>25 questions per subject</span></a>
+</nav>
+<h2>Browse questions</h2>
+<form id="filters"><label>Keyword or question ID<input name="q" type="search" placeholder="e.g. magnetic field"></label>
+<label>Subject<select name="subject"><option value="">All subjects</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option></select></label>
+<label>Verified chapter<select name="chapter"><option value="">All questions</option></select></label>
+<label>Year<select name="year"><option value="">All years</option></select></label>
+<label>Type<select name="kind"><option value="">Both types</option><option value="MCQ">Multiple choice</option><option value="NUMERICAL">Numerical</option></select></label>
+<button class="apply">Search</button><button type="reset">Clear</button></form>
+<p role="status" id="status">Loading questions…</p><div id="results" class="results"></div>
+<nav class="pager" aria-label="Result pages"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></nav></main>
+<script>
+const api='/api/v1/mock/',form=document.querySelector('#filters'),statusText=document.querySelector('#status'),results=document.querySelector('#results');
+const prev=document.querySelector('#prev'),next=document.querySelector('#next'),size=6;
+let request=0,chapters=[];
+function chapterOptions(subject, selected){
+ const select=form.elements.chapter;
+ select.replaceChildren(new Option('All questions',''));
+ for(const name of ['Mathematics','Physics','Chemistry']){
+  if(subject && subject!==name)continue;
+  const group=document.createElement('optgroup');group.label=name;
+  for(const c of chapters.filter(c=>c.subject===name)){
+   const option=new Option(c.name+' ('+c.count+')',c.id);
+   option.disabled=c.count===0;group.append(option);
+  }
+  select.append(group);
+ }
+ if([...select.options].some(o=>o.value===selected))select.value=selected;
+}
+form.elements.subject.onchange=()=>chapterOptions(form.elements.subject.value,form.elements.chapter.value);
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function card(q){
+ const item=node('article',''),paper=q.paper.replace(/^JEEMAIN_/,'').replace(/\.pdf$/,'').replaceAll('_',' ');
+ item.append(node('h3',q.subject+' · Q'+q.question_number),node('p',paper+' · '+(q.type==='MCQ'?'Multiple choice':'Numerical')));
+ const chapter=chapters.find(c=>c.id===q.chapter_id);if(chapter)item.append(node('p',chapter.name));
+ const preview=node('details','');preview.append(node('summary','Preview printed question'));
+ preview.ontoggle=()=>{if(preview.open&&!preview.querySelector('img')){const im=node('img','');im.alt='Printed question '+q.question_number;im.src=api+'library/'+q.record_id+'/image';preview.append(im)}};
+ const a=node('a','Practice this question →');a.href=api+'student?question='+encodeURIComponent(q.record_id);a.className='act';item.append(preview,a);return item
+}
+async function load(){
+ const id=++request,params=new URLSearchParams(location.search),offset=Math.max(0,Number.parseInt(params.get('offset'),10)||0);
+ params.set('offset',offset);params.set('limit',size);prev.disabled=true;next.disabled=true;
+ results.replaceChildren();statusText.textContent='Loading questions…';
+ try{const res=await fetch(api+'library?'+params);if(!res.ok)throw Error();const data=await res.json();if(id!==request)return;
+ const years=form.elements.year;if(years.options.length===1)data.years.forEach(y=>years.add(new Option(y,y)));
+ for(const k of ['q','subject','year','kind'])form.elements[k].value=params.get(k)||'';
+ chapters=data.chapters;chapterOptions(form.elements.subject.value,params.get('chapter')||'');
+ document.querySelector('#coverage').textContent=data.bank_total.toLocaleString()+' approved questions · '+data.chapter_verified+' with verified chapters · '+Object.entries(data.subjects).sort().map(([s,n])=>s+' '+n).join(' · ');
+ data.items.forEach(q=>results.append(card(q)));statusText.textContent=data.items.length?(offset+1)+'–'+(offset+data.items.length)+' of '+data.total+' questions':'No matching questions. Try a different keyword or filter.';
+ prev.disabled=offset===0;next.disabled=offset+size>=data.total;
+ }catch(e){if(id===request)statusText.textContent='Could not load the library. Select Search to retry.'}
+}
+function navigate(params){history.pushState(null,'','/'+(params.size?'?'+params:''));load()}
+function turn(n){const p=new URLSearchParams(location.search);p.set('offset',Math.max(0,(Number(p.get('offset'))||0)+n));navigate(p)}
+prev.onclick=()=>turn(-size);next.onclick=()=>turn(size);
+form.onsubmit=e=>{e.preventDefault();const p=new URLSearchParams(new FormData(form));for(const k of [...p.keys()])if(!p.get(k))p.delete(k);navigate(p)};
+form.onreset=e=>{e.preventDefault();navigate(new URLSearchParams())};window.onpopstate=load;load();
+</script></body></html>

@@ -1,0 +1,751 @@
+[
+  {
+    "record_id": "082f7203fa3ee861-Q031",
+    "paper": "JEEMAIN_2023_01_31_S2.pdf",
+    "pixel_sha256": "a91abe7c27b6c2a964ee18da57f40cc1166ab648c63caa34d2678a461e4b9a22",
+    "chapter_id": 35,
+    "subject_id": 3
+  },
+  {
+    "record_id": "082f7203fa3ee861-Q033",
+    "paper": "JEEMAIN_2023_01_31_S2.pdf",
+    "pixel_sha256": "336e6e64e73c8fb21a7e8ed3a81171023371839986820787c3939a3c69ef944c",
+    "chapter_id": 36,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q065",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "29935f42ba6de6372345bdd2b54b26697726208a0f37941107ae74bba4951523",
+    "chapter_id": 51,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q067",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "2bd05e4322d6692436e7dc2b691c4f5a565d959ac02f2d5bb487b364c03de3c1",
+    "chapter_id": 50,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q069",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "4b5b6189777accb38961f92241508b1d792852edf2341de0785e2f4ad8144f9c",
+    "chapter_id": 43,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q070",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "e2fa4f2adc5ea1b0cb923101e2e45539112680a1fa10e5a4393be47e5d77d16e",
+    "chapter_id": 37,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q071",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "3333ad649219890e745da02ab905fd81f7a9162c5ea2d62670f26c33a740b28b",
+    "chapter_id": 38,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q073",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "becabcb38120462f0b0fd8c8e97a4ffc8a1ed5084fc0aa826f05ed4f79e399e0",
+    "chapter_id": 52,
+    "subject_id": 3
+  },
+  {
+    "record_id": "38d87f9534915c57-Q074",
+    "paper": "JEEMAIN_2025_01_28_S1.pdf",
+    "pixel_sha256": "62f3727493b43b9a47fc4e272005be775e6f375218fb9b768ee371c5ad3275bb",
+    "chapter_id": 35,
+    "subject_id": 3
+  },
+  {
+    "record_id": "5afc5c590858c05c-Q037",
+    "paper": "JEEMAIN_2020_09_05_S2.pdf",
+    "pixel_sha256": "b86493cdd67bf2912158d366a61f1cd6a6ca9156e0b23b259bf467d9ebb8706b",
+    "chapter_id": 41,
+    "subject_id": 3
+  },
+  {
+    "record_id": "5afc5c590858c05c-Q040",
+    "paper": "JEEMAIN_2020_09_05_S2.pdf",
+    "pixel_sha256": "eff75917dd0c412f577d54adc3cca58f95a0009478144fa8139ee6262a74b390",
+    "chapter_id": 0,
+    "subject_id": 3
+  },
+  {
+    "record_id": "5afc5c590858c05c-Q041",
+    "paper": "JEEMAIN_2020_09_05_S2.pdf",
+    "pixel_sha256": "44d08dcf9f7e674a9ae156fd2867793b69f6d96dfcff610563a632a992f50afc",
+    "chapter_id": 44,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q033",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "54f6a57d1b47fd7080ef3e73bf0b432c21f4f65c191ae5fbf4da421a4af3f875",
+    "chapter_id": 37,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q034",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "9f014c86578a639abc5ab1777dd20d6d377bdec0ed005d6f6bcf67601c2d77da",
+    "chapter_id": 45,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q035",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "d21d1c8cb66b788214d62970bcb5b7a37521838dc6c17975f963fff5f4c4067e",
+    "chapter_id": 40,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q037",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "efc8cf9dc59b3a6d565270caabd7fd67dd7d16a68a210fa2619732f307df09eb",
+    "chapter_id": 48,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q038",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "4d5111b4ae15a8041f96b67f7ee62eb42c00a7725c3fead182f67b44556cb911",
+    "chapter_id": 47,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q039",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "bbf48c6dd38eca581806686f47c428d1507643fed16c00c4bba4527aa648bca0",
+    "chapter_id": 47,
+    "subject_id": 3
+  },
+  {
+    "record_id": "9d9f8adb4fb9aaca-Q044",
+    "paper": "JEEMAIN_2024_04_08_S2.pdf",
+    "pixel_sha256": "dc36911f57f2f942fba52ed79b7202cfa18a6b43d9315f499ae92d4b187c8207",
+    "chapter_id": 45,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q036",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "eb07f1f509914cc2e43e19ef6a798709bc7343fde1b5b8e6a75140e4b39a6b5a",
+    "chapter_id": 40,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q037",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "8e0c83e9086be5ba00ad932d87c47439c29231462c8068afc2dc35371b771cf9",
+    "chapter_id": 44,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q040",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "0f87eee7ead9414de76e23be68813a0e9160d3e9f5514b130b1f6c446897f8ff",
+    "chapter_id": 49,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q041",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "23a5d4dc8db5fe90ad6009c80b99e4b8a7eb4e5a34b9bfb50273174228df02e4",
+    "chapter_id": 48,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q043",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "00d16b5f13e375343e9ef324a0a28617fe5bdd8e43af2a77bf2702bce237c3ae",
+    "chapter_id": 41,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q044",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "2db6437abf25542bb6c5ad92a56d16629d7e69547b8d5ab26c2e3606bfa5d0a5",
+    "chapter_id": 46,
+    "subject_id": 3
+  },
+  {
+    "record_id": "c1419d829f89808a-Q045",
+    "paper": "JEEMAIN_2024_04_08_S1.pdf",
+    "pixel_sha256": "afb7da058606fc2b052b0413fa2871804a0bcc7b494c295b3e17e1a30b8d62a7",
+    "chapter_id": 46,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q062",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "a6aa28e4baa585d651edc336a19d8ef43c19580f7ae9b6285ac0d059ecb4dbf2",
+    "chapter_id": 43,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q063",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "ceafbc05702215b39daa9d85a35faf87ddbf7297facf3f7591229e0d7dc8098e",
+    "chapter_id": 37,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q064",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "ba1a231e6d54f1d0c758b2669c47cc153b31a30e2a3bdf4199239cbcc3d64c90",
+    "chapter_id": 43,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q066",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "02b914ef355562ac223f0abf303faca78d9b51e5e49aae60942277a9693cf4af",
+    "chapter_id": 50,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q067",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "095223fbff29941e435b330c9ab6d64d301cbc01276afdd89c0f608aaf4442b3",
+    "chapter_id": 36,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q068",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "7c69c40429de5faa2044a92de6d1e008d748a5d75a03344a7d710c0ed3bd7eba",
+    "chapter_id": 35,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q069",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "2b76bacdd78fd75953bac3158468bb6d78b9dca9a5561b906c8278aa34957de4",
+    "chapter_id": 47,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e4670ed72bb3c76e-Q070",
+    "paper": "JEEMAIN_2025_01_29_S2.pdf",
+    "pixel_sha256": "94b7c59e36bd36046afb1dacf2a1b8e51ec257fad53dbe1516d65d89981ee41a",
+    "chapter_id": 38,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q036",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "83d3604add34ea93e59a3d949cd7b01bce53fa0286b5e96f04e3ffcdcc2a1477",
+    "chapter_id": 41,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q037",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "f1192d5eeca98795011dfdbe2d33c05908d42019bb50655f5a6e49aae36f3481",
+    "chapter_id": 41,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q038",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "cc131c1e2c8ce5ec4e79fd3aa07019461c6f39e0504eb5cc56f83bf66ade797c",
+    "chapter_id": 0,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q040",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "8b321bf3a4e90410060f64d0077ba224260f3a328308e5abc78baab4b357d090",
+    "chapter_id": 44,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q043",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "c8c68731c789f5f4635cfc1b68db690fa617f7df4c47097043ec74939922e18f",
+    "chapter_id": 49,
+    "subject_id": 3
+  },
+  {
+    "record_id": "e69031676f2822c3-Q044",
+    "paper": "JEEMAIN_2019_04_08_S1.pdf",
+    "pixel_sha256": "e770e6aa1195cd8dd4759083a5c75251e91d49162afc6ba9d6fb6a5ccc566675",
+    "chapter_id": 0,
+    "subject_id": 3
+  },
+  {
+    "record_id": "07ab9eea8ecadf11-Q087",
+    "paper": "JEEMAIN_2023_04_06_S1.pdf",
+    "pixel_sha256": "9450dcd2f9dc5e4a85b8053adffddbe487f1ed633e797c05420ddf80120d9259",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "107bcac9f7fa4151-Q080",
+    "paper": "JEEMAIN_2023_02_01_S2.pdf",
+    "pixel_sha256": "1f5d861acee8c80755b2fa7e0fd3ff4d7468ae0d48164d5571f7189bc8ae6a80",
+    "chapter_id": 7,
+    "subject_id": 1
+  },
+  {
+    "record_id": "107bcac9f7fa4151-Q084",
+    "paper": "JEEMAIN_2023_02_01_S2.pdf",
+    "pixel_sha256": "901f6534e19fde646a440d7c78c11ef75e35c1484f930a55241c16422d01a2fd",
+    "chapter_id": 9,
+    "subject_id": 1
+  },
+  {
+    "record_id": "12e5d87b0536a291-Q066",
+    "paper": "JEEMAIN_2023_04_11_S2.pdf",
+    "pixel_sha256": "56c5cd801098526ba00530305af4c091200c9ba298feb08305c3786240b7f60b",
+    "chapter_id": 6,
+    "subject_id": 1
+  },
+  {
+    "record_id": "12e5d87b0536a291-Q089",
+    "paper": "JEEMAIN_2023_04_11_S2.pdf",
+    "pixel_sha256": "118bf275c656f8660bd7876145d0696f14387ed4dd53c94717e654821e7c1427",
+    "chapter_id": 11,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q052",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "b0a0fab9c2ac374cb9e8ab0cdcbc96a4cc04310277d48fe5d16d6dc197347589",
+    "chapter_id": 6,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q053",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "1b26e82889b3a10f4b39b15792667782c6de51f84aa597259f99084628bf29bc",
+    "chapter_id": 5,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q054",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "3a60f69e2ca933488f460453373bf5e9cf9b659521a2ccad72bb0b1f21646333",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q055",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "3292761a3a15684e9712d78f801aace0cbd6b248f5988b1c530cc481231eef42",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q056",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "0303757881d20d9204ee2e7311245b1b81f323208ca6c5f420ea6dce9d1cef45",
+    "chapter_id": 8,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q058",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "91631549e1b93f960ecd96a4595290a7e0541eb2fcb9e090c5ec2d87b35d1066",
+    "chapter_id": 7,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q059",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "af3e4c0116b49eefdea09ecb51de4c0d387bf745eb0790356cb61bbdbe2ed3da",
+    "chapter_id": 0,
+    "subject_id": 1
+  },
+  {
+    "record_id": "350813f7069c2761-Q060",
+    "paper": "JEEMAIN_2020_01_08_S1.pdf",
+    "pixel_sha256": "1b8a5c96fcfbe51c7a6929880a534c3a986b1d3b17f349fde26e870b5187242f",
+    "chapter_id": 13,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q062",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "43678b705da189aacba9117cb30f59ac86a5145c7205e6c3a89ce01fafafcc3d",
+    "chapter_id": 2,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q063",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "1740f8c1df3ae876087a3d4a0130a345c3ff7acdd1886ea11bdbbb0b320e0309",
+    "chapter_id": 4,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q064",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "5406c906c576bb15ec933e5781cdfbfb857b07aace6450770cf6c023addb3e8e",
+    "chapter_id": 6,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q065",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "7c994c53f6db7c489b7b59b7e7d42ad625a614bc279a7023211db5c8b491595a",
+    "chapter_id": 5,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q066",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "65514db325b368a7ba589bc4059aab2e26358b5b345b4b65c4df17f4775a73ef",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "4f5b4799075b6c4e-Q069",
+    "paper": "JEEMAIN_2009.pdf",
+    "pixel_sha256": "eefdae23fbdb29f71c121a3fab28eedb638fb05c8e6eb5600c097edceb960dc2",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "9cbfe78afbfcd4d2-Q061",
+    "paper": "JEEMAIN_2023_01_24_S2.pdf",
+    "pixel_sha256": "760d77a924718118a44f130a245026e5271430ab989804ff02643230e212764d",
+    "chapter_id": 2,
+    "subject_id": 1
+  },
+  {
+    "record_id": "9cbfe78afbfcd4d2-Q062",
+    "paper": "JEEMAIN_2023_01_24_S2.pdf",
+    "pixel_sha256": "cadf7010fdd5d7210b39294f4d0aaec084d23cc5d8ef2e3ec2f74a45a3dc82ef",
+    "chapter_id": 2,
+    "subject_id": 1
+  },
+  {
+    "record_id": "9cbfe78afbfcd4d2-Q063",
+    "paper": "JEEMAIN_2023_01_24_S2.pdf",
+    "pixel_sha256": "c82f9140e835dce74787d53202b5d7ae7d9fd80bedabd93bfb1a0876793c5364",
+    "chapter_id": 4,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q078",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "96c0870efd629d0cc51ac525dd2634ce121458dfddfb1f577fc47e9989f9a2c6",
+    "chapter_id": 11,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q079",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "0c02eed3b7077cae6ebd1cefeee9a065409d46b81d9cf5a063eeb8a5ca430483",
+    "chapter_id": 11,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q080",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "ee807d9d3da6c5ea0fcd342b00111216bd67e6aeeb999d0ee2b863c7aa6eedfe",
+    "chapter_id": 13,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q081",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "43a74567fc6285959de155cd9c253a7694b5e77b5f199c631dd7cf8f92b6abcb",
+    "chapter_id": 2,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q082",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "6dd8e06c057f6ba67a950a30708fb049413f0d08a24415b8ca29f87431ff5987",
+    "chapter_id": 4,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q083",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "21752dfaf8ea768607cff054ef1de026fe784d818177f5034b9f91a2f0525270",
+    "chapter_id": 5,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q084",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "220c36d87d5ef842b1e87e672e598f5586f1a8f1b20dce77ea57ce4ac5ac244e",
+    "chapter_id": 14,
+    "subject_id": 1
+  },
+  {
+    "record_id": "b9affab9d5d1e344-Q085",
+    "paper": "JEEMAIN_2021_08_27_S2.pdf",
+    "pixel_sha256": "d2ad64050ffd39d6d5470c10d13dc41161c6045c90826ded5079f609d0394cdc",
+    "chapter_id": 10,
+    "subject_id": 1
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q085",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "e8ae74377f2917b05ea8311875e944bdf9c7d71cc62d94defef4a08a1827ac64",
+    "chapter_id": 5,
+    "subject_id": 1
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q086",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "275b7916c3163f1972aa7a8713334048d9ccd40aa93ca97a840ac748a40e108c",
+    "chapter_id": 13,
+    "subject_id": 1
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q087",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "246698d14ebd7387c0f6462fdf90b16e370f0055a60762aa8b71c3c162fd24d2",
+    "chapter_id": 3,
+    "subject_id": 1
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q088",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "50ff9ccc2441ca9df3c14c3d647e0239919383c29fc04dd332c3fbaee3b465d2",
+    "chapter_id": 8,
+    "subject_id": 1
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q089",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "bb2f0bf39cb6a45045f360e3f07800932366d2736b788886682e2ac7a736026f",
+    "chapter_id": 12,
+    "subject_id": 1
+  },
+  {
+    "record_id": "07ab9eea8ecadf11-Q001",
+    "paper": "JEEMAIN_2023_04_06_S1.pdf",
+    "pixel_sha256": "693290f36543cbc633bab7138707e5f4e92509d3a8c1955a2c08264228f79f4f",
+    "chapter_id": 15,
+    "subject_id": 2
+  },
+  {
+    "record_id": "07ab9eea8ecadf11-Q002",
+    "paper": "JEEMAIN_2023_04_06_S1.pdf",
+    "pixel_sha256": "8845673eed45d06be78f5e63c397dfe6bb1eefe0c044f872d7a1757a33e4a777",
+    "chapter_id": 16,
+    "subject_id": 2
+  },
+  {
+    "record_id": "07ab9eea8ecadf11-Q003",
+    "paper": "JEEMAIN_2023_04_06_S1.pdf",
+    "pixel_sha256": "9eb9ed0d7af797ea9462a96f3e3819bb3407e1e7b3deb7cc25e0d11ea2c9dc68",
+    "chapter_id": 16,
+    "subject_id": 2
+  },
+  {
+    "record_id": "07ab9eea8ecadf11-Q005",
+    "paper": "JEEMAIN_2023_04_06_S1.pdf",
+    "pixel_sha256": "51e1dd4ba2aac9b66f15228d7cf8b72603749abb1212ab505acd5d40fb00e862",
+    "chapter_id": 17,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q011",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "1071a944f9a9b37fe8b23e07d5eaaa9f54bc2eb4c9b91bc3d3e5c82264f0eb6d",
+    "chapter_id": 25,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q013",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "7e4d14779e143745d529d74cdaff7896ba81ffd98738b91d1e6930ca6a9bca98",
+    "chapter_id": 28,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q014",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "e8744257a0a4a5a57939ad4dc76bcf579c191d16785f50f7a8180b97768eaa12",
+    "chapter_id": 30,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q015",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "c01921910844419c5001cd49b9f8e5c916a553c637db1709627ffbb6303b321b",
+    "chapter_id": 31,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q016",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "c87a3b07304874f5cf625bb4f257e1e04f9163061dde053fc57b2448cc2ddfc4",
+    "chapter_id": 31,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q018",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "6df4809d739eaa37bb0e9e0317cbf727810c2ec1bbaac87dd5d74c3b156fc8f3",
+    "chapter_id": 33,
+    "subject_id": 2
+  },
+  {
+    "record_id": "1c8324dc2dd99380-Q019",
+    "paper": "JEEMAIN_2021_02_25_S2.pdf",
+    "pixel_sha256": "135315cf731f9df1c0f9aa44e6105266538870f6939770dd8ea8eda55394dac4",
+    "chapter_id": 33,
+    "subject_id": 2
+  },
+  {
+    "record_id": "9cbfe78afbfcd4d2-Q019",
+    "paper": "JEEMAIN_2023_01_24_S2.pdf",
+    "pixel_sha256": "efeec898cffde6851cf662d1f757a6f9b614ced621c0657da54f5f0c9c9d2c4e",
+    "chapter_id": 27,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q008",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "6b2649cb68fc3379e8c7f395ea582ef2159807b8cc0faa958f078f1a1e93bff9",
+    "chapter_id": 21,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q010",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "d0ff438fe9a54b313a2cdce6075cbfcae9c141b46b3c178df4c632dcbe505c59",
+    "chapter_id": 21,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q011",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "0097c61355871fecafde762aa9e69e7d51cd8d90ee1de328551a32ac55088a4a",
+    "chapter_id": 23,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q012",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "966a580415aa515af3bad5843f6bf249f2134861e395efa3e925fd4ac1506a64",
+    "chapter_id": 23,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q013",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "5280a89e47f47ae9144e12a1bc551234c074805e1e0f03ee441bc84df69c149a",
+    "chapter_id": 24,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q014",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "eb41c30261d1c4d07fa349b2b5978350f503e04677e18f5ecc6a5e938b302f4c",
+    "chapter_id": 29,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q017",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "8d38a269599727c17700165e845590b37837393c68ad321ee6cb1561a830fb2c",
+    "chapter_id": 25,
+    "subject_id": 2
+  },
+  {
+    "record_id": "a603a5704bf5b9e9-Q018",
+    "paper": "JEEMAIN_2017.pdf",
+    "pixel_sha256": "d84c6c7ae684de39589d2a683ef87cc23f0651cae3b73f2eb0cc0e4eafde771f",
+    "chapter_id": 26,
+    "subject_id": 2
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q001",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "ce777459877d1f90f681ea7bb6b46b1f846db8b3ce2a56d6a13861445f78290f",
+    "chapter_id": 24,
+    "subject_id": 2
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q002",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "5eeb55e110a8638bd20ff695ed27054e4b0fe7d34cc2d7e60849007e03bd2be3",
+    "chapter_id": 16,
+    "subject_id": 2
+  },
+  {
+    "record_id": "c8294a3e0c3fff04-Q004",
+    "paper": "JEEMAIN_2021_08_26_S2.pdf",
+    "pixel_sha256": "92d37591d866eb6e66241fad31bbd8921568461bc4c50656a911ef251ee01625",
+    "chapter_id": 17,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q004",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "3ca5939452b58a950b99be2e8c71395e46e72023f441d9cf142f2a010d86a1a9",
+    "chapter_id": 18,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q005",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "fb22e0fef40a003ef20699f4aa51b2a626af4956a54801416243503bd2da266c",
+    "chapter_id": 20,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q007",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "f8b547ca5a464dee35ab561a8dd99731af65035ba19c726ea37e9ceec8e258c5",
+    "chapter_id": 21,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q008",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "4137e510955177b7e7d0bc07248222c1f3602f55015df80724eea80d52fa8bff",
+    "chapter_id": 21,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q009",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "a2ed0743b7cdd1eda5e22c0434f513477b9e0815378a26271ccad9ce7a8be997",
+    "chapter_id": 23,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q010",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "b9e8916c2ab2a6579b1924b76fb66ea71a743ecb607ba9b3d072311e4de8ef06",
+    "chapter_id": 24,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q012",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "896972a754a7007b5b73adf5c3141b962f1eecf8ca3b665a315925b1c8e8f874",
+    "chapter_id": 27,
+    "subject_id": 2
+  },
+  {
+    "record_id": "df5c4ade6d2ea502-Q013",
+    "paper": "JEEMAIN_2022_07_27_S1.pdf",
+    "pixel_sha256": "e6bb28c1737c3d1ee3d415b9cecbf87a683021f1f6bc80c24284996b79e74f64",
+    "chapter_id": 27,
+    "subject_id": 2
+  },
+  {
+    "record_id": "e69852acca5918f3-Q021",
+    "paper": "JEEMAIN_2023_01_25_S2.pdf",
+    "pixel_sha256": "efe29f0108d8ccbee20fd6156c6bbbcc8a5bf97da3802bda5e45ff0001aec526",
+    "chapter_id": 27,
+    "subject_id": 2
+  }
+]
