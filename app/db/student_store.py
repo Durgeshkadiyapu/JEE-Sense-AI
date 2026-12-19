@@ -63,6 +63,19 @@ def connect():
     if not re.fullmatch(r"jee_student_[a-z0-9_]+", SCHEMA):
         raise ValueError("Invalid student schema")
     try:
+        if ".pooler.supabase.com:" in asyncpg_dsn():
+            # Session poolers may reject startup options. Set them once per session.
+            conn = psycopg.connect(asyncpg_dsn(), connect_timeout=8, autocommit=True,
+                                   prepare_threshold=None)
+            try:
+                conn.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(sql.Identifier(SCHEMA)))
+                conn.execute("SET TIME ZONE 'UTC'")
+                conn.execute("SET lock_timeout = 5000")
+                conn.autocommit = False
+                return conn
+            except Exception:
+                conn.close()
+                raise
         return psycopg.connect(
             asyncpg_dsn(),
             connect_timeout=4,

@@ -26,6 +26,9 @@ BANK = Path(__file__).resolve().parents[4] / "output/source_question_bank"
 SUBJECTS = ("Mathematics", "Physics", "Chemistry")
 
 
+PREVIEW_ROWS = None
+
+
 def source_rows():
     for path in (BANK / "validated.jsonl", BANK / "april2026/extracted.jsonl"):
         if path.name == "extracted.jsonl" and not path.exists():
@@ -36,6 +39,8 @@ def source_rows():
 
 
 def catalog():
+    if PREVIEW_ROWS is not None:
+        return {k: dict(v) for k, v in PREVIEW_ROWS.items()}
     reviews = {}
     for path in sorted((BANK / "reviews").glob("question-review-batch-*.json")):
         reviews.update(json.loads(path.read_text(encoding="utf8")))
@@ -101,7 +106,7 @@ def keyword_index(path, modified):
 
 
 def reviewed_chapters(pool, *, supplemental=False):
-    syllabus = json.loads((BANK.parents[1] / "scripts/syllabus_seed.json").read_text(encoding="utf8"))
+    syllabus = json.loads((Path(__file__).resolve().parents[4] / "scripts/syllabus_seed.json").read_text(encoding="utf8"))
     subjects = {s["id"]: s["name"] for s in syllabus["subjects"]}
     chapters = {c["id"]: {"id": c["id"], "name": c["name"], "subject": subjects[c["subject_id"]], "count": 0}
                 for c in syllabus["chapters"]}
