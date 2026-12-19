@@ -1,6 +1,7 @@
 """PostgreSQL persistence for signed-in students. Guest files stay local."""
 
 from contextlib import closing
+from pathlib import Path
 import re
 
 import psycopg
@@ -66,7 +67,8 @@ def connect():
         if ".pooler.supabase.com:" in asyncpg_dsn():
             # Session poolers may reject startup options. Set them once per session.
             conn = psycopg.connect(asyncpg_dsn(), connect_timeout=8, autocommit=True,
-                                   prepare_threshold=None)
+                                   prepare_threshold=None, sslmode="verify-full",
+                                   sslrootcert=str(Path(__file__).resolve().parents[1] / "prod-ca-2021.crt"))
             try:
                 conn.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(sql.Identifier(SCHEMA)))
                 conn.execute("SET TIME ZONE 'UTC'")
