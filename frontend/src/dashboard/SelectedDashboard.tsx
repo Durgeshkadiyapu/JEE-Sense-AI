@@ -1,11 +1,13 @@
-import { useEffect, useState, useRef } from "react";
+import { StudentContext } from "../Workspace";
+import { useContext, useEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { History, ArrowUpRight } from "lucide-react";
-import { api, useData } from "../api";
+import { api, useData, originalPreview } from "../api";
 import type { Identity } from "../Account";
 import Dashboard from "./Dashboard";
 import type { Actions, DashboardData, Plan } from "./model";
 import "./fonts.css";
+import shared from "../shared.css?raw";
 import css from "./dashboard.css?inline";
 
 const preview: Actions["preview"] = (selection, signal) =>
@@ -43,6 +45,10 @@ function Home({ identity }: { identity: Identity }) {
       clearTimeout(timer);
     };
   }, [data]);
+  const { setDue } = useContext(StudentContext);
+  useEffect(() => {
+    if (data) setDue?.(data.dueCount);
+  }, [data, setDue]);
   const host = useRef<HTMLDivElement>(null);
   const [root, set] = useState<ShadowRoot>();
   useEffect(() => {
@@ -57,12 +63,14 @@ function Home({ identity }: { identity: Identity }) {
     }
     const targets = {
       practice: "practice",
+      library: "library",
       revision: "revision",
       mock: "exam",
       performance: "performance",
       plan: "study-plan",
-      help: "assistant",
-      profile: identity.username ? "settings" : "account",
+      help: originalPreview && identity.username ? "coach" : "assistant",
+      profile: "settings",
+      mistakes: "mistakes",
       resume: "history",
     };
     location.hash = targets[dest];
@@ -72,7 +80,7 @@ function Home({ identity }: { identity: Identity }) {
       {root && data
         ? createPortal(
             <>
-              <style>{css}</style>
+              <style>{css}{shared}</style>
               <Dashboard
                 data={{
                   ...data,
@@ -82,7 +90,7 @@ function Home({ identity }: { identity: Identity }) {
                     "Guest",
                   profileLabel: identity.username
                     ? "Student account"
-                    : "Guest · Sign in",
+                    : "Guest · Settings",
                 }}
                 headerControl={
                   <button
@@ -115,7 +123,7 @@ function Opening({ error }: { error?: string }) {
           <button onClick={() => location.reload()}>Retry dashboard</button>
         </>
       ) : (
-        "Loading your dashboard…"
+        <span className="routeWait">Opening dashboard…</span>
       )}
     </section>
   );

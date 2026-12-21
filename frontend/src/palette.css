@@ -1,0 +1,548 @@
+#root:has(> .selectedSetup) {
+  padding: 0;
+}
+.selectedSetup {
+  color-scheme: light;
+}
+:root,
+[data-theme] {
+  color-scheme: light;
+  --jee-page: #fffcf0;
+  --jee-card: #fffefa;
+  --jee-text: #103e34;
+  --jee-muted: #50675e;
+  --jee-border: #dedfd3;
+  --jee-soft: #f4f5ed;
+  --jee-selected: #e3f4e8;
+  --jee-accent: #ffda54;
+  --jee-action: #113e35;
+  --jee-on-action: #fff;
+  --jee-link: #12604e;
+  --jee-focus: #087255;
+  --jee-track: #e5eadf;
+  --jee-progress: #14795d;
+  --jee-success: #16664c;
+  --jee-error: #923926;
+  --jee-warning: #795411;
+  --jee-brand: #103d34;
+  --jee-gold: #ffda55;
+  --jee-board: #103e34;
+  --jee-board-fill: radial-gradient(
+    ellipse at 58% 40%,
+    #1b5041,
+    #103e34 55%,
+    #0b342d
+  );
+  --jee-physics: #d4f0e0;
+  --jee-chemistry: #ffe0c0;
+  --jee-maths: #e8e3ff;
+  --jee-highlight: #ffedab;
+  --jee-exam-paper: #fff;
+  --jee-font: "DM Sans Variable", DM, Arial, sans-serif;
+  --jee-pen: Caveat, cursive;
+  --jee-radius: 11px;
+  --jee-sheet-radius: 17px;
+  --jee-card-radius: 19px;
+  --jee-max: 1200px;
+  --jee-sidebar: 232px;
+  --jee-control: 44px;
+  --jee-space-1: 4px;
+  --jee-space-2: 8px;
+  --jee-space-3: 12px;
+  --jee-space-4: 16px;
+  --jee-space-5: 20px;
+  --jee-space-6: 24px;
+  --jee-space-8: 32px;
+  --jee-reading: 1rem;
+  --jee-label: 0.875rem;
+  --jee-duration: 180ms;
+}
+[data-theme="mint"] {
+  --jee-page: #e1f5ec;
+  --jee-selected: #c6ebda;
+  --jee-action: #0a5846;
+  --jee-progress: #087254;
+  --jee-card: #fafffb;
+  --jee-soft: #eff8f4;
+  --jee-border: #c7dfd0;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --jee-page: #0d2723;
+  --jee-card: #153832;
+  --jee-text: #f6f5dc;
+  --jee-border: #42615b;
+  --jee-soft: #1d443e;
+  --jee-muted: #b9d1c3;
+  --jee-selected: #225749;
+  --jee-action: #ffda54;
+  --jee-on-action: #103e34;
+  --jee-link: #97e5c2;
+  --jee-focus: #ffda54;
+  --jee-track: #42615b;
+  --jee-progress: #73dbb1;
+  --jee-success: #97e5c2;
+  --jee-error: #ffae9c;
+  --jee-warning: #ffdf8c;
+}
+:root[data-theme] :is(.studyRoom, .resultView, .mentor, .withSpace, .folio) {
+  --canvas: var(--jee-page);
+  --ink: var(--jee-text);
+  --surface: var(--jee-card);
+  --line: var(--jee-border);
+  --dim: var(--jee-muted);
+  --soft: var(--jee-soft);
+  --rust: var(--jee-link);
+  background: var(--canvas);
+  color: var(--ink);
+  color-scheme: inherit;
+}
+#root .moreLinks a {
+  color: var(--jee-link);
+}
+#root :is(.folioBody, .spaceContent, .reviewBlock) .panel,
+#root .subjectReport {
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+#root
+  :is(
+    .cover,
+    .board,
+    .climbHero,
+    .nextMove,
+    .roomGrid details,
+    .daily,
+    .notebook,
+    .image,
+    .studentTicket
+  ) {
+  color-scheme: light;
+  --ink: #103d34;
+  --dim: #52685e;
+  --surface: #fffef9;
+  --rust: #103d34;
+  --soft: #f4f4ed;
+}
+#root .roomGrid details {
+  color: #103d34;
+}
+#root .settingsBook :is(input, select) {
+  color: var(--jee-text);
+  background-color: var(--jee-card);
+}
+#root .settingsBook button:not(.primary):not([aria-pressed="true"]) {
+  background: var(--jee-soft);
+  color: var(--jee-text);
+}
+#root .folio .primary {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .folio .primary:hover {
+  filter: brightness(1.08);
+}
+#root .folio :focus-visible {
+  outline: 3px solid var(--jee-focus);
+  outline-offset: 3px;
+}
+[data-reduce="true"] *,
+[data-reduce="true"] *::before,
+[data-reduce="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+.examGuide {
+  display: grid;
+  grid-template-columns: minmax(280px, 4fr) minmax(0, 6fr);
+  gap: 26px;
+  max-width: 1080px;
+  margin: clamp(20px, 6vh, 72px) auto;
+}
+.examCover {
+  background:
+    radial-gradient(#ffffff12 1px, transparent 1px) 0 0/15px 15px,
+    linear-gradient(145deg, #103d34, #195544);
+  border-radius: 22px;
+  color: #fffdf2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  padding: clamp(24px, 3vw, 44px);
+}
+#root .examCover :is(h1, h2, p) {
+  color: inherit;
+  margin: 0;
+}
+#root .examCover p:first-child {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #ffda55;
+}
+.examCover em {
+  color: #ffda55;
+  font-style: normal;
+}
+.stopwatch {
+  position: relative;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  margin: 14px 0;
+  transform: rotate(-9deg);
+}
+#root .folio .stopwatch svg.lucide {
+  width: 155px;
+  height: 155px;
+  stroke-width: 1.3;
+  color: #ffda55;
+}
+.stopwatch strong {
+  position: absolute;
+  top: 31%;
+  font-size: 31px;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: #fffdf0;
+  color: #103d34;
+  text-align: center;
+  line-height: 1;
+  padding-top: 20px;
+}
+.stopwatch small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+#root .examGuide .briefing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  border-radius: 22px;
+}
+.examGuide .briefing > div:first-child {
+  color: #103d34;
+}
+@media (max-width: 760px) {
+  .examGuide {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .examCover {
+    position: relative;
+    gap: 9px;
+  }
+  .examCover .stopwatch {
+    display: none;
+  }
+  #root .examCover h2 {
+    font-size: 18px;
+    margin-top: 8px;
+  }
+}
+#root .folio :is(.planList, .pastList, .paperTile) {
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+#root .folio :is(.planList, .pastList, .paperTile) p,
+#root :is(.settingsBook, .mistakesPage) .board p {
+  color: var(--jee-muted);
+}
+#root :is(.settingsBook, .mistakesPage) .board h1 {
+  color: var(--jee-text);
+}
+#root
+  :is(
+    .continueCard,
+    .daily,
+    .nextMove,
+    .studentTicket,
+    .dial,
+    .monthGrid button.hasWork:not([aria-pressed="true"])
+  ) {
+  color: #103d34;
+  --rust: #10624b;
+  --ink: #103d34;
+}
+#root .folio .continueCard .primary {
+  background: #103d34;
+  color: #fffdf2;
+}
+#root .studyRoom :is(.questionPanel, .paletteCard, .clue),
+#root .notebook .indexList {
+  color: #103d34;
+  color-scheme: light;
+  --ink: #103d34;
+  --dim: #52685e;
+  --rust: #103d34;
+  --surface: #fffef9;
+  --soft: #f4f4ed;
+}
+#root .notebook .indexList {
+  background: #fffef9;
+  border-radius: 16px;
+}
+#root .settingsBook .studentTicket {
+  overflow-wrap: anywhere;
+}
+#root:has(> .profileRoot) {
+  padding: 0;
+}
+
+/* Shared workspace surfaces. Printed question images keep a white canvas. */
+:root[data-theme] {
+  --canvas: var(--jee-page);
+  --surface: var(--jee-card);
+  --soft: var(--jee-soft);
+  --ink: var(--jee-text);
+  --line: var(--jee-border);
+  --dim: var(--jee-muted);
+  --rust: var(--jee-link);
+  --green: var(--jee-link);
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+#root .appFrame,
+#root
+  .appFrame
+  :is(
+    h1,
+    h2,
+    h3,
+    .workspaceLink,
+    .who,
+    .wordmark,
+    .headAction,
+    .spaceContent,
+    .folio,
+    .resultView,
+    .selectedDash
+  ),
+#root .studyRoom {
+  font-family: var(--jee-font);
+}
+#root
+  .appFrame
+  :is(
+    .panel,
+    .account-card,
+    .subjectReport,
+    .nextMove,
+    .planList,
+    .paperTile,
+    .pastList
+  ) {
+  border-radius: var(--jee-card-radius);
+}
+#root .appFrame :is(.btn, .primary, .headAction, .workspaceLink) {
+  border-radius: var(--jee-radius);
+}
+#root .frameBody :is(.btn, .primary, .headAction) {
+  min-height: var(--jee-control);
+}
+#root .frameBody :is(.btn, .primary, .headAction):focus-visible,
+#root :is(input, textarea, button, summary, select, a):focus-visible {
+  outline: 3px solid var(--jee-focus);
+  outline-offset: 3px;
+}
+#root
+  :is(.workspace, .frameBar, .board, .climbHero, .continueCard, .nextMove)
+  :focus-visible {
+  outline: 3px solid var(--jee-gold);
+  box-shadow: 0 0 0 2px var(--jee-brand);
+}
+#root
+  .frameBody
+  :is(.subjectScores > i, .examCover .stopwatch small, .tag.collecting) {
+  color: var(--jee-brand);
+}
+#root .dashboard .tag.collecting {
+  color: var(--jee-text);
+  background: var(--jee-soft);
+}
+#root
+  .frameBody
+  :is(.monthGrid b, .subjectReport .splitTitle span, .subjectScores small) {
+  color: var(--jee-muted);
+}
+#root .frameBody .subjectScores {
+  border-color: var(--jee-border);
+}
+#root .frameBody :is(.nextMove, .continueCard, .daily .board) .primary {
+  color: #fffdf4;
+  background: var(--jee-brand);
+}
+#root .frameBody .monthGrid button[aria-pressed="true"] {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .frameBody .monthGrid button.currentDay[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--jee-progress);
+}
+#root .frameBody .spaceContent .roomGrid details {
+  background: var(--jee-card);
+  color: var(--jee-text);
+}
+#root .frameBody .daily > .panel {
+  color: var(--jee-text);
+  --rust: var(--jee-link);
+  --ink: var(--jee-text);
+  color-scheme: inherit;
+}
+#root .frameBody .daily .dial {
+  color: var(--jee-brand);
+}
+#root .frameBody .roomGrid button[aria-pressed="true"],
+#root .frameBody .folio :not(.monthGrid) > button[aria-pressed="true"] {
+  color: var(--jee-on-action);
+  background: var(--jee-action);
+}
+#root .frameBody [data-route="account"] {
+  width: min(94%, 760px);
+  margin: auto;
+}
+#root .frameBody [data-route="account"] :is(.account-card, form) {
+  width: 100%;
+  max-width: none;
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border: 1px solid var(--jee-border);
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: var(--jee-card-radius);
+}
+#root .frameBody [data-route="account"] :is(input, button, .btn) {
+  background: var(--jee-soft);
+  color: var(--jee-text);
+  border: 1px solid var(--jee-border);
+  min-height: 44px;
+}
+#root .frameBody [data-route="account"] :is(.primary, [aria-pressed="true"]) {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .frameBody .account-card .line {
+  color: var(--jee-link);
+}
+#root .appFrame .selectedDash {
+  background: var(--jee-page);
+  color: var(--jee-text);
+  color-scheme: inherit;
+}
+#root
+  .frameBody
+  :is(.coach main, .roomGrid, .folioBody, .daily, .reviewBlock, .resultCopy)
+  p {
+  font-size: var(--jee-reading);
+  overflow-wrap: anywhere;
+}
+#root .frameBody .coach .switcher button[aria-pressed="true"] {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .coach :is(input, select)::placeholder {
+  color: var(--jee-muted);
+  opacity: 1;
+}
+#root .appFrame .mentorReview {
+  margin: 20px auto;
+  width: min(92%, 1240px);
+}
+@media (max-width: 650px) {
+  #root .frameBody :is(select, input:not([type="range"]), textarea) {
+    font-size: max(16px, 1rem);
+  }
+}
+#root .appFrame .frameBody .tag.collecting,
+#root .frameBody .spaceContent .insight {
+  background: var(--jee-soft);
+  color: var(--jee-text);
+}
+#root .frameBody .reviewBlock button.primary,
+#root .frameBody .reviewBlock .btn.primary {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .studyRoom.sim {
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+#root .studyRoom .sessionTop .watch {
+  color: var(--jee-text);
+  background: var(--jee-card);
+}
+#root .studyRoom :is(.questionPanel, .paletteCard) {
+  --ink: var(--jee-text);
+  --dim: var(--jee-muted);
+  --surface: var(--jee-card);
+  --soft: var(--jee-soft);
+  color: var(--jee-text);
+  background: var(--jee-card);
+  border-color: var(--jee-border);
+  color-scheme: inherit;
+}
+#root .studyRoom .answerGrid :is(button.choice, input) {
+  background: var(--jee-soft);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+#root .studyRoom .answerGrid button.choice[aria-pressed="true"] {
+  background: var(--jee-selected);
+  border-color: var(--jee-progress);
+}
+#root .studyRoom :is(.qTop strong, .paletteCard h4, .unit b, .toolTitle span) {
+  color: var(--jee-text);
+}
+#root .studyRoom .roomDialog {
+  color-scheme: light;
+}
+#root .studyRoom.sim .subjectLine > button:nth-child(-n + 3),
+#root .studyRoom .paletteCard button.outline {
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+#root .studyRoom.sim .subjectLine > button[aria-pressed="true"] {
+  background: #ffec9e;
+  color: var(--jee-brand);
+  border-color: #f1bc30;
+}
+#root .studyRoom .subjectLine small,
+#root .studyRoom .qTop span {
+  color: var(--jee-brand);
+}
+#root .studyRoom :is(.draftInfo span, .qTop, .sessionTop > span) {
+  color: var(--jee-muted);
+}
+#root .studyRoom .sections {
+  background: var(--jee-soft);
+  color: var(--jee-muted);
+  border-color: var(--jee-border);
+}
+#root .studyRoom .sections button {
+  background: var(--jee-card);
+  color: var(--jee-text);
+}
+#root .studyRoom .sections button[aria-pressed="true"] {
+  background: var(--jee-selected);
+  color: var(--jee-link);
+  box-shadow: inset 0 0 0 1px var(--jee-progress);
+}
+#root .studyRoom .questionActions .pine {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+#root .studyRoom .questionActions .pine svg {
+  color: inherit;
+}
+#root .studyRoom .answerGrid input::placeholder {
+  color: var(--jee-muted);
+  opacity: 1;
+}

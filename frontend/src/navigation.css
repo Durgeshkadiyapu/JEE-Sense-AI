@@ -1,0 +1,87 @@
+/* A brief paper lift, with the previous view visible underneath. */
+@keyframes liftPage {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes leavePage {
+  to {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce="true"])::view-transition-old(root) {
+    animation: leavePage 190ms ease-in both;
+  }
+  :root:not([data-reduce="true"])::view-transition-new(root) {
+    animation: liftPage 340ms cubic-bezier(0.19, 0.75, 0.26, 1) both;
+  }
+  :root:not([data-reduce="true"]) #root.routeIn {
+    animation: liftPage 315ms cubic-bezier(0.19, 0.75, 0.26, 1);
+  }
+}
+#root:has(> .notebookRoot) {
+  padding: 0;
+}
+
+#root .routeWait {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 70svh;
+  color: var(--jee-text);
+  font-weight: 600;
+}
+.routeWait:before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  background: url("/assets/home/mark.svg") center/contain no-repeat;
+}
+#root .folio .planList .line input[type="date"] {
+  padding: 7px 10px;
+  border: 1px solid var(--jee-border);
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-radius: 10px;
+}
+#root .examGuide .briefing .between {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-color: var(--jee-border);
+}
+#root .examGuide .briefing .between span {
+  color: var(--jee-muted);
+  font-size: 0.94rem;
+}
+@media (max-height: 825px) {
+  #root .workspace .wordmark {
+    min-height: 62px;
+    margin: 0;
+  }
+  #root .workspace small:not(.who small) {
+    margin-block: 10px;
+  }
+  #root .workspace .workspaceLink {
+    min-height: 42px;
+    margin-bottom: 2px;
+  }
+}
+@media (max-width: 650px) {
+  #root :is(.roomGrid, .studyRoom) .crop:has(.mediaPan)::after {
+    content: "Tap the question to zoom";
+    display: block;
+    text-align: center;
+    padding: 6px 10px;
+    color: var(--jee-muted);
+    background: var(--jee-soft);
+    font-size: 12px;
+  }
+}

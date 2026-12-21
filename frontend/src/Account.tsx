@@ -59,8 +59,8 @@ export function Account({
         (identity.username ? (
           <>
             <p>
-              Your attempts, exam drafts and revision progress are saved on this
-              local server. Sign in here from another browser to continue.
+              Your attempts, mock drafts and revision progress are saved to your
+              account. Sign in on another device to continue.
             </p>
             {identity.available > 0 && (
               <div className="solution grid gap-3">

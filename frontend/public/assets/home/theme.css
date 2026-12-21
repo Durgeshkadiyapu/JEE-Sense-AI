@@ -1,0 +1,45 @@
+:root[data-theme="mint"] body {
+  background: #e1f5ec;
+}
+:root[data-theme="mint"] #method {
+  background: #c6ebda;
+}
+:root[data-theme="dark"] body {
+  background: #0d2723;
+  color: #f6f5dc;
+  --rule: #42615b;
+}
+:root[data-theme="dark"] #method {
+  background: #153832;
+}
+:root[data-theme="dark"]
+  :is(.stats, .stat, footer, #faq summary, #steps button[aria-pressed="true"]) {
+  color: #f6f5dc;
+}
+:root[data-theme="dark"] :is(.stat svg, .stat strong, .sample small, footer a) {
+  color: #97e5c2;
+}
+:root[data-theme="dark"] :is(.stat p, #faq p, #method p, #steps button) {
+  color: #b9d1c3;
+}
+:root[data-theme="dark"] .sample {
+  background: #1d443e;
+  color: #f6f5dc;
+}
+.board,
+dialog {
+  color-scheme: light;
+  --rule: #dedfd3;
+}
+:root[data-reduce="true"] * {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

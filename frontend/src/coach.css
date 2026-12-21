@@ -1,0 +1,229 @@
+#root:has(> .coach) {
+  padding: 0;
+  max-width: none;
+}
+.coach {
+  background: var(--jee-page);
+  color: var(--jee-text);
+  min-height: 100dvh;
+  font-family: "DM Sans Variable", sans-serif;
+}
+.coach main {
+  max-width: 1120px;
+  margin: auto;
+  padding: 24px 24px 70px;
+}
+.coach main .coachHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0 24px;
+}
+.coach .coachHead img {
+  width: clamp(100px, 17vw, 205px);
+  max-height: 155px;
+}
+.coach h1 {
+  font-size: clamp(32px, 4vw, 55px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 14px 0 8px;
+}
+.coach h1 span {
+  color: #efb228;
+  font-size: 0.68em;
+  vertical-align: top;
+  margin-left: 10px;
+}
+.coach h2 {
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.035em;
+  margin: 16px 0 10px;
+  line-height: 1.2;
+}
+.coach h2:first-letter {
+  text-transform: uppercase;
+}
+.coach h3 {
+  font-size: 19px;
+  font-weight: 750;
+  margin: 16px 0 4px;
+}
+.coach p {
+  line-height: 1.6;
+  margin: 6px 0 14px;
+}
+.coach small {
+  display: block;
+  color: var(--jee-muted);
+  line-height: 1.5;
+  margin: 9px 0;
+}
+.coach main a,
+.coach summary {
+  color: var(--jee-link);
+  font-weight: 700;
+  cursor: pointer;
+}
+.coach .desk {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: start;
+}
+.coach section {
+  background: var(--jee-card);
+  border: 1px solid var(--jee-border);
+  border-radius: 22px;
+  padding: clamp(18px, 2.2vw, 32px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin: 12px;
+}
+.coach fieldset {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  margin: 0;
+}
+.coach button,
+.coach .prompt,
+.mentorReview,
+.coach .tag,
+.coach main .go {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--jee-soft);
+  padding: 12px 15px;
+  color: var(--jee-text);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 15px;
+}
+.coach button:hover,
+.coach .prompt:hover,
+.mentorReview:hover {
+  box-shadow: 0 0 0 2px var(--jee-focus);
+}
+.coach :disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.coach .switcher {
+  display: flex;
+  background: var(--jee-soft);
+  border-radius: 14px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.coach .switcher button {
+  flex: 1;
+  padding: 11px 5px;
+  font-size: 14px;
+}
+.coach button[aria-pressed="true"],
+.coach main .go {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+.coach label {
+  display: block;
+  font-weight: 700;
+  margin: 14px 0;
+}
+.coach input,
+.coach select {
+  accent-color: var(--jee-progress);
+}
+.coach input:not([type="checkbox"]),
+.coach select {
+  display: block;
+  width: 100%;
+  padding: 14px 12px;
+  background: var(--jee-page);
+  color: inherit;
+  border-radius: 12px;
+  border: 1px solid var(--jee-border);
+  margin: 9px 0 18px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.coach input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.coach .topics {
+  max-height: 220px;
+  overflow: auto;
+}
+.coach .topics button,
+.coach section > button {
+  margin: 5px 6px 0 0;
+}
+.coach .consent,
+.coach aside {
+  position: static;
+  background: var(--jee-soft);
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 15px;
+  width: auto;
+  height: auto;
+  color: inherit;
+}
+.coach .consent label,
+.coach aside h3 {
+  margin: 0;
+}
+.coach .consent small,
+.coach aside p:last-child {
+  margin-bottom: 0;
+}
+.coach .tag,
+.mentorReview {
+  background: #ffedaa;
+  color: #103e34;
+  cursor: default;
+}
+.coach .prompt,
+.coach form .go,
+.mentorReview {
+  width: 100%;
+  margin: 10px 0;
+  justify-content: space-between;
+  text-align: left;
+}
+.coach form .go,
+.mentorReview {
+  justify-content: center;
+  cursor: pointer;
+  padding: 15px;
+}
+.coach svg,
+.mentorReview svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+@media (max-width: 799px) {
+  .coach .desk {
+    grid-template-columns: 1fr;
+  }
+  .coach main {
+    padding: 18px 14px 50px;
+  }
+  .coach .coachHead img {
+    width: 22%;
+  }
+  .coach .pagehead .headAction {
+    font-size: 13px;
+  }
+}

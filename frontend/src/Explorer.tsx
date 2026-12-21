@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useLayoutEffect, useState, useEffect, useRef } from "react";
 import {
   Layers,
   Bookmark,
@@ -11,9 +11,10 @@ import {
   FunctionSquare,
 } from "lucide-react";
 import { Design, Logo } from "./Design";
-import { api, base, useData, Library } from "./api";
-import style from "./exploreSplit.css?raw";
-import pal from "./scout.svg";
+import { api, base, useData, Library, originalPreview } from "./api";
+import style from "./explorer.css?raw";
+import polish from "./catalog.css?raw";
+import pal from "./lens.svg";
 import { ArrowRight, Shuffle, LayoutGrid, Radical, Check } from "lucide-react";
 export type Paper = {
   version: number;
@@ -37,6 +38,9 @@ const blank = {
 };
 const subjects = ["", "Physics", "Chemistry", "Mathematics"];
 export function source(r: Row) {
+  const preview = r.paper.match(/^PREVIEW_(\d{4})_S\d+$/i);
+  if (preview)
+    return "Original exercise · Set " + preview[1] + " · Q" + r.question_number;
   const match = r.paper.match(/^jeemain_(\d{4})_(\d{2})_(\d{2})_S(\d+)/i);
   if (match) {
     const [, y, m, d, s] = match;
@@ -61,6 +65,16 @@ export function source(r: Row) {
     r.question_number
   );
 }
+// Retain the workspace when navigating through the sidebar, but keep browser
+// history entries independent. No search terms are written to local storage.
+type Snapshot = {
+  scope: string;
+  explore: typeof blank;
+  ids: string[];
+  cursor: number;
+  y: number;
+};
+let recent: Snapshot | undefined;
 export function Explorer({
   chapter,
   scope,
@@ -68,13 +82,23 @@ export function Explorer({
   chapter?: string;
   scope: string;
 }) {
-  const restored = history.state?.scope === scope ? history.state : null;
-  const [filters, change] = useState<typeof blank>(
-    () => restored?.explore || { ...blank, chapter: chapter || "" },
+  const [restored] = useState<Snapshot | undefined>(() => {
+    const entry: Snapshot | undefined =
+      history.state?.scope === scope ? history.state : undefined;
+    const last = recent?.scope === scope ? recent : undefined;
+    if (entry) return { ...entry, ids: last?.ids ?? entry.ids };
+    if (chapter) return;
+    return last;
+  });
+  const restoreY = useRef(chapter ? 0 : restored?.y || 0);
+  const [filters, change] = useState<typeof blank>(() =>
+    chapter ? { ...blank, chapter } : restored?.explore || { ...blank },
   );
   const [query, setQuery] = useState(filters.q),
     [open, toggle] = useState(false),
-    [items, set] = useState<string[]>(() => restored?.ids || []),
+    [items, set] = useState<string[]>(
+      () => restored?.ids || (recent?.scope === scope ? recent.ids : []),
+    ),
     [saved, save] = useState<string[]>([]),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
@@ -84,17 +108,58 @@ export function Explorer({
     input = useRef<HTMLInputElement>(null);
   const [cursor, select] = useState<number>(restored?.cursor || 0);
   const drawer = useRef<HTMLDialogElement>(null);
-  const preview = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [wide, layout] = useState(
+    () => matchMedia("(min-width:801px)").matches,
+  );
+  useEffect(() => {
+    const screen = matchMedia("(min-width:801px)");
+    function sync() {
+      layout(screen.matches);
+      toggle(false);
+    }
+    screen.addEventListener("change", sync);
+    return () => screen.removeEventListener("change", sync);
+  }, []);
   useEffect(() => {
     if (open) drawer.current?.showModal();
     else drawer.current?.close();
   }, [open]);
   function filter(p: Partial<typeof blank>) {
+    restoreY.current = 0;
     select(0);
     change((f) => ({ ...f, offset: 0, ...p }));
   }
   useEffect(() => {
-    history.replaceState({ scope, explore: filters, ids: items, cursor }, "");
+    if (location.hash.split("/")[0] !== "#library") return;
+    const snapshot = {
+      scope,
+      explore: filters,
+      ids: items,
+      cursor,
+      y: restoreY.current || scrollY,
+    };
+    recent = snapshot;
+    history.replaceState(snapshot, "");
+    function track() {
+      if (location.hash.split("/")[0] !== "#library" || restoreY.current)
+        return;
+      snapshot.y = scrollY;
+    }
+    let timer: number | undefined;
+    function record() {
+      track();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (location.hash.split("/")[0] === "#library" && recent === snapshot)
+          history.replaceState(snapshot, "");
+      }, 140);
+    }
+    window.addEventListener("scroll", record, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", record);
+    };
   }, [filters, items, cursor]);
   useEffect(() => {
     if (query.trim() === filters.q) return;
@@ -146,6 +211,34 @@ export function Explorer({
   const [last, keep] = useState<Library>();
   useEffect(() => {
     if (data) keep(data);
+  }, [data]);
+  useLayoutEffect(() => {
+    if (!data || !restoreY.current) return;
+    const y = restoreY.current;
+    // The scanned questions have variable heights. Restore after their layout
+    // settles, unless the student has already begun to navigate the list.
+    const controller = new AbortController();
+    const cancel = () => {
+      restoreY.current = 0;
+      controller.abort();
+    };
+    for (const event of ["wheel", "touchstart", "keydown", "pointerdown"])
+      window.addEventListener(event, cancel, {
+        once: true,
+        passive: true,
+        signal: controller.signal,
+      });
+    const frame = requestAnimationFrame(async () => {
+      const images = Array.from(list.current?.querySelectorAll("img") ?? []);
+      await Promise.allSettled(images.map((img) => img.decode()));
+      if (controller.signal.aborted || !restoreY.current) return;
+      window.scrollTo({ top: y, behavior: "instant" });
+      cancel();
+    });
+    return () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+    };
   }, [data]);
   const meta = data || last;
   const years = filters.years_in.split(",").filter(Boolean);
@@ -206,16 +299,26 @@ export function Explorer({
       </button>
     </div>
   );
-  const pos = Math.min(cursor, Math.max(0, (data?.items.length || 0) - 1));
-  const row: Row | undefined = data?.items[pos];
-  const index = filters.offset + pos;
-  function jump(n: number, focus = false) {
+  const pending = useRef(false);
+  useEffect(() => {
+    if (!data || !pending.current) return;
+    pending.current = false;
+    const card = list.current?.querySelectorAll("article")[cursor];
+    card?.scrollIntoView({ block: "start" });
+    card
+      ?.querySelector<HTMLButtonElement>("button.question")
+      ?.focus({ preventScroll: true });
+  }, [data, cursor]);
+  function jump(n: number) {
     if (!data || n < 0 || n >= data.total) return;
     const offset = n - (n % 6);
+    pending.current = true;
     if (offset !== filters.offset) change({ ...filters, offset });
     select(n % 6);
-    if (focus && matchMedia("(max-width:840px)").matches)
-      preview.current?.scrollIntoView({ block: "start" });
+    if (offset === filters.offset && cursor === n % 6) {
+      pending.current = false;
+      list.current?.querySelectorAll("article")[cursor]?.scrollIntoView();
+    }
   }
   const search = (q: string) => {
     setQuery(q);
@@ -228,22 +331,108 @@ export function Explorer({
     filters.worked,
     filters.years_in,
   ].filter(Boolean).length;
+  const facets = (
+    <aside className={wide ? "" : "open"}>
+      {" "}
+      <div className="line">
+        <h2>
+          <SlidersHorizontal /> Filters
+        </h2>
+        <button
+          onClick={() => {
+            setQuery("");
+            select(0);
+            change(blank);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      <label>
+        Chapter
+        <select
+          value={filters.chapter}
+          onChange={(e) => filter({ chapter: e.target.value })}
+        >
+          <option value="">All chapters</option>
+          {meta?.chapters
+            .filter(
+              (c) =>
+                (!originalPreview || c.count > 0) &&
+                (!filters.subject || filters.subject === c.subject),
+            )
+            .map((c) => (
+              <option value={c.id} key={c.id}>
+                {c.name}
+              </option>
+            ))}
+        </select>
+      </label>
+      <fieldset>
+        <legend>{originalPreview ? "Exercise set" : "Exam year"}</legend>
+        <div id="years">
+          {meta?.years.map((y) => (
+            <button
+              key={y}
+              aria-pressed={years.includes(y)}
+              onClick={() => filter({ years_in: flip(years, y).join(",") })}
+            >
+              {y}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Question type</legend>
+        {["MCQ", "NUMERICAL"].map((k) => (
+          <label key={k}>
+            <input
+              type="checkbox"
+              checked={filters.kind === k}
+              onChange={(e) => filter({ kind: e.target.checked ? k : "" })}
+            />
+            {k === "MCQ" ? "Multiple choice" : "Numerical"}
+          </label>
+        ))}
+      </fieldset>
+      {!originalPreview && (
+        <fieldset>
+          <legend>Show only</legend>
+          {(["worked", "figures"] as const).map((k) => (
+            <label key={k}>
+              <input
+                type="checkbox"
+                checked={!!filters[k]}
+                onChange={(e) =>
+                  filter({ [k]: e.target.checked ? "true" : "" })
+                }
+              />
+              {k === "worked" ? "Worked solutions" : "Tagged figures"}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <label>
+        Search mode
+        <select
+          value={filters.mode}
+          onChange={(e) => filter({ mode: e.target.value })}
+        >
+          {["hybrid", "exact", "bm25", "semantic"].map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+      </label>
+      <button className="green" id="apply" onClick={() => toggle(false)}>
+        Show results
+      </button>
+    </aside>
+  );
   return (
-    <Design style={style}>
+    <Design style={style + polish}>
       <header>
         <div className="wrap line top">
-          <a className="brand" href="#dashboard">
-            <img width="34" src="/learn/assets/home/mark.svg" alt="" />
-            JEE Sense <span>AI</span>
-          </a>
-          <button
-            id="saved"
-            aria-pressed={only}
-            onClick={() => filter({ saved: !only })}
-          >
-            <Bookmark />
-            Saved {saved.length}
-          </button>
+          <span className="collection">Question bank</span>
           <button className="yellow" id="set" onClick={() => show()}>
             <Layers />
             My set <b>{items.length}</b>
@@ -251,7 +440,7 @@ export function Explorer({
         </div>
         <div className="wrap intro">
           <h1>
-            Question <em>Explorer</em>
+            Question <em>explorer</em>
           </h1>
           <form
             className="search"
@@ -271,19 +460,20 @@ export function Explorer({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button className="yellow">
-              Search <ArrowRight />
-            </button>
+            <kbd>/</kbd>
           </form>
           <div className="tips">
             <span>Try</span>
-            {["Projectile motion", "Capacitors", "Probability"].map((s) => (
+            {(originalPreview
+              ? ["Water", "Resistor", "Determinant"]
+              : ["Projectile motion", "Capacitors", "Probability"]
+            ).map((s) => (
               <button key={s} onClick={() => search(s)}>
                 {s}
               </button>
             ))}
           </div>
-          <img className="scout" src={pal} alt="" />
+          <img className="pal" src={pal} alt="" />
         </div>
       </header>
       <main className="wrap">
@@ -311,267 +501,171 @@ export function Explorer({
           >
             <SlidersHorizontal /> Filters {active || ""}
           </button>{" "}
-          <label className="sort">
-            <ArrowDownUp />
-            <select
-              aria-label="Sort"
-              value={filters.sort}
-              onChange={(e) => filter({ sort: e.target.value })}
-            >
-              <option value="relevance">Relevance</option>
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-            </select>
-          </label>
-        </div>
-        <dialog ref={drawer} onClose={() => toggle(false)} aria-label="Filters">
           <button
-            className="x"
-            onClick={() => toggle(false)}
-            aria-label="Close filters"
+            id="saved"
+            aria-pressed={only}
+            onClick={() => filter({ saved: !only })}
           >
-            ×
+            <Bookmark />
+            Saved {saved.length}
           </button>
-          <aside>
-            {" "}
-            <div className="line">
-              <h2>
-                <SlidersHorizontal /> Filters
+        </div>
+        <div className="layout">
+          {wide ? (
+            facets
+          ) : (
+            <dialog
+              className="drawer"
+              ref={drawer}
+              onClose={() => toggle(false)}
+              aria-label="Filters"
+            >
+              <button
+                className="x"
+                onClick={() => toggle(false)}
+                aria-label="Close filters"
+              >
+                ×
+              </button>
+              {facets}
+            </dialog>
+          )}
+          <div className="results">
+            <div className="line bar">
+              <h2 role="status">
+                {data
+                  ? data.total.toLocaleString("en-IN") + " questions"
+                  : problem || "Searching…"}
               </h2>
               <button
+                disabled={!data?.total}
+                onClick={() =>
+                  jump(Math.floor(Math.random() * (data?.total || 1)))
+                }
+              >
+                <Shuffle aria-label="Surprise me" />
+                <span>Surprise me</span>
+              </button>{" "}
+              <label className="sort">
+                <ArrowDownUp />
+                <select
+                  aria-label="Sort"
+                  value={filters.sort}
+                  onChange={(e) => filter({ sort: e.target.value })}
+                >
+                  <option value="relevance">Relevance</option>
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </label>
+            </div>
+            {error && <p role="alert">{error}</p>}
+            {problem && (
+              <button onClick={() => location.reload()}>Retry search</button>
+            )}
+            {data?.total === 0 && (
+              <button
                 onClick={() => {
-                  setQuery("");
                   select(0);
                   change(blank);
+                  setQuery("");
                 }}
               >
-                Reset
+                No results · Reset search
               </button>
-            </div>
-            <label>
-              Chapter
-              <select
-                value={filters.chapter}
-                onChange={(e) => filter({ chapter: e.target.value })}
-              >
-                <option value="">All chapters</option>
-                {meta?.chapters
-                  .filter(
-                    (c) => !filters.subject || filters.subject === c.subject,
-                  )
-                  .map((c) => (
-                    <option value={c.id} key={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <fieldset>
-              <legend>Exam year</legend>
-              <div id="years">
-                {meta?.years.map((y) => (
-                  <button
-                    key={y}
-                    aria-pressed={years.includes(y)}
-                    onClick={() =>
-                      filter({ years_in: flip(years, y).join(",") })
-                    }
-                  >
-                    {y}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>Question type</legend>
-              {["MCQ", "NUMERICAL"].map((k) => (
-                <label key={k}>
-                  <input
-                    type="checkbox"
-                    checked={filters.kind === k}
-                    onChange={(e) =>
-                      filter({ kind: e.target.checked ? k : "" })
-                    }
-                  />
-                  {k === "MCQ" ? "Multiple choice" : "Numerical"}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>Show only</legend>
-              {(["worked", "figures"] as const).map((k) => (
-                <label key={k}>
-                  <input
-                    type="checkbox"
-                    checked={!!filters[k]}
-                    onChange={(e) =>
-                      filter({ [k]: e.target.checked ? "true" : "" })
-                    }
-                  />
-                  {k === "worked" ? "Worked solutions" : "Tagged figures"}
-                </label>
-              ))}
-            </fieldset>
-            <label>
-              Search mode
-              <select
-                value={filters.mode}
-                onChange={(e) => filter({ mode: e.target.value })}
-              >
-                {["hybrid", "exact", "bm25", "semantic"].map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
-            </label>
-            <button className="green" id="apply" onClick={() => toggle(false)}>
-              Show results
-            </button>
-          </aside>
-        </dialog>
-        <div className="line count">
-          <h2 role="status">
-            {data
-              ? data.total.toLocaleString("en-IN") + " questions"
-              : problem || "Searching…"}
-          </h2>
-          <button
-            disabled={!data?.total}
-            onClick={() =>
-              jump(Math.floor(Math.random() * (data?.total || 1)), true)
-            }
-          >
-            <Shuffle />
-            Surprise me
-          </button>
-        </div>
-        {error && <p role="alert">{error}</p>}
-        {problem && (
-          <button onClick={() => location.reload()}>Retry search</button>
-        )}
-        {data?.total === 0 && (
-          <button
-            onClick={() => {
-              select(0);
-              change(blank);
-              setQuery("");
-            }}
-          >
-            No results · Reset search
-          </button>
-        )}
-        <div className="split">
-          <div className="list">
-            {data?.items.map((r: Row, i) => {
-              const Icon =
-                r.subject === "Physics"
-                  ? Atom
-                  : r.subject === "Chemistry"
-                    ? FlaskConical
-                    : Radical;
-              return (
-                <article key={r.record_id} data-active={i === pos}>
-                  <button
-                    className="rowpick"
-                    aria-current={i === pos}
-                    onClick={() => jump(filters.offset + i, true)}
-                  >
-                    <i className={r.subject}>
-                      <Icon />
-                    </i>
-                    <span className="meta">
-                      <small>
-                        <strong className={r.subject}>{r.subject}</strong> ·{" "}
-                        {source(r)}
-                      </small>
-                      <b>{r.study_topic || r.subject}</b>
-                      <small>{r.type === "MCQ" ? "MCQ" : "Numerical"}</small>
+            )}
+            <div className="split">
+              <div ref={list} className="list">
+                {data?.items.map((r: Row, i) => {
+                  const Icon =
+                    r.subject === "Physics"
+                      ? Atom
+                      : r.subject === "Chemistry"
+                        ? FlaskConical
+                        : Radical;
+                  return (
+                    <article key={r.record_id}>
+                      <div className="line">
+                        <div className="meta">
+                          <span
+                            className={
+                              r.subject === "Physics"
+                                ? "s1"
+                                : r.subject === "Chemistry"
+                                  ? "s2"
+                                  : "s3"
+                            }
+                          >
+                            <Icon />
+                            {r.subject}
+                          </span>
+                          <span>{r.type === "MCQ" ? "MCQ" : "Numerical"}</span>
+                          <small>{source(r)}</small>
+                        </div>
+                        {controls(r.record_id)}
+                      </div>
+                      <button className="question" onClick={() => show(r)}>
+                        <strong>
+                          {r.study_topic ||
+                            meta?.chapters.find((c) => c.id === r.chapter_id)
+                              ?.name ||
+                            r.subject}
+                        </strong>
+                        <img
+                          loading={i && !restored?.y ? "lazy" : "eager"}
+                          src={base + "library/" + r.record_id + "/image"}
+                          alt={source(r)}
+                        />
+                      </button>
+                      <div className="line bottom">
+                        <button
+                          disabled={!r.chapter_id}
+                          onClick={() => {
+                            setQuery("");
+                            filter({
+                              q: "",
+                              chapter: String(r.chapter_id),
+                              saved: false,
+                            });
+                          }}
+                        >
+                          Similar
+                        </button>
+                        <button onClick={() => show(r)}>
+                          View question <ArrowRight />
+                        </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => start([r.record_id])}
+                        >
+                          Practice
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+                {data && data.total > 6 && (
+                  <div id="pages">
+                    <button
+                      disabled={!filters.offset}
+                      onClick={() => jump(filters.offset - 6)}
+                    >
+                      ← Previous
+                    </button>
+                    <span>
+                      {filters.offset / 6 + 1} / {Math.ceil(data.total / 6)}
                     </span>
-                  </button>
-                  {controls(r.record_id)}
-                </article>
-              );
-            })}
-            {data && data.total > 6 && (
-              <div className="line pages">
-                <button
-                  disabled={!filters.offset}
-                  onClick={() => jump(filters.offset - 6)}
-                >
-                  ← Previous
-                </button>
-                <span>
-                  {filters.offset / 6 + 1} / {Math.ceil(data.total / 6)}
-                </span>
-                <button
-                  disabled={filters.offset + 6 >= data.total}
-                  onClick={() => jump(filters.offset + 6)}
-                >
-                  Next →
-                </button>
+                    <button
+                      disabled={filters.offset + 6 >= data.total}
+                      onClick={() => jump(filters.offset + 6)}
+                    >
+                      Next →
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-          <section ref={preview}>
-            {row && data && (
-              <div className="preview">
-                <div className="line">
-                  <b className="chip">{row.study_topic || row.subject}</b>
-                  <small>{row.type}</small>
-                  <button
-                    aria-label="Previous question"
-                    disabled={!index}
-                    onClick={() => jump(index - 1)}
-                  >
-                    ‹
-                  </button>
-                  <span>
-                    {index + 1}/{data.total}
-                  </span>
-                  <button
-                    aria-label="Next question"
-                    disabled={index + 1 >= data.total}
-                    onClick={() => jump(index + 1)}
-                  >
-                    ›
-                  </button>
-                </div>
-                <button
-                  className="scan"
-                  onClick={() => show(row)}
-                  aria-label="Enlarge question"
-                >
-                  <img
-                    key={row.record_id}
-                    src={base + "library/" + row.record_id + "/image"}
-                    alt={source(row)}
-                  />
-                </button>
-                <div className="line bottom">
-                  <button
-                    disabled={!row.chapter_id}
-                    onClick={() => {
-                      setQuery("");
-                      filter({
-                        q: "",
-                        chapter: String(row.chapter_id),
-                        saved: false,
-                      });
-                    }}
-                  >
-                    Similar
-                  </button>
-                  {controls(row.record_id)}
-                  <button
-                    className="green"
-                    disabled={busy}
-                    onClick={() => start([row.record_id])}
-                  >
-                    Practice <ArrowRight />
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
         </div>
       </main>
       <dialog ref={dialog}>

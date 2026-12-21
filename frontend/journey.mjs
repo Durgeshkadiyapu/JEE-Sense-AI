@@ -5,12 +5,12 @@ import { mkdirSync } from "node:fs";
 if (!process.env.JEE_ISOLATED) throw Error("Use isolated_smoke.py --journey");
 const out = process.env.CAPTURE || "./captures";
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {channel:"chrome"}), headless: true });
 const context = await browser.newContext(),
   p = await context.newPage(),
   host = process.env.TEST_HOST + "/learn/",
   errors = [];
-p.setDefaultTimeout(45000);
+p.setDefaultTimeout(16000);
 p.on("pageerror", (e) => {
   errors.push(e.message);
   console.error(e.message);
@@ -60,7 +60,9 @@ try {
     await p.locator("#pw").fill(pass);
     await p.locator(".submit").click();
     await p.waitForURL(/#setup/);
-    await click("Skip setup");
+    await click("Skip for now");
+    await click("Confirm plan");
+    await click("Continue");
     await p.waitForURL(/#dashboard/);
     await go("account");
     await p.locator("input[name=current_password]").fill(pass);
@@ -86,15 +88,20 @@ try {
     console.log("Account registration and login OK");
   } else {
     await click("Continue as guest");
-    await p.getByLabel("Display name").waitFor();
+    const choices = p.locator(".jeeCards .choice");
+    await choices.first().waitFor();
     await fit("setup");
-    await p.getByLabel("Display name").fill("Asha");
-    await click("Next");
+    await choices.nth(1).click();
+    await click("Continue");
     await click("Back");
-    assert.equal(await p.getByLabel("Display name").inputValue(), "Asha");
-    await click("Next");
-    await click("Next");
-    await click("See my plan");
+    assert.equal(await choices.nth(1).getAttribute("aria-pressed"), "true");
+    await click("Continue");
+    await choices.nth(3).click();
+    await click("Continue");
+    await choices.nth(1).click();
+    await click("Review my plan");
+    await click("Confirm plan");
+    await click("Continue");
     await p.waitForURL(/#dashboard/);
   }
   await p.locator(".jeeDash #presets").waitFor();
@@ -111,12 +118,12 @@ try {
     "exam",
   ]) {
     await go(route);
-    await p.locator("main h1").first().waitFor();
+    await p.locator("h1:visible").first().waitFor();await p.waitForTimeout(370);
     await fit(route);
   }
   await go("library");
   await p
-    .locator(".scan img")
+    .locator("article .question img")
     .first()
     .evaluate((i) => i.decode());
   await fit("explorer");
@@ -128,9 +135,10 @@ try {
     .first()
     .filter({ hasText: "2025" })
     .waitFor();
-  await p.locator("#filters").click();
+  const compact = await p.locator("#filters").isVisible();
+  if (compact) await p.locator("#filters").click();
   await p.getByText("Multiple choice", { exact: true }).click();
-  await p.locator("#apply").click();
+  if (compact) await p.locator("#apply").click();
   await p.locator("article .meta").first().filter({ hasText: "MCQ" }).waitFor();
   await p.locator("article .save").first().click();
   await p.locator("article .save[aria-pressed=true]").first().waitFor();
@@ -178,18 +186,20 @@ try {
   await p.locator(".subjectReport").waitFor();
   await fit("results");
   await go("mistakes");
-  await p.locator("main h1").waitFor();
-  await p.locator(".notebook,main .line + p").first().waitFor();
-  if (await p.locator(".notebook").count()) {
-    await p.locator(".notebook textarea").fill("Recheck the sign");
-    await click("Save reflection");
-    await p.waitForTimeout(750);
+  await p
+    .locator(".journal .detail textarea, .journal .detail .empty h2")
+    .first()
+    .waitFor();
+  const note = p.locator(".journal textarea");
+  if (await note.count()) {
+    await note.fill("Recheck the sign");
+    await p
+      .locator(".journal .noteHead small")
+      .filter({ hasText: "Saved" })
+      .waitFor();
     await p.reload();
-    await p.locator(".notebook textarea").waitFor();
-    assert.equal(
-      await p.locator(".notebook textarea").inputValue(),
-      "Recheck the sign",
-    );
+    await note.waitFor();
+    assert.equal(await note.inputValue(), "Recheck the sign");
     await fit("reflection");
   }
   await go("exam");
@@ -254,7 +264,7 @@ try {
    await p.screenshot({path:out+"/trail.png",fullPage:true})
    await p.locator(".summit").nth(1).click()
    await p.waitForURL("**/#attempt/"+receipts[0].id)
-   await p.locator(".scoreLine b").getByText(String(receipts[0].score),{exact:true}).or(p.locator(".scoreLine b")).first().waitFor()
+   await p.locator(`.resultView[data-attempt="${receipts[0].id}"] .scoreLine b`).waitFor()
    assert.equal(await p.locator(".scoreLine b").textContent(),String(receipts[0].score))
    console.log("Five mock receipts and trail navigation OK")
   }

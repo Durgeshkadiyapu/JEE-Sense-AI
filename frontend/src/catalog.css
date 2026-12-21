@@ -1,0 +1,156 @@
+.sheet {
+  min-height: 100dvh;
+  padding-bottom: 55px;
+  color-scheme: light;
+}
+.brand {
+  color: inherit;
+  text-decoration: none;
+}
+em:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 6px;
+  border-top: 3px solid;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+#years {
+  max-height: 150px;
+  overflow: auto;
+}
+aside > label {
+  display: block;
+  margin-top: 18px;
+  font-weight: 700;
+}
+aside select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+}
+.drawer {
+  margin: auto 0;
+  padding: 0;
+  max-height: 100dvh;
+  border-radius: 0;
+  width: min(94vw, 350px);
+}
+.drawer aside.open {
+  position: static;
+  width: 100%;
+  max-height: none;
+}
+.x {
+  margin-left: auto;
+  width: 44px;
+  font-size: 24px;
+}
+.bar h2 {
+  margin-right: auto;
+}
+.bar button {
+  font-size: 14px;
+}
+article {
+  scroll-margin: 14px;
+}
+.paper {
+  width: 100%;
+  display: block;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+dialog > .green {
+  margin: 14px 0;
+}
+@media (max-width: 650px) {
+  .bar button span,
+  .add span {
+    display: none;
+  }
+  .bar button {
+    min-width: 32px;
+  }
+  .bar {
+    gap: 5px;
+  }
+  .meta {
+    min-width: 0;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .question img {
+    height: auto;
+  }
+  .brand img {
+    width: 26px;
+  }
+  .bottom {
+    gap: 4px;
+  }
+  .tips {
+    flex-wrap: wrap;
+  }
+}
+.sheet {
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+.sheet
+  :is(
+    article,
+    aside,
+    dialog,
+    dialog > .line:first-child,
+    .tabs button:not([aria-pressed="true"]),
+    select
+  ) {
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+.sheet small,
+.sheet p {
+  color: var(--jee-muted);
+}
+.sheet
+  :is(.meta span, .add[aria-pressed="true"], #years [aria-pressed="true"]) {
+  color: #103d34;
+}
+.sheet :is(.tabs, .bottom, fieldset) {
+  border-color: var(--jee-border);
+}
+.sheet .question img {
+  background: #fff;
+  border-radius: 5px;
+}
+.sheet button.green {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+.collection {
+  font: bold 15px DM;
+  letter-spacing: 0.01em;
+  color: #effaf3;
+}
+header .top {
+  height: 64px;
+}
+header .intro {
+  padding-top: 20px;
+  padding-bottom: 24px;
+}
+@media (max-width: 1170px) {
+  aside {
+    top: 68px;
+  }
+  article {
+    scroll-margin-top: 8px;
+  }
+}

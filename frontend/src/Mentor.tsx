@@ -6,12 +6,12 @@ import {
   Plus,
   Bookmark,
   MessageCircle,
-  Menu,
+  MessagesSquare,
   PencilLine,
   CircleHelp,
   Sparkles,
 } from "lucide-react";
-import { api, useData, Attempt } from "./api";
+import { api, useData, Attempt, originalPreview } from "./api";
 import { Evidence, type Reply as SearchResult } from "./Assistant";
 import { Design } from "./Design";
 import { lessons, Flight, Rich } from "./senseLesson";
@@ -240,10 +240,10 @@ export function Mentor({
   const endpoint = path + "/tutor/" + key;
   const intro = useData<
     Reply & { chapter: string; paper: string; question_number: number }
-  >(id && rid ? endpoint : "account/me");
+  >(id && rid ? endpoint : "");
   const subject = useData<{
     items: { subject: string; study_topic: string }[];
-  }>(rid ? "library?q=" + key + "&limit=1" : "library?limit=1");
+  }>(rid ? "library?q=" + key + "&limit=1" : "");
   const item = rid ? subject.data?.items[0] : undefined;
   const title =
     item?.study_topic ||
@@ -453,7 +453,7 @@ export function Mentor({
   if (paused)
     return (
       <div className="mentor">
-        <div style={{ padding: "10vh 6%", color: "#103d34" }}>
+        <div style={{ padding: "10vh 6%", color: "var(--jee-text)" }}>
           Study help is paused during your timed mock.{" "}
           <a href={"#attempt/" + dashboard.data?.mock?.id}>Resume mock</a>
         </div>
@@ -539,12 +539,22 @@ export function Mentor({
             <div className="row">
               <button
                 className="narrow"
-                aria-label="Chats"
+                aria-label="Chats and worked examples"
+                title="Chats and worked examples"
+                aria-expanded={menu}
                 onClick={() => toggle(true)}
               >
-                <Menu />
+                <MessagesSquare />
               </button>
               <h1>Study assistant</h1>
+              {originalPreview && (
+                <a
+                  href="#coach"
+                  style={{ color: "var(--jee-link)", fontWeight: 700 }}
+                >
+                  Mentor ↗
+                </a>
+              )}
             </div>
             <button className="hideMob" onClick={notes}>
               <Bookmark />

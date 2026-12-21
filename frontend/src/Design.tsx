@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Mail, Lock, Eye, EyeOff, UserRound } from "lucide-react";
+import shared from "./shared.css?raw";
 import css from "./launch.css?raw";
 import sky from "./sky.svg.txt?raw";
 import { api } from "./api";
@@ -24,7 +25,7 @@ export function Design({
       {root &&
         createPortal(
           <>
-            <style>{style.replace(/\bbody\b/g, ".sheet")}</style>
+            <style>{style.replace(/\bbody\b/g, ".sheet")}{shared}</style>
             <div className="sheet" data-page={page}>
               {children}
             </div>

@@ -1,6 +1,20 @@
 # JEE Sense student web app
 
-This React and TypeScript client uses the existing FastAPI practice endpoints under /api/v1/mock. It needs the local approved bank for real questions. No PDFs, keys, credentials or attempt records belong in the frontend build.
+This React and TypeScript client uses the existing FastAPI practice endpoints under /api/v1/mock. Choose the original exercises on Render or your full local question bank. No PDFs, keys, credentials or attempt records belong in the frontend build.
+
+## Render development
+
+Use Node 24 and pnpm 11. From the project root run the following in PowerShell.
+
+    Set-Location frontend
+    pnpm install --frozen-lockfile --ignore-scripts
+    pnpm dev:render
+
+Open http://localhost:5174/learn/ in Chrome or Edge. Keep the localhost hostname for the Secure cookies. To check the live bank, question image and origin guard, run `pnpm check:render` from frontend in another terminal while Vite is running. This check reads data only. Allow time for Render to wake up.
+
+The browser uses relative /api/v1/mock/ routes. Vite validates the originating page before translating Host and Origin for the fixed HTTPS backend. Only the two JEE cookies are exchanged with Render. Their development names have a render_ prefix to separate them from the local sessions. Use a test account since the preview persists progress. No API keys, database credentials or CORS changes are needed.
+
+The preview identifies itself with X-JEE-Bank. Its exercise years label sets. Older profile responses omit avatar, city, motto and weekly study days. Those preferences stay in the current tab on those servers. Onboarding estimates the split locally for this older contract, then saves via PUT profile. Servers with extended profiles continue to use the plan preview endpoint, Mint, Class 10 and server-backed pass fields. The hosted model generation endpoint is disabled by the preview backend.
 
 ## Local run
 

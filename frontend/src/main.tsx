@@ -1,5 +1,17 @@
-import { Mentor } from "./Mentor";
-import { Workspace, PageHead, More } from "./Workspace";
+import { currentTheme, syncLanding } from "./appearance";
+import { useLayoutEffect } from "react";
+import Coach from "./Coach";
+import { lazy, Suspense } from "react";
+import { navigate } from "./navigation";
+const Notebook = lazy(() => import("./Notebook"));
+const Settings = lazy(() => import("./profile/Settings"));
+const Setup = lazy(() =>
+  import("./onboarding/Setup").then((m) => ({ default: m.Setup })),
+);
+const Mentor = lazy(() =>
+  import("./Mentor").then((m) => ({ default: m.Mentor })),
+);
+import { Workspace, PageHead, StudentContext } from "./Workspace";
 import "./results.css";
 import "./mentor.css";
 import SelectedDashboard from "./dashboard/SelectedDashboard";
@@ -7,16 +19,7 @@ import projector from "./13.svg";
 import { Tutor } from "./Tutor";
 import { Explorer, source } from "./Explorer";
 import { Launch } from "./Design";
-import {
-  Today,
-  Preferences,
-  Notebook,
-  Security,
-  Profile,
-  Banner,
-  garden,
-  buddy,
-} from "./Student";
+import { Today, Security, Profile, Banner, garden, buddy } from "./Student";
 import { Account, Identity } from "./Account";
 import { Dashboard } from "./Dashboard";
 import { Assistant } from "./Assistant";
@@ -39,7 +42,16 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/dm-sans/index.css";
 import "./style.css";
-import { useData, date, type History, type Task, type Library } from "./api";
+import "./frame.css";
+import {
+  api,
+  originalPreview,
+  useData,
+  date,
+  type History,
+  type Task,
+  type Library,
+} from "./api";
 import { Start, Title, Crop, Feedback, Art } from "./common";
 import { Session } from "./session";
 import { Rail } from "./Rail";
@@ -470,17 +482,21 @@ function Practice() {
           )}
           <section className="panel tile grid gap-4">
             <h2>Your session</h2>
-            <label>
-              <input
-                type="checkbox"
-                checked={worked}
-                onChange={(e) => {
-                  only(e.target.checked);
-                  move(0);
-                }}
-              />{" "}
-              Worked solutions only
-            </label>
+            {originalPreview ? (
+              <p>Original preview exercises</p>
+            ) : (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={worked}
+                  onChange={(e) => {
+                    only(e.target.checked);
+                    move(0);
+                  }}
+                />{" "}
+                Worked solutions only
+              </label>
+            )}
             <p>
               Previewing {subject || "all subjects"} ·{" "}
               {data?.total?.toLocaleString() ?? "…"} questions
@@ -534,36 +550,67 @@ function Brief() {
   if (!c) return <Feedback error={error} />;
   return (
     <>
-      <Title tag="Generated simulation" title="Full-length mock" />
-      <section className="panel tile space-y-5 briefing">
-        <div className="line">
-          <Clock3 />
-          {c.seconds / 60} minutes · {c.questions} questions · {c.maximum} marks
-        </div>
-        <p>
-          This practice paper mixes approved past questions across years and
-          shifts. Use the question palette for numbering.
-        </p>
-        {c.subjects.map((s) => (
-          <div key={s} className="between border-b border-slate-200 pb-3">
-            <strong>{s}</strong>
-            <span>
-              {Object.entries(c.per_subject)
-                .map(([k, v]) => v + " " + k)
-                .join(" + ")}
-            </span>
+      <div className="examGuide">
+        <section className="examCover">
+          <p>JEE MAIN &nbsp; / &nbsp; MOCK TEST</p>
+          <h1>
+            Full-length <em>mock</em>
+          </h1>
+          <div className="stopwatch" aria-hidden="true">
+            <Timer />
+            <strong>
+              {c.seconds / 60}
+              <small> minutes</small>
+            </strong>
           </div>
-        ))}
-        <p>
-          Enter whole numbers for numerical answers. Correct +{c.marks.correct}{" "}
-          · Incorrect {c.marks.incorrect} · Blank 0. Flagged answers count.
-        </p>
-        <p>
-          The timer continues if you leave. Return through History in this
-          browser. Only saved answers count at expiry.
-        </p>
-        <Start url="exams">Start {c.seconds / 60}-minute exam</Start>
-      </section>
+          <h2>Before you start</h2>
+          <p>
+            Keep rough paper and a pen nearby. Your timer keeps running if you
+            leave. You can return through Attempt history.
+          </p>
+        </section>
+        <section className="panel tile space-y-5 briefing">
+          <div className="line">
+            <Clock3 />
+            {c.seconds / 60} minutes · {c.questions} questions · {c.maximum}{" "}
+            marks
+          </div>
+          <p>
+            Use the question palette to switch subjects or revisit a flagged
+            question.
+          </p>
+          {c.subjects.map((s) => (
+            <div key={s} className="between border-b border-slate-200 pb-3">
+              <strong>{s}</strong>
+              <span>
+                {Object.entries(c.per_subject)
+                  .map(
+                    ([k, v]) =>
+                      v +
+                      " " +
+                      (k === "MCQ"
+                        ? "MCQs"
+                        : k === "NUMERICAL"
+                          ? "numerical"
+                          : k),
+                  )
+                  .join(" + ")}
+              </span>
+            </div>
+          ))}
+          <p>
+            <strong>Marking scheme</strong>
+            <br />
+            Correct +{c.marks.correct} · Incorrect {c.marks.incorrect} · Blank
+            0. Saved answers count even when flagged.
+          </p>
+          <p>
+            Enter whole numbers for numerical questions. Check that your answers
+            are saved before time runs out.
+          </p>
+          <Start url="exams">Start {c.seconds / 60}-minute exam</Start>
+        </section>
+      </div>
     </>
   );
 }
@@ -591,8 +638,7 @@ function Attempts() {
         title="Attempt history"
         copy={
           data
-            ? data.total +
-              " attempts · Resume a session or review a submitted paper."
+            ? "Resume a session or review a submitted paper."
             : "Loading your attempts…"
         }
       />
@@ -610,7 +656,9 @@ function Attempts() {
             >
               <option value="">All types</option>
               {["practice", "exam", "revision"].map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>
+                  {m === "exam" ? "Mock test" : m[0].toUpperCase() + m.slice(1)}
+                </option>
               ))}
             </select>
             <select
@@ -623,13 +671,17 @@ function Attempts() {
             >
               <option value="">All states</option>
               {["pending", "expired", "completed"].map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>
+                  {m === "pending"
+                    ? "In progress"
+                    : m[0].toUpperCase() + m.slice(1)}
+                </option>
               ))}
             </select>
           </div>
           {mode && scored.length > 1 && (
             <div className="panel tile mb-4">
-              Latest two completed on this page ·{" "}
+              Two most recent scores on this page ·{" "}
               {scored
                 .slice(0, 2)
                 .map(
@@ -645,13 +697,32 @@ function Attempts() {
             </div>
           )}
           <p className="mb-5">
-            {data ? data.total + " matching attempts" : "Loading history…"}
+            {data
+              ? data.total +
+                (data.total === 1 ? " matching attempt" : " matching attempts")
+              : "Loading history…"}
           </p>
           {!data ? (
             <Feedback error={error} />
           ) : (
             <>
-              {!data.items.length && <Empty />}
+              {!data.items.length &&
+                (mode || status ? (
+                  <div role="status" className="panel tile space-y-4">
+                    <h3>No sessions match these filters</h3>
+                    <button
+                      onClick={() => {
+                        filter("");
+                        select("");
+                        set(0);
+                      }}
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                ) : (
+                  <Empty />
+                ))}
               {data.items.map((i) => (
                 <a
                   key={i.attempt_id}
@@ -666,7 +737,7 @@ function Attempts() {
                           ? "Timed exam"
                           : i.total === 1
                             ? "Single question"
-                            : i.total + " questions"}
+                            : "Practice · " + i.total + " questions"}
                     </h3>
                     <small>
                       {date(
@@ -705,7 +776,8 @@ function Attempts() {
               <>
                 <p>
                   {pending.deadline ? "Timed mock" : "Practice"} ·{" "}
-                  {pending.total} questions
+                  {pending.total}{" "}
+                  {pending.total === 1 ? "question" : "questions"}
                 </p>
                 <a
                   className="btn primary"
@@ -724,7 +796,7 @@ function Attempts() {
             <h2>Score trend</h2>
             <p>
               {mode
-                ? "Percentage of marks on this page"
+                ? "Up to five scores, oldest to newest"
                 : "Filter by session type to compare scores."}
             </p>
             {mode && scored.length > 0 ? (
@@ -758,13 +830,9 @@ function Attempts() {
 function Empty({ revision = false }: { revision?: boolean }) {
   return (
     <section className="panel tile space-y-4">
-      <h3>
-        {revision
-          ? "Your first mistake will start your queue"
-          : "No sessions here yet"}
-      </h3>
+      <h3>{revision ? "You’re all caught up" : "No sessions here yet"}</h3>
       <a className="btn primary" href="#practice">
-        Choose practice <ArrowRight />
+        Start practising <ArrowRight />
       </a>
     </section>
   );
@@ -806,7 +874,7 @@ function Revision() {
           groups[0].filter((t) => t.date < today).length +
           " overdue · " +
           groups[0].filter((t) => t.date === today).length +
-          " today · India time"
+          " due today · IST"
         }
       />
       <div className="reviewGrid">
@@ -824,7 +892,7 @@ function Revision() {
           )}
           <div className="line mt-5">
             <label>
-              Review date · IST{" "}
+              Review date{" "}
               <input
                 type="date"
                 value={day}
@@ -846,7 +914,13 @@ function Revision() {
                     choose(6);
                   }}
                 >
-                  {d} · {tasks.filter((t) => t.date === d).length}
+                  {d === today
+                    ? "Today"
+                    : new Date(d + "T00:00:00").toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                      })}{" "}
+                  · {tasks.filter((t) => t.date === d).length}
                 </button>
               ))}
           </div>
@@ -855,14 +929,17 @@ function Revision() {
               "Ready",
               "Upcoming",
               "Completed",
-              "Pending label",
+              "Awaiting chapter",
               "Overdue",
               "Today",
             ].map((n, i) => (
               <button
                 key={i}
                 aria-pressed={i === tab}
-                onClick={() => choose(i)}
+                onClick={() => {
+                  pickDay("");
+                  choose(i);
+                }}
               >
                 {n} <span>{groups[i].length}</span>
               </button>
@@ -873,7 +950,15 @@ function Revision() {
           ) : !tasks.length ? (
             <Empty revision />
           ) : !groups[tab].length ? (
-            <p>No tasks in this view.</p>
+            <p role="status">
+              {tab === 6
+                ? "No reviews scheduled for this date."
+                : tab === 4
+                  ? "No overdue reviews."
+                  : tab === 0
+                    ? "You’re all caught up for now."
+                    : "No reviews in this view."}
+            </p>
           ) : (
             groups[tab].map((t) => (
               <div
@@ -934,7 +1019,10 @@ function Revision() {
           />
           <div className="continueCard">
             <h2>Spaced reviews</h2>
-            <p>Practise after a miss. Check again on days 1 and 7.</p>
+            <p>
+              Retry a missed question, then check your understanding after one
+              day and again after a week.
+            </p>
             <a className="btn primary" href="#mistakes">
               View mistakes
             </a>
@@ -964,15 +1052,44 @@ function App() {
   useEffect(() => {
     const update = (event: HashChangeEvent) => {
       if (event.defaultPrevented || event.newURL !== location.href) return;
-      set(location.hash);
-      scrollTo(0, 0);
+      const next = location.hash;
+      navigate(() => {
+        set(next);
+        scrollTo(0, 0);
+      });
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
   const [route, id, rid] = hash.slice(1).split("/");
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      setup: "Study cards",
+      account: "Account",
+      library: "Question explorer",
+      dashboard: "Dashboard",
+      coach: "Study mentor",
+      practice: "Practice",
+      "study-plan": "Study plan",
+      exam: "Mock test",
+      assistant: "Study assistant",
+      performance: "Performance",
+      attempt: "Session",
+      revision: "Revision planner",
+      settings: "Profile & settings",
+      mistakes: "Mistake notebook",
+      history: "Attempt history",
+    };
+    document
+      .getElementById("workspace-content")
+      ?.focus({ preventScroll: true });
+    document.title = titles[route]
+      ? titles[route] + " · JEE Sense AI"
+      : "JEE Sense AI";
+  }, [route]);
   const profile = useData<Profile>("profile");
-  const p = profile.data;
+  const [savedProfile, saved] = useState<Profile>();
+  const p = savedProfile ?? profile.data;
   const [override, night] = useState<boolean>();
   const [systemDark, follow] = useState(
     () => matchMedia("(prefers-color-scheme: dark)").matches,
@@ -983,168 +1100,281 @@ function App() {
     system.addEventListener("change", sync);
     return () => system.removeEventListener("change", sync);
   }, []);
+  const preference = currentTheme(p, identity);
   const dark =
-    override ?? (p?.theme === "dark" || (p?.theme === "system" && systemDark));
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    override ??
+    (preference === "dark" || (preference === "system" && systemDark));
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark
+      ? "dark"
+      : preference === "mint"
+        ? "mint"
+        : "light";
     if (p) {
       document.documentElement.style.fontSize = p.text_scale + "%";
       document.documentElement.dataset.reduce = String(p.reduced_motion);
     }
-  }, [p, dark]);
+    syncLanding();
+  }, [p, dark, preference]);
   useEffect(() => {
     if (identity?.expired && route && route !== "account" && route !== "home") {
       sessionStorage.setItem("returnTo", hash.slice(1));
       location.hash = "account";
     }
   }, [identity, route]);
-  if (!route || route === "home")
-    return (
-      <iframe
-        className="landing"
-        title="JEE Sense AI"
-        src="/learn/assets/home/index.html"
-      />
-    );
-  if (route === "dashboard")
-    return <SelectedDashboard identity={identity} failure={accountError} />;
-  if (route === "library")
-    return (
-      <div className="full">
-        {identity ? (
-          <Explorer
-            scope={identity.username ? "account:" + identity.username : "guest"}
-            key={hash}
-            chapter={id}
-          />
-        ) : (
-          <Feedback error={accountError} />
-        )}
-      </div>
-    );
-  if (route === "account" && !identity?.username)
-    return (
-      <div className="full">
-        {identity ? (
-          <Launch expired={identity.expired} />
-        ) : (
-          <Feedback error={accountError} />
-        )}
-      </div>
-    );
-  if (route === "setup")
-    return (
-      <div className="full setup">
-        <main>
-          {!p ? (
-            <Feedback error={profile.error} />
-          ) : p.onboarded ? (
-            <>
-              <a className="btn primary" href="#dashboard">
-                Go to dashboard
-              </a>
-              <Today />
-            </>
+  const shared =
+    [
+      "dashboard",
+      "library",
+      "practice",
+      "performance",
+      "study-plan",
+      "history",
+      "revision",
+      "exam",
+      "mistakes",
+      "settings",
+      "coach",
+      "assistant",
+    ].includes(route) ||
+    (route === "account" && !!identity?.username) ||
+    (route === "setup" && p?.onboarded);
+  const [due, setDue] = useState<number>();
+  const activePage =
+    route === "setup"
+      ? "dashboard"
+      : route === "account"
+        ? "settings"
+        : route === "coach"
+          ? "assistant"
+          : route;
+  useEffect(() => {
+    if ((!shared && route !== "attempt") || !identity || route === "dashboard")
+      return;
+    const controller = new AbortController();
+    api<{ dueCount: number }>(
+      "dashboard/home",
+      "GET",
+      undefined,
+      controller.signal,
+    )
+      .then((d) => setDue(d.dueCount))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [!!shared, identity, route === "attempt"]);
+  return (
+    <StudentContext.Provider
+      value={{ profile: p, user: identity, due, setDue }}
+    >
+      {shared ? (
+        <div className="appFrame">
+          <Workspace active={activePage} />
+          <div className="frameBody" id="workspace-content" tabIndex={-1}>
+            {page()}
+          </div>
+        </div>
+      ) : (
+        page()
+      )}
+    </StudentContext.Provider>
+  );
+  function page() {
+    if (!route || route === "home")
+      return (
+        <iframe
+          className="landing"
+          onLoad={syncLanding}
+          title="JEE Sense AI"
+          src="/learn/assets/home/index.html"
+        />
+      );
+    if (route === "coach")
+      return (
+        <Coach
+          key={hash}
+          signed={identity ? !!identity.username : undefined}
+          error={accountError}
+          feedback={id === "feedback" ? rid : undefined}
+        />
+      );
+    if (route === "dashboard")
+      return <SelectedDashboard identity={identity} failure={accountError} />;
+    if (route === "library")
+      return (
+        <div className="full">
+          {identity ? (
+            <Explorer
+              scope={
+                identity.username ? "account:" + identity.username : "guest"
+              }
+              key={hash}
+              chapter={id}
+            />
           ) : (
-            <Preferences initial={p} setup />
+            <Feedback error={accountError} />
+          )}
+        </div>
+      );
+    if (route === "account" && !identity?.username)
+      return (
+        <div className="full">
+          {identity ? (
+            <Launch expired={identity.expired} />
+          ) : (
+            <Feedback error={accountError} />
+          )}
+        </div>
+      );
+    if (route === "setup") {
+      if (!p) return <Feedback error={profile.error} />;
+      if (p.onboarded)
+        return <SelectedDashboard identity={identity} failure={accountError} />;
+      return (
+        <Suspense
+          fallback={
+            <p className="routeWait" role="status">
+              Loading study cards…
+            </p>
+          }
+        >
+          <Setup initial={p} />
+        </Suspense>
+      );
+    }
+    if (["practice", "study-plan", "performance"].includes(route))
+      return (
+        <main key={hash} data-route={route}>
+          <div className="withSpace">
+            <div className="spaceContent">
+              {route === "practice" ? (
+                <Practice />
+              ) : route === "study-plan" ? (
+                <Today onSave={saved} />
+              ) : (
+                <Dashboard />
+              )}
+            </div>
+          </div>
+        </main>
+      );
+    if (route === "settings") {
+      if (!p || !identity)
+        return <Feedback error={profile.error || accountError} />;
+      return (
+        <Suspense
+          fallback={
+            <p className="routeWait" role="status">
+              Opening profile…
+            </p>
+          }
+        >
+          <Settings
+            initial={{ ...p, theme: preference }}
+            identity={identity}
+            onSave={(next) => {
+              saved(next);
+              night(undefined);
+            }}
+          />
+        </Suspense>
+      );
+    }
+    if (route === "mistakes")
+      return (
+        <Suspense
+          fallback={
+            <p className="routeWait" role="status">
+              Opening notebook…
+            </p>
+          }
+        >
+          <Notebook reduced={!!p?.reduced_motion} />
+        </Suspense>
+      );
+    if (["history", "exam", "revision"].includes(route)) {
+      const action: Record<string, [string, string]> = {
+        history: ["New session", "#practice"],
+        exam: ["Mock history", "#history"],
+        revision: ["Mistake notebook", "#mistakes"],
+      };
+      const [label, href] = action[route];
+      return (
+        <main key={hash} data-route={route}>
+          <div className={"folio " + route + "Page"}>
+            <PageHead
+              section={
+                route === "exam"
+                  ? "Mock tests"
+                  : route === "history"
+                    ? "Attempt history"
+                    : "Revision"
+              }
+              label={label}
+              href={href}
+            />
+            <div className="folioBody">
+              {route === "history" ? (
+                <Attempts />
+              ) : route === "exam" ? (
+                <Brief />
+              ) : (
+                <Revision />
+              )}
+            </div>
+          </div>
+        </main>
+      );
+    }
+    const active = route === "attempt" ? "practice" : route || "library";
+    return (
+      <>
+        {!shared && (
+          <Rail
+            active={active}
+            dark={dark}
+            night={night}
+            name={
+              identity?.username ||
+              (identity && !identity.expired ? "Sign in" : "Account")
+            }
+          />
+        )}
+        <main key={hash} data-route={route || "library"}>
+          {route === "account" ? (
+            <>
+              <Account identity={identity} failure={accountError} />
+              {identity?.username && <Security />}
+            </>
+          ) : route === "archive" ? (
+            <Bank />
+          ) : route === "attempt" && id ? (
+            <Session id={encodeURIComponent(id)} focus={rid} />
+          ) : route === "assistant" ? (
+            <Suspense
+              fallback={
+                <p className="routeWait" role="status">
+                  Opening study assistant…
+                </p>
+              }
+            >
+              <Mentor id={id} rid={rid} review={hash.endsWith("/review")} />
+            </Suspense>
+          ) : (
+            <section className="panel tile">
+              <h1>Page unavailable</h1>
+              <p>
+                This link may be incomplete. Your study progress is still
+                available.
+              </p>
+              <a className="btn primary" href="#dashboard">
+                Return to dashboard
+              </a>
+            </section>
           )}
         </main>
-      </div>
-    );
-  if (["practice", "study-plan", "performance"].includes(route))
-    return (
-      <main key={hash} data-route={route}>
-        <div className="withSpace">
-          <Workspace active={route} />
-          <div className="spaceContent">
-            {route === "practice" ? (
-              <Practice />
-            ) : route === "study-plan" ? (
-              <Today />
-            ) : (
-              <Dashboard />
-            )}
-            <More />
-          </div>
-        </div>
-      </main>
-    );
-  if (["history", "exam", "revision", "settings", "mistakes"].includes(route)) {
-    const action: Record<string, [string, string]> = {
-      history: ["New session", "#practice"],
-      exam: ["Mock history", "#history"],
-      revision: ["Mistake notebook", "#mistakes"],
-      settings: ["Account & security", "#account"],
-      mistakes: ["Revision planner", "#revision"],
-    };
-    const [label, href] = action[route];
-    return (
-      <main key={hash} data-route={route}>
-        <div className={"folio " + route + "Page"}>
-          <PageHead label={label} href={href} />
-          <div className="folioBody">
-            {route === "history" ? (
-              <Attempts />
-            ) : route === "exam" ? (
-              <Brief />
-            ) : route === "revision" ? (
-              <Revision />
-            ) : route === "mistakes" ? (
-              <Notebook />
-            ) : p ? (
-              <>
-                <Preferences initial={p} />
-                <details className="mt-5">
-                  <summary>Classic interfaces</summary>
-                  <div className="line mt-3">
-                    <a className="link" href="#archive">
-                      Classic bank
-                    </a>
-                    <a className="link" href="/classic">
-                      Classic interface ↗
-                    </a>
-                  </div>
-                </details>
-              </>
-            ) : (
-              <Feedback error={profile.error} />
-            )}
-            <More />
-          </div>
-        </div>
-      </main>
+      </>
     );
   }
-  const active = route === "attempt" ? "practice" : route || "library";
-  return (
-    <>
-      <Rail
-        active={active}
-        dark={dark}
-        night={night}
-        name={
-          identity?.username ||
-          (identity && !identity.expired ? "Sign in" : "Account")
-        }
-      />
-      <main key={hash} data-route={route || "library"}>
-        {route === "account" ? (
-          <>
-            <Account identity={identity} failure={accountError} />
-            {identity?.username && <Security />}
-          </>
-        ) : route === "archive" ? (
-          <Bank />
-        ) : route === "attempt" && id ? (
-          <Session id={encodeURIComponent(id)} focus={rid} />
-        ) : route === "assistant" ? (
-          <Mentor id={id} rid={rid} review={hash.endsWith("/review")} />
-        ) : (
-          <Bank chapter={route === "library" ? id : undefined} />
-        )}
-      </main>
-    </>
-  );
 }
 createRoot(document.getElementById("root")!).render(<App />);
 
@@ -1210,3 +1440,5 @@ function Calendar({
     </section>
   );
 }
+
+import "./palette.css";

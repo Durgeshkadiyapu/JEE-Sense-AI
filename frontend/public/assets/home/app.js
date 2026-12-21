@@ -134,8 +134,8 @@ c.setLineDash([5,6]);path('M30 91Q180 -82.205 330 91');c.setLineDash([]);dot(30,
 }else if(sub===1){path('M180 45L123 78M180 45L237 78M180 45L180 94');c.fillText('••',174,27);dot(180,45,12);for(let x of [123,180,237])dot(x,x===180?94:78,8)}
 else{path('M40 70H310M61 15V100M144 10Q201 170 258 10');c.fillText('α',162,65);c.fillText('β',234,65);c.fillText('x',302,75);c.fillText('y',48,15)}
 }
-function play(){cancelAnimationFrame(frame);let begin=performance.now();function step(now){let t=Math.min(1,(now-begin)/2000);draw(t);if(t<1)frame=requestAnimationFrame(step)}frame=requestAnimationFrame(step)}
-render();document.fonts.load('19px Pen').then(()=>draw())
+function play(){cancelAnimationFrame(frame);if(document.documentElement.dataset.reduce==="true"||matchMedia("(prefers-reduced-motion: reduce)").matches){draw(1);return;}let begin=performance.now();function step(now){let t=Math.min(1,(now-begin)/2000);draw(t);if(t<1)frame=requestAnimationFrame(step)}frame=requestAnimationFrame(step)}
+render();document.fonts.load('19px Pen').then(()=>draw()).catch(()=>{if(document.body?.isConnected)draw()})
 const steps=[
  ['Pick a question','Choose a subject to try a sample. In the full bank, you can also search by chapter or concept.'],
  ['Check your reasoning','Compare your answer with the worked solution. Then try another question on the same concept.'],
@@ -194,10 +194,20 @@ $('.close').onclick=closeDialog
 modal.oncancel=e=>{e.preventDefault();closeDialog()}
 modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog()}}
 
-fetch('/api/v1/mock/overview').then(r=>r.ok?r.json():null).then(d=>{
- if(!d)return
- const values=[d.records,Object.keys(d.years).length,d.chapters.length,Object.keys(d.subjects).length]
+fetch('/api/v1/mock/overview').then(async r=>{
+ const d=r.ok?await r.json():null
+ const original=r.headers.get('X-JEE-Bank')==='original-preview'
+ if(!d){ $('.stats').hidden=true;return }
+ const chapters=d.chapters.filter(c=>c.count>0).length
+ const values=[d.records,Object.keys(d.years).length,chapters,Object.keys(d.subjects).length]
+ if(original){
+   const labels=document.querySelectorAll('.stat p')
+   labels[0].textContent="Original exercises"
+   labels[1].textContent="Practice sets"
+   document.getElementById('introCopy').textContent="Find your weak spots, practise original JEE-style questions, and get a revision plan that changes as you improve."
+ }else document.getElementById('introCopy').textContent="Find your weak spots, solve past JEE questions, and get a revision plan that changes as you improve."
+ if(values[1]===1)document.querySelectorAll(".stat p")[1].textContent="Year of papers"
  document.querySelectorAll('.stat b').forEach((el,i)=>el.textContent=values[i].toLocaleString('en-IN'))
- document.getElementById('stats').textContent=d.records.toLocaleString('en-IN')+' reviewed questions from '+Object.keys(d.years).length+' years'
- document.getElementById('chapters').textContent=d.chapters.length+' chapters'
-}).catch(()=>{})
+ document.getElementById('stats').textContent=original?'This preview uses original exercises. Set years are labels, not exam dates.':'The question explorer includes '+d.records.toLocaleString('en-IN')+' reviewed questions from '+Object.keys(d.years).length+(Object.keys(d.years).length===1?' year.':' years.')
+
+}).catch(()=>{ $('.stats').hidden=true })
