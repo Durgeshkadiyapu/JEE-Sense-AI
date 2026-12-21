@@ -882,14 +882,14 @@
   #root .studyRoom .image img,
   #root .roomGrid .image img {
     display: block;
-    width: max(100%, 640px);
+    width: 100%;
     max-width: none;
     max-height: none;
   }
   #root .studyRoom .crop:after,
   #root .roomGrid .crop:after {
     display: block;
-    content: "Swipe to read · Tap to enlarge";
+    content: "Tap the question to zoom";
     font-size: 12px;
     padding: 6px 10px;
     color: #45645c;
@@ -913,6 +913,6 @@
 
 .mediaPan{max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
 @media(max-width:650px){
- #root .studyRoom .mediaPan button.image,#root .roomGrid .mediaPan button.image{width:max(100%,640px);max-width:none;overflow:visible;justify-content:flex-start;place-items:start}
+ #root .studyRoom .mediaPan button.image,#root .roomGrid .mediaPan button.image{width:100%;max-width:none;overflow:visible;justify-content:flex-start;place-items:start}
  #root .studyRoom .mediaPan button.image img,#root .roomGrid .mediaPan button.image img{width:100%;margin:0;max-width:none}
 }

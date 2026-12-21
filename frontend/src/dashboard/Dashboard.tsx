@@ -1,14 +1,8 @@
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
-  LayoutDashboard,
   BookOpen,
   RotateCcw,
   Timer,
-  ChartNoAxesCombined,
-  ListChecks,
-  CircleHelp,
-  ChevronsUpDown,
-  Menu,
   Sparkles,
   ArrowRight,
   ArrowUpRight,
@@ -45,13 +39,6 @@ function Badge({ chapter: c }: { chapter: Chapter }) {
     </i>
   );
 }
-const nav = [
-  ["practice", "Practice", BookOpen],
-  ["revision", "Revision", RotateCcw],
-  ["mock", "Mock tests", Timer],
-  ["performance", "Performance", ChartNoAxesCombined],
-  ["plan", "Study plan", ListChecks],
-] as const;
 const qty = (n: number, word = "question") =>
   n + " " + word + (n === 1 ? "" : "s");
 type Panel = "topic" | "preview" | "time" | null;
@@ -67,14 +54,14 @@ export default function Dashboard({
     Math.max(10, Math.min(60, Math.round(d.minutes / 5) * 5)),
   );
   const [panel, open] = useState<Panel>(null);
-  const [menu, setMenu] = useState(false);
+
   const [plan, setPlan] = useState<Plan | null>(null);
   const [failed, fail] = useState(false);
   const [retry, reload] = useState(0);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState(false);
   const [changed, stale] = useState(false);
-  const drawer = useRef<HTMLElement>(null);
+
   const timed = d.mock?.status === "In progress";
   const modal = useRef<HTMLDialogElement>(null);
   const lock = useRef(false);
@@ -90,13 +77,6 @@ export default function Dashboard({
   const active =
     plan?.minutes === minutes && plan.chapterId === chapterId ? plan : null;
   const first = d.name.trim().split(/\s+/)[0] || "there";
-  const initials = d.name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((s) => s[0])
-    .join("")
-    .toUpperCase();
   useEffect(() => {
     if (timed) return;
     const controller = new AbortController();
@@ -129,26 +109,11 @@ export default function Dashboard({
     if (panel && !dialog.open) dialog.showModal();
     if (!panel && dialog.open) dialog.close();
   }, [panel]);
-  useEffect(() => {
-    if (!menu) return;
-    const dismiss = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenu(false);
-        drawer.current?.parentElement
-          ?.querySelector<HTMLButtonElement>("#menu")
-          ?.focus();
-      }
-    };
-    document.addEventListener("keydown", dismiss);
-    drawer.current?.querySelector<HTMLButtonElement>("#home")?.focus();
-    return () => document.removeEventListener("keydown", dismiss);
-  }, [menu]);
   const choose = (key: string | null) => {
     pick(key);
     open(null);
   };
   function visit(dest: Destination, key?: string) {
-    setMenu(false);
     go(dest, key);
   }
   async function begin() {
@@ -170,70 +135,9 @@ export default function Dashboard({
   }
   return (
     <div className="jeeDash">
-      <aside ref={drawer} className={menu ? "open" : ""}>
-        <div className="brand">
-          <svg viewBox="0 0 44 44" fill="currentColor" aria-hidden="true">
-            <path d="M2 13Q12 14 20 22V40Q12 33 2 33ZM42 13Q32 14 24 22V40Q32 33 42 33ZM22 0Q23 9 32 10Q23 11 22 20Q21 11 12 10Q21 9 22 0" />
-          </svg>
-          JEE Sense<span>AI</span>
-        </div>
-        <nav aria-label="Workspace">
-          <small>Workspace</small>
-          <button
-            id="home"
-            aria-current="page"
-            onClick={() => {
-              setMenu(false);
-              window.scrollTo(0, 0);
-            }}
-          >
-            <LayoutDashboard />
-            Dashboard
-          </button>
-          {nav.map(([dest, label, Symbol]) => (
-            <div key={dest}>
-              {dest === "performance" && (
-                <small className="subhead">My progress</small>
-              )}
-              <button onClick={() => visit(dest)}>
-                <Symbol />
-                {label}
-                {dest === "revision" && d.dueCount > 0 && <b>{d.dueCount}</b>}
-              </button>
-            </div>
-          ))}
-        </nav>
-        <div className="foot">
-          <button onClick={() => visit("help")}>
-            <CircleHelp />
-            Help &amp; tips
-          </button>
-          <button className="profile" onClick={() => visit("profile")}>
-            <i>{initials}</i>
-            <span>
-              {d.name}
-              <small>{d.profileLabel}</small>
-            </span>
-            <ChevronsUpDown />
-          </button>
-        </div>
-      </aside>
-      <button
-        id="veil"
-        aria-label="Close menu"
-        onClick={() => setMenu(false)}
-      />
       <main>
         <header className="line">
           <div className="flex">
-            <button
-              id="menu"
-              aria-label="Toggle navigation"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            >
-              <Menu />
-            </button>
             <strong>Dashboard</strong>
             <span className="date">{d.dateLabel}</span>
           </div>

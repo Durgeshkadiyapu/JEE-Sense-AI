@@ -1,0 +1,179 @@
+#root:has(> .appFrame) {
+  padding: 0;
+  max-width: none;
+}
+.appFrame {
+  min-height: 100dvh;
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+.frameBody {
+  margin-left: 232px;
+  min-width: 0;
+  outline: none;
+}
+#root .frameBody .withSpace {
+  padding-left: 0;
+}
+#root .frameBody .spaceContent > :first-child {
+  padding-left: 0;
+}
+#root .appFrame .workspace {
+  view-transition-name: student-menu;
+  font-family: DM, sans-serif;
+  z-index: 24;
+}
+#root .appFrame .workspace svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+#root .appFrame .workspaceLink {
+  white-space: nowrap;
+  gap: 10px;
+  padding-inline: 12px;
+}
+#root .appFrame .workspaceLink[aria-current] b {
+  background: #103d34;
+}
+.workspace .who[aria-current] {
+  background: #ffffff19;
+}
+#root .workspace a:focus-visible,
+#root .frameBar :focus-visible {
+  outline: 3px solid white;
+  outline-offset: -3px;
+}
+#root .workspace .who {
+  flex-shrink: 0;
+}
+#root .frameBody .pagehead {
+  background: transparent;
+  color: var(--jee-text);
+  border-bottom: 1px solid var(--jee-border);
+}
+#root .frameBody .pagehead > div {
+  height: 66px;
+  border: none;
+}
+#root .frameBody .pagehead .headAction {
+  color: inherit;
+  border-color: var(--jee-border);
+}
+#root .frameBody .pagehead .wordmark,
+#root .frameBody .pagehead .avatar {
+  display: none;
+}
+#root .frameBody .folio .pagehead {
+  background: var(--jee-page);
+}
+#root .frameBody .pagehead .headAction {
+  background: var(--jee-card);
+}
+.frameBar {
+  display: none;
+}
+@media (max-width: 1170px) {
+  .frameBody {
+    margin: 0;
+  }
+  .appFrame .frameBar {
+    height: 56px;
+    padding: 0 4%;
+    position: sticky;
+    top: 0;
+    background: #103e34;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 18;
+    view-transition-name: student-header;
+  }
+  #root .appFrame button.openSpace {
+    position: static;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    min-height: 42px;
+    align-items: center;
+  }
+  #root .appFrame button.spaceShade {
+    z-index: 23;
+  }
+  #root .appFrame .frameBar .wordmark {
+    font-size: 18px;
+  }
+  .frameBar .wordmark img {
+    width: 28px;
+  }
+  .appFrame:has(.workspace.expanded) {
+    overflow: hidden;
+  }
+  body:has(.appFrame .expanded.workspace) {
+    overflow: hidden;
+  }
+  .appFrame .mentor {
+    min-height: calc(100dvh - 56px);
+  }
+  html:has(.appFrame) {
+    scroll-padding-top: 64px;
+  }
+}
+@media (min-width: 1171px) and (max-height: 900px) {
+  #root .appFrame .workspaceLink {
+    min-height: 42px;
+    margin-bottom: 2px;
+  }
+  #root .appFrame .workspace small:not(.who small) {
+    margin-block: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(student-menu),
+  ::view-transition-group(student-header) {
+    animation-duration: 0s;
+  }
+}
+.pagehead .returnHome {
+  display: none;
+}
+.frameBody .pagehead .returnHome {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.frameBody .pagehead .returnHome span {
+  opacity: 0.5;
+}
+@media (max-width: 550px) {
+  #root .frameBody .pagehead > div {
+    height: 56px;
+  }
+  #root .frameBody .pagehead .headAction {
+    padding: 7px 10px;
+  }
+  #root .frameBody .pagehead .returnHome {
+    font-size: 0;
+    gap: 0;
+  }
+  #root .frameBody .pagehead .returnHome:before {
+    content: "← Dashboard";
+    font-size: 13px;
+  }
+}
+@media (max-width: 1170px) {
+  .drill .frameBar {
+    display: contents;
+  }
+  .drill .frameBar > :not(button) {
+    display: none !important;
+  }
+  #root .drill button.openSpace {
+    padding: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+}

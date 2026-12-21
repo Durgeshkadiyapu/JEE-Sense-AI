@@ -4,7 +4,7 @@ Start with [setup and browser checks](README.md) and the [integration notes](../
 
 ## Design decisions
 
-Keep the approved homepage, rocket login, Dashboard V2.1, Question Explorer V1, Practice V1 and the book-and-star submission animation. Keep experimental scrolling and button effects out. Work one page at a time and preserve the API calls, accessibility and mobile interactions.
+Keep the approved homepage, rocket login, interactive study cards, Dashboard V2.1, Question Explorer V1, Practice V1 and the book-and-star submission animation. Keep experimental scrolling and button effects out. Work one page at a time and preserve the API calls, accessibility and mobile interactions.
 
 Study Assistant opens at /learn/#assistant. See src/Mentor.tsx, src/senseLayout.css, src/senseLesson.tsx and src/Assistant.tsx. The projectile animation belongs to an unscored worked example. Practice opens the actual question scan and its available guidance. Keep example content separate from student history. Check the scratchpad, notes and return to practice.
 

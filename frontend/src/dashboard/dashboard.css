@@ -194,7 +194,7 @@
 }
 
 .jeeDash main {
-  margin-left: var(--side);
+  margin-left: 0;
 }
 .jeeDash .wrap,
 .jeeDash header {
@@ -1275,7 +1275,107 @@
   }
 }
 
-.jeeDash #performance b{white-space:nowrap;flex-shrink:0}
-.jeeDash #performance span:nth-child(2){min-width:0}
-.jeeDash #performance .blocks{flex-shrink:0}
-@media(max-width:480px){.jeeDash #meta{max-width:65%}.jeeDash .actions{position:relative}}
+.jeeDash #performance b {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.jeeDash #performance span:nth-child(2) {
+  min-width: 0;
+}
+.jeeDash #performance .blocks {
+  flex-shrink: 0;
+}
+@media (max-width: 480px) {
+  .jeeDash #meta {
+    max-width: 65%;
+  }
+  .jeeDash .actions {
+    position: relative;
+  }
+}
+.jeeDash {
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+.jeeDash .grid > section:not(.hero),
+.jeeDash dialog,
+.jeeDash .timer button,
+.jeeDash .accountLink {
+  background: var(--jee-card);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+.jeeDash
+  :is(
+    .date,
+    .sheet p,
+    .dial small,
+    #performance small,
+    .up small,
+    .dialcard .line button,
+    dialog small
+  ) {
+  color: var(--jee-muted);
+}
+.jeeDash
+  :is(
+    header,
+    .date,
+    #performance button,
+    .mock,
+    #reviews button,
+    dialog .option
+  ) {
+  border-color: var(--jee-border);
+}
+.jeeDash .link {
+  color: var(--jee-link);
+}
+.jeeDash :is(.hero, .s0, .s1, .s2, .mock i, #reviews i, .up em) {
+  color: #103d34;
+}
+.jeeDash :is(.blocks i:not(.filled), #presets button) {
+  background: var(--jee-soft);
+}
+.jeeDash
+  :is(#presets button[aria-pressed="true"], .resumeRow, dialog .preview) {
+  background: var(--jee-selected);
+  color: var(--jee-text);
+  box-shadow: inset 0 0 0 1.5px var(--jee-progress);
+}
+.jeeDash dialog .primary {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+.jeeDash .dial svg circle:first-child {
+  stroke: var(--jee-track);
+}
+.jeeDash .dial svg circle:nth-child(2) {
+  stroke: var(--jee-progress);
+}
+:host-context([data-reduce="true"]) * {
+  animation: none !important;
+  transition: none !important;
+}
+.jeeDash #performance button b,
+.jeeDash .resume {
+  color: var(--jee-link);
+}
+.jeeDash .hero .primary,
+.jeeDash .hero .primary:hover {
+  color: white;
+}
+
+@media (max-height: 825px) {
+  .jeeDash aside .brand {
+    min-height: 62px;
+  }
+  .jeeDash aside nav small {
+    margin-block: 10px;
+  }
+  .jeeDash aside nav button,
+  .jeeDash aside .foot button:not(.profile) {
+    min-height: 42px;
+    margin-bottom: 2px;
+  }
+}

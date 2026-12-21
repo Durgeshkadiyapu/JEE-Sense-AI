@@ -238,7 +238,9 @@ try {
     ["Mock tests", "exam"],
     ["Details", "performance"],
     ["Study plan", "study-plan"],
-    ["Help & tips", "assistant"],
+    ["AI assistant", "assistant"],
+    ["Explorer", "library"],
+    ["Mistakes", "mistakes"],
     ["Attempt history", "history"],
   ]) {
     await click(name);

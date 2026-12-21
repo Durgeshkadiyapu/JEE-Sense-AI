@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 export const base = "/api/v1/mock/";
+// Preview metadata is provided by FastAPI, independent of deployment URL.
+export let originalPreview = false;
 export class Failure extends Error {
   constructor(
     public status: number,
     message: string,
+    public requestId?: string,
+    public retryAfter = 0,
   ) {
     super(message);
   }
@@ -21,13 +25,24 @@ export async function api<T>(
     headers: body ? { "Content-Type": "application/json" } : {},
     body: JSON.stringify(body),
   });
+  if (res.headers.get("X-JEE-Bank") === "original-preview")
+    originalPreview = true;
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
+    if (res.status >= 500 && !data.detail)
+      throw new Failure(
+        res.status,
+        "Couldn’t reach the study server. Try again shortly.",
+        res.headers.get("X-Request-ID") || undefined,
+        Number(res.headers.get("Retry-After")) || (res.status === 429 ? 60 : 0),
+      );
     throw new Failure(
       res.status,
       typeof data.detail === "string"
         ? data.detail
         : data.detail?.message || "Request failed. Try again.",
+      res.headers.get("X-Request-ID") || undefined,
+      Number(res.headers.get("Retry-After")) || (res.status === 429 ? 60 : 0),
     );
   }
   return res.json();
@@ -37,9 +52,12 @@ export function useData<T>(path: string) {
     path: "",
   });
   useEffect(() => {
+    if (!path) return;
     const controller = new AbortController();
     api<T>(path, "GET", undefined, controller.signal)
-      .then((data) => set({ path, data }))
+      .then((data) => {
+        if (!controller.signal.aborted) set({ path, data });
+      })
       .catch((e) => {
         if (!controller.signal.aborted) set({ path, error: e.message });
       });

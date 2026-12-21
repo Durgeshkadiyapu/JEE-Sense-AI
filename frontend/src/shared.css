@@ -1,0 +1,297 @@
+/* The dashboard and study screens render inside shadow roots. Inherit the
+   palette from the host, while keeping drawings and exam scans independent. */
+.sheet,
+.jeeDash,
+.journal,
+.jeeCards,
+.sheet .page {
+  font-family: var(--jee-font);
+}
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--jee-focus);
+  outline-offset: 3px;
+}
+:is(header, aside, footer) :focus-visible {
+  outline-color: var(--jee-gold);
+  box-shadow: 0 0 0 2px #103e34;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+.sheet :is(input, textarea)::placeholder {
+  color: var(--jee-muted);
+  opacity: 1;
+}
+.sheet :is(select, input[type="checkbox"], input[type="range"]) {
+  accent-color: var(--jee-progress);
+}
+/* Increase reading text with the profile preference, keeping diagrams at
+   their printed size and allowing text controls to expand naturally. */
+.sheet
+  :is(
+    .reply p,
+    .card p,
+    .q,
+    .mut,
+    .question strong,
+    .page p,
+    .label,
+    .screen label,
+    .screen p
+  ),
+.jeeDash :is(#reason, .sheet p, .option p) {
+  font-size: var(--jee-reading);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sheet
+  :is(
+    .entry textarea,
+    .search input,
+    .input input,
+    .block input:not([type="range"]),
+    .block select,
+    .journal textarea
+  ) {
+  font-size: max(16px, 1rem);
+}
+.sheet :is(.search, .entry, .input):focus-within {
+  border-color: var(--jee-focus);
+  box-shadow: 0 0 0 2px var(--jee-selected);
+}
+.sheet .search input:focus-visible,
+.sheet .input input:focus-visible {
+  outline: none;
+}
+.sheet :is(.input, .search, .guest, .submit, .primary),
+.jeeDash :is(.primary, .accountLink) {
+  border-radius: var(--jee-radius);
+}
+.sheet :is(dialog, article),
+.jeeDash :is(.grid > section, dialog) {
+  border-radius: var(--jee-card-radius);
+}
+.sheet :is(header .search, .search:has(input[type="search"])) {
+  background: var(--jee-card);
+  color: var(--jee-text);
+}
+.sheet .search kbd {
+  color: var(--jee-muted);
+  border-color: var(--jee-border);
+}
+.sheet .collection {
+  font-family: var(--jee-font);
+}
+.sheet .meta .s1,
+.jeeDash .s0,
+.journal .s0 {
+  background: var(--jee-physics);
+  color: var(--jee-brand);
+}
+.sheet .meta .s2,
+.jeeDash .s1,
+.journal .s1 {
+  background: var(--jee-chemistry);
+  color: var(--jee-brand);
+}
+.sheet .meta .s3,
+.jeeDash .s2,
+.journal .s2 {
+  background: var(--jee-maths);
+  color: var(--jee-brand);
+}
+.sheet
+  :is(
+    .tabs,
+    .tabs button,
+    .filters select,
+    .add,
+    .save,
+    .nav button,
+    .option,
+    .reply,
+    .outline,
+    .btn,
+    .choice
+  ) {
+  overflow-wrap: anywhere;
+}
+.sheet .page .block :is(input, select) {
+  min-height: var(--jee-control);
+}
+.sheet :is(.screen, .jeeCards .page) {
+  --ink: var(--jee-text);
+  --muted: var(--jee-muted);
+  background: var(--jee-card);
+  color: var(--jee-text);
+}
+.sheet .screen :is(.input, .guest),
+.sheet .jeeCards :is(.choice, .edit) {
+  color: var(--jee-text);
+  background: var(--jee-soft);
+  border-color: var(--jee-border);
+}
+.sheet .screen .input input {
+  color: var(--jee-text);
+  background: transparent;
+}
+.sheet .screen :is(.divider, .input svg, .eye, .text, .guest svg),
+.sheet .jeeCards :is(.back, .progress) {
+  color: var(--jee-link);
+}
+.sheet .screen .error,
+.sheet .jeeCards .error {
+  color: var(--jee-error);
+}
+.sheet .screen .submit,
+.sheet .jeeCards .action:enabled {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+.sheet .screen :is(.submit, .guest):enabled:hover {
+  box-shadow: 0 0 0 2px var(--jee-progress);
+}
+.sheet .jeeCards .choice:is(:hover, [aria-pressed="true"]),
+.sheet .jeeCards .edit:hover {
+  background: var(--jee-selected);
+  border-color: var(--jee-progress);
+}
+.sheet .jeeCards :is(.mark, .note, .badge) {
+  color: var(--jee-brand);
+}
+.sheet .jeeCards .choice small {
+  color: var(--jee-muted);
+}
+.sheet .screen .input:focus-within {
+  border-color: var(--jee-focus);
+}
+.journal {
+  --line: var(--jee-border);
+  --mut: var(--jee-muted);
+  min-height: 100dvh;
+}
+.sheet .journal :is(.leaf, dialog, .tabs .on, .option, .search, select) {
+  color: var(--jee-text);
+  background-color: var(--jee-card);
+  border-color: var(--jee-border);
+}
+.sheet .journal :is(.tabs, .box) {
+  background: var(--jee-soft);
+  color: var(--jee-text);
+  border-color: var(--jee-border);
+}
+.sheet .journal .tabs .on {
+  background: var(--jee-card);
+  color: var(--jee-link);
+}
+.journal .leaf.index {
+  background: linear-gradient(
+    90deg,
+    var(--jee-card) 92%,
+    var(--jee-soft) 99%,
+    var(--jee-border)
+  );
+}
+.journal .leaf.detail {
+  background: linear-gradient(90deg, var(--jee-border), var(--jee-card) 4%);
+}
+.journal .leaf {
+  box-shadow:
+    0 3px var(--jee-border),
+    0 5px var(--jee-soft);
+}
+.journal .item {
+  border-bottom-color: var(--jee-border);
+}
+.journal .item.active,
+.journal .option:hover,
+.journal .repeat[aria-pressed="true"] {
+  background: var(--jee-selected);
+  border-color: var(--jee-progress);
+  color: var(--jee-text);
+}
+.sheet .journal .badge {
+  color: var(--jee-brand);
+}
+.sheet .journal .dark {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+}
+.sheet .journal .dark .ic {
+  color: inherit;
+}
+.sheet .journal .detail select {
+  background: var(--jee-highlight);
+  color: var(--jee-brand);
+  color-scheme: light;
+}
+.journal .detail textarea {
+  background: repeating-linear-gradient(
+    transparent 0 28px,
+    var(--jee-border) 28px 29px
+  );
+  color: var(--jee-text);
+}
+.journal .leaf button:not(.dark, .diagram, .item):hover {
+  background: var(--jee-selected);
+  color: var(--jee-link);
+}
+.journal .diagram {
+  color: var(--jee-brand);
+  color-scheme: light;
+}
+.journal .nav button {
+  min-width: 36px;
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .sheet :is(.input input, .search input, .entry textarea, select) {
+    font-size: max(16px, 1rem);
+  }
+  .sheet .journal .nav {
+    gap: 5px;
+  }
+  .sheet .journal .nav button {
+    min-width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:host-context([data-reduce="true"]) *,
+:host-context([data-reduce="true"]) *::after,
+:host-context([data-reduce="true"]) *::before {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+.sheet .jeeCards .edit small {
+  color: var(--jee-link);
+}
+.jeeDash #presets button:hover,
+.jeeDash #performance button:hover,
+.jeeDash .up button:hover,
+.jeeDash .link:hover,
+.sheet article .add:hover,
+.sheet article .save:hover,
+.sheet article .bottom button:hover {
+  color: var(--jee-link);
+  background: var(--jee-selected);
+}
+.sheet #saved {
+  color: var(--jee-link);
+}
+.sheet .jeeCards b.empty {
+  color: #52665b;
+}

@@ -28,6 +28,8 @@ export type DashboardData = {
 };
 export type Destination =
   | "practice"
+  | "library"
+  | "mistakes"
   | "revision"
   | "mock"
   | "performance"

@@ -8,9 +8,9 @@ import {
   Sparkles,
   ChevronRight,
 } from "lucide-react";
-import { api, Attempt, Result, useData } from "./api";
+import { api, Attempt, Result, useData, originalPreview } from "./api";
 import { Feedback, Start } from "./common";
-import { PageHead, symbols } from "./Workspace";
+import { Workspace, PageHead, symbols, useStudent } from "./Workspace";
 import ridge from "./ridge.svg";
 import pencil from "./pencil.svg";
 import mascot from "./buddy.svg";
@@ -185,6 +185,7 @@ export function Climb({
       .filter((q) => q.available && q.marks < 0 && q.chapter_id === weak?.id)
       .slice(0, 3)
       .map((q) => q.record_id) || [];
+  const student = useStudent();
   function open(s = "") {
     pick(s);
     requestAnimationFrame(() =>
@@ -192,163 +193,179 @@ export function Climb({
     );
   }
   return (
-    <div className="resultView">
-      <PageHead label={exam ? "Mock history" : "Attempt history"} />
-      <section className="climbHero">
-        <Trail points={points} run={run} />
-        <div className="resultCopy">
-          <strong>
-            JEE Main　•　{exam ? "Mock exam" : "Practice"}　•　Results
-          </strong>
-          <h1>
-            {best
-              ? "New personal "
-              : result.exam?.expired
-                ? "Time "
-                : exam
-                  ? "Mock "
-                  : "Practice "}
-            <em>{best ? "best!" : result.exam?.expired ? "up" : "complete"}</em>
-          </h1>
-          <div className="scoreLine">
-            <b>{result.score}</b> / {result.maximum}
-            {delta !== null && (
-              <small>
-                {delta > 0 ? "↗ +" : delta < 0 ? "↘ " : ""}
-                {delta} vs last {exam ? "mock" : "session"}
-              </small>
-            )}
-          </div>
-          <div className="climbActions">
-            <button className="sun" onClick={() => open()}>
-              Review answers <ArrowRight />
-            </button>
-            <button className="replay" onClick={() => replay(run + 1)}>
-              <RotateCcw />
-              Replay climb
-            </button>
-          </div>
-        </div>
-      </section>
-      {d ? (
-        <div className="resultGrid">
-          <div className="subjectReport">
-            <div className="splitTitle">
-              <h2>Subject breakdown</h2>
-              <span>
-                <i />
-                Correct <i />
-                Incorrect <i />
-                Skipped
-              </span>
-            </div>
-            {symbols
-              .filter((s) => d.subjects[s])
-              .map((s) => {
-                const x = d.subjects[s],
-                  Icon = [Atom, FlaskConical, Radical][symbols.indexOf(s)];
-                return (
-                  <button
-                    className="subjectScores"
-                    key={s}
-                    onClick={() => open(s)}
-                  >
-                    <i className={"tile" + symbols.indexOf(s)}>
-                      <Icon />
-                    </i>
-                    <strong>{s}</strong>
-                    <span
-                      className="bars"
-                      aria-label={
-                        x.correct +
-                        " correct, " +
-                        x.wrong +
-                        " wrong, " +
-                        x.skipped +
-                        " skipped"
-                      }
-                    >
-                      {[x.correct, x.wrong, x.skipped].map((n, i) => (
-                        <i
-                          key={i}
-                          style={{ flex: n, display: n ? "block" : "none" }}
-                        />
-                      ))}
-                    </span>
-                    <b>
-                      {x.score} <small>/ {x.maximum}</small>
-                    </b>
-                    <ChevronRight />
-                  </button>
-                );
-              })}
-            <div className="scoreFooter">
-              <span>
-                <b>{d.overall.correct}</b> correct
-              </span>
-              <span>
-                <b>{d.overall.wrong}</b> incorrect
-              </span>
-              <span>
-                <b>{d.overall.skipped}</b> skipped
-              </span>
-              <button onClick={() => open()}>
-                More stats <ArrowRight />
-              </button>
-            </div>
-          </div>
-          <div className="nextMove">
-            <img src={pencil} alt="" />
+    <div className="appFrame">
+      <Workspace active="performance" />
+      <div className="frameBody resultView" data-attempt={data.attempt_id}>
+        <PageHead
+          section="Results"
+          label={exam ? "Mock history" : "Attempt history"}
+        />
+        <section className="climbHero">
+          <Trail points={points} run={run} />
+          <div className="resultCopy">
             <strong>
-              <Sparkles />
-              Your next move
+              JEE Main　•　{exam ? "Mock exam" : "Practice"}　•　Results
             </strong>
-            <h2>
-              {weak?.name
-                ? "Revisit " + weak.name
-                : weak
-                  ? "Review your mistakes"
-                  : d.overall.skipped
-                    ? "Finish what you skipped"
-                    : "Keep practising"}
-            </h2>
-            <p>
-              {weak
-                ? weak.wrong +
-                  " of your " +
-                  d.overall.wrong +
-                  " incorrect answers came from this topic."
-                : d.overall.skipped
-                  ? "Review the unanswered questions in your paper."
-                  : "Choose another topic to practise."}
-            </p>
-            {retry.length ? (
-              <Start url="practice" body={{ ids: retry }}>
-                Try {retry.length}{" "}
-                {retry.length === 1 ? "question" : "questions"}
-              </Start>
-            ) : d.overall.skipped ? (
-              <button className="pine" onClick={() => open("Skipped")}>
-                Review skipped
+            <h1>
+              {best
+                ? "New personal "
+                : result.exam?.expired
+                  ? "Time "
+                  : exam
+                    ? "Mock "
+                    : "Practice "}
+              <em>
+                {best ? "best!" : result.exam?.expired ? "up" : "complete"}
+              </em>
+            </h1>
+            <div className="scoreLine">
+              <b>{result.score}</b> / {result.maximum}
+              {delta !== null && (
+                <small>
+                  {delta > 0 ? "↗ +" : delta < 0 ? "↘ " : ""}
+                  {delta} vs last {exam ? "mock" : "session"}
+                </small>
+              )}
+            </div>
+            <div className="climbActions">
+              <button className="sun" onClick={() => open()}>
+                Review answers <ArrowRight />
               </button>
-            ) : (
-              <a className="btn primary" href="#library">
-                Explore questions
-              </a>
-            )}
+              <button className="replay" onClick={() => replay(run + 1)}>
+                <RotateCcw />
+                Replay climb
+              </button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <Feedback error={error} />
-      )}
-      <div className="reviewBlock" ref={review}>
-        <div className="splitTitle">
-          <h2>Review answers</h2>
-          <a className="btn" href="#revision">
-            My revision
+        </section>
+        {d ? (
+          <div className="resultGrid">
+            <div className="subjectReport">
+              <div className="splitTitle">
+                <h2>Subject breakdown</h2>
+                <span>
+                  <i />
+                  Correct <i />
+                  Incorrect <i />
+                  Skipped
+                </span>
+              </div>
+              {symbols
+                .filter((s) => d.subjects[s])
+                .map((s) => {
+                  const x = d.subjects[s],
+                    Icon = [Atom, FlaskConical, Radical][symbols.indexOf(s)];
+                  return (
+                    <button
+                      className="subjectScores"
+                      key={s}
+                      onClick={() => open(s)}
+                    >
+                      <i className={"tile" + symbols.indexOf(s)}>
+                        <Icon />
+                      </i>
+                      <strong>{s}</strong>
+                      <span
+                        className="bars"
+                        aria-label={
+                          x.correct +
+                          " correct, " +
+                          x.wrong +
+                          " wrong, " +
+                          x.skipped +
+                          " skipped"
+                        }
+                      >
+                        {[x.correct, x.wrong, x.skipped].map((n, i) => (
+                          <i
+                            key={i}
+                            style={{ flex: n, display: n ? "block" : "none" }}
+                          />
+                        ))}
+                      </span>
+                      <b>
+                        {x.score} <small>/ {x.maximum}</small>
+                      </b>
+                      <ChevronRight />
+                    </button>
+                  );
+                })}
+              <div className="scoreFooter">
+                <span>
+                  <b>{d.overall.correct}</b> correct
+                </span>
+                <span>
+                  <b>{d.overall.wrong}</b> incorrect
+                </span>
+                <span>
+                  <b>{d.overall.skipped}</b> skipped
+                </span>
+                <button onClick={() => open()}>
+                  More stats <ArrowRight />
+                </button>
+              </div>
+            </div>
+            <div className="nextMove">
+              <img src={pencil} alt="" />
+              <strong>
+                <Sparkles />
+                Your next move
+              </strong>
+              <h2>
+                {weak?.name
+                  ? "Revisit " + weak.name
+                  : weak
+                    ? "Review your mistakes"
+                    : d.overall.skipped
+                      ? "Finish what you skipped"
+                      : "Keep practising"}
+              </h2>
+              <p>
+                {weak
+                  ? weak.wrong +
+                    " of your " +
+                    d.overall.wrong +
+                    " incorrect answers came from this topic."
+                  : d.overall.skipped
+                    ? "Review the unanswered questions in your paper."
+                    : "Choose another topic to practise."}
+              </p>
+              {retry.length ? (
+                <Start url="practice" body={{ ids: retry }}>
+                  Try {retry.length}{" "}
+                  {retry.length === 1 ? "question" : "questions"}
+                </Start>
+              ) : d.overall.skipped ? (
+                <button className="pine" onClick={() => open("Skipped")}>
+                  Review skipped
+                </button>
+              ) : (
+                <a className="btn primary" href="#library">
+                  Explore questions
+                </a>
+              )}
+            </div>
+          </div>
+        ) : (
+          <Feedback error={error} />
+        )}
+        {originalPreview && student.signedIn && (
+          <a
+            className="mentorReview"
+            href={"#coach/feedback/" + data.attempt_id}
+          >
+            <Sparkles /> Get feedback on this session <ArrowRight />
           </a>
+        )}
+        <div className="reviewBlock" ref={review}>
+          <div className="splitTitle">
+            <h2>Review answers</h2>
+            <a className="btn" href="#revision">
+              My revision
+            </a>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </div>
   );

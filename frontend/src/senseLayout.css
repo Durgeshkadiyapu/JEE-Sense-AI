@@ -924,3 +924,111 @@ a {
     padding-bottom: 1px;
   }
 }
+
+/* The chat lives in a shadow root. Use inherited appearance tokens here. */
+.sheet {
+  --border: var(--jee-border);
+  --muted: var(--jee-muted);
+  color-scheme: inherit;
+  background: var(--jee-page);
+  color: var(--jee-text);
+}
+header button,
+.outline,
+.prompt button,
+.entry,
+.card,
+dialog,
+.tabs button.active,
+#scratch textarea {
+  background: var(--jee-card);
+  border-color: var(--border);
+}
+#work,
+dialog .choice,
+.prompt button:hover {
+  background: var(--jee-soft);
+}
+.tabs {
+  background: var(--jee-page);
+}
+.reply p,
+.reply b {
+  color: var(--jee-text);
+}
+.actions button,
+.sub,
+#feedback,
+.options i {
+  color: var(--jee-muted);
+}
+.sheet :is(.prompt, .tabs, header, .actions) button:hover,
+.outline:hover {
+  color: var(--jee-link);
+  background: var(--jee-selected);
+}
+.entry:focus-within {
+  border-color: var(--jee-focus);
+  box-shadow: 0 0 0 2px var(--jee-selected);
+}
+.bubble,
+.remember,
+.options .wrong,
+.options .right,
+.image svg {
+  color: #103d34;
+}
+.options :is(.wrong, .right) i {
+  color: inherit;
+}
+.reply mark {
+  background: linear-gradient(transparent 54%, #f4bd3755 54%);
+}
+.options button:hover:not(.right, .wrong) {
+  color: var(--jee-link);
+  background: var(--jee-selected);
+}
+/* Keep the workspace available. Conversation history opens as a drawer. */
+.sheet main {
+  margin-left: 0;
+}
+.sheet aside {
+  display: none;
+  width: min(280px, 88vw);
+  z-index: 51;
+}
+.sheet aside.open {
+  display: flex;
+}
+.sheet aside.open + #veil {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+.sheet header .narrow {
+  display: flex;
+  border: 0;
+  padding: 0;
+  background: none;
+  width: 28px;
+}
+@media (max-width: 1170px) {
+  .sheet main {
+    height: calc(100dvh - 56px);
+  }
+}
+@media (max-width: 510px) {
+  .sheet header h1 {
+    font-size: 16px;
+  }
+  .sheet header .row {
+    gap: 6px;
+  }
+  .sheet header a {
+    font-size: 13px;
+  }
+  .sheet header {
+    gap: 5px;
+  }
+}
