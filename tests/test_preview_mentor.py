@@ -45,7 +45,11 @@ def test_hosted_mentor_journey(monkeypatch):
             == 403
         )
         assert a.post(URL, json={**payload, "save_chat": True}).status_code == 422
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
         assert a.post(URL, json=payload).json()["lesson"]["topic"] == "inertia"
+        reply = a.post(URL, json={**payload, "generate_from_card": True}).json()
+        assert reply["tutor"]["status"] == "unconfigured"
+        assert reply["lesson"]["topic"] == "inertia"
         assert (
             a.post(URL, json={**payload, "subject": "Chemistry"}).json()["action"]
             == "choose_chapter"
@@ -66,3 +70,120 @@ def test_hosted_mentor_journey(monkeypatch):
         assert a.post(URL, json=payload).status_code == 409
         assert a.get(path).status_code == 409
         b.close()
+
+
+def test_rag_opt_in_and_privacy(monkeypatch):
+    import json
+
+    import httpx
+
+    from app import llm_gateway
+
+    monkeypatch.setenv("GROQ_API_KEY", "fixture")
+    monkeypatch.setattr(llm_gateway, "gateway", llm_gateway.Gateway())
+    sent = []
+
+    def respond(url, **kwargs):
+        assert url == llm_gateway.URL
+        sent.append(json.dumps(kwargs["json"]))
+        content = {
+            "supported": True,
+            "steps": [
+                {
+                    "source": 1,
+                    "citation": 1,
+                    "explanation": "Without net force velocity stays constant.",
+                }
+            ],
+        }
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(content)}}]
+            },
+        )
+
+    monkeypatch.setattr(llm_gateway.httpx, "post", respond)
+    q = "Please explain inertia in simple terms"
+
+    def ask(generate):
+        return preview_mentor.guide(
+            preview_mentor.Turn(question=q, generate_from_card=generate), "private-owner"
+        )
+
+    assert ask(False).tutor is None and not sent
+    result = ask(True)
+    assert result.tutor.verified is False
+    step = result.tutor.steps[0]
+    assert step.quote in result.references.evidence[0].text and step.id == result.lesson.evidence_id
+    assert len(sent) == 1 and q not in sent[0] and "private-owner" not in sent[0]
+    assert ask(True) == result and len(sent) == 1
+    monkeypatch.delenv("GROQ_API_KEY")
+    assert ask(True).tutor.status == "unconfigured"
+    with pytest.raises(ValueError):
+        preview_mentor.Turn(question=q, generate_from_card="true")
+
+
+def test_suggestions_do_not_trigger_generation(monkeypatch):
+    from app import groq_tutor, mentor
+
+    monkeypatch.setattr(
+        mentor, "advise", lambda *_: mentor.Guidance(intent="concept", message="concept")
+    )
+    monkeypatch.setattr(
+        groq_tutor, "explain", lambda *a, **kw: pytest.fail("unexpected outbound call")
+    )
+    body = preview_mentor.Turn(
+        question="Why do passengers move when the bus brakes suddenly?", generate_from_card=True
+    )
+    r = preview_mentor.guide(body, "guest")
+    assert r.suggestions[0] == "inertia" and r.tutor is None
+    assert (
+        preview_mentor.guide(body.model_copy(update={"subject": "Chemistry"}), "guest").suggestions
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    "code,status",
+    [
+        (429, "rate_limited"),
+        (503, "provider_unavailable"),
+        (401, "authentication_failed"),
+        (200, "invalid_citation"),
+    ],
+)
+def test_safe_fallback(monkeypatch, code, status):
+    import json
+
+    import httpx
+
+    from app import llm_gateway
+
+    monkeypatch.setenv("GROQ_API_KEY", "fixture")
+    monkeypatch.setattr(llm_gateway, "gateway", llm_gateway.Gateway())
+    calls = []
+
+    def respond(*args, **kwargs):
+        calls.append(1)
+        content = {
+            "supported": True,
+            "steps": [{"source": 1, "citation": 999, "explanation": "should be withheld"}],
+        }
+        return httpx.Response(
+            code,
+            headers={"retry-after": "25"},
+            json={
+                "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(content)}}]
+            },
+        )
+
+    monkeypatch.setattr(llm_gateway.httpx, "post", respond)
+    body = preview_mentor.Turn(question="Explain inertia", generate_from_card=True)
+    result = preview_mentor.guide(body, "student")
+    assert result.tutor.status == status and result.lesson.topic == "inertia"
+    assert "should be withheld" not in result.model_dump_json()
+    if code == 429:
+        assert (
+            preview_mentor.guide(body, "student").tutor.status == "rate_limited" and len(calls) == 1
+        )

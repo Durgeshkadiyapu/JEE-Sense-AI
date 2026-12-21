@@ -1,18 +1,22 @@
-"""Signed-in preview. Never open a textbook, contact a provider or trust a client owner."""
+"""Signed-in preview. Opt-in generation from original cards only."""
 
+import os
 from contextlib import closing
 from hashlib import sha256
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, StrictBool
 
-from app import concept_tutor, mentor, mentor_feedback, mentor_next
+from app import concept_tutor, groq_tutor, mentor, mentor_feedback, mentor_next
 from app.api.v1.endpoints import accounts, mock, study
+from app.card_search import suggestions
 
 router = APIRouter(prefix="/assistant")
 
 
 class Turn(mentor.Ask):
+    generate_from_card: StrictBool = False
     save_chat: StrictBool = False
     version: int = Field(default=0, ge=0)
     chat_id: str | None = None
@@ -32,7 +36,48 @@ class References(BaseModel):
     evidence: list[Source]
 
 
+class Reference(BaseModel):
+    id: str
+    source: str
+    page: int | None = None
+
+
+class CitedStep(Reference):
+    explanation: str
+    quote: str
+
+
+class Generated(BaseModel):
+    status: Literal["generated"]
+    arithmetic_checks: int | None = None
+    verified: Literal[False]
+    model: str
+    steps: list[CitedStep] = Field(min_length=1, max_length=4)
+    final_answer: str | None = None
+    printed_key_match: Literal[True] | None = None
+
+
+class Withheld(BaseModel):
+    status: Literal[
+        "insufficient_evidence",
+        "key_disagreement",
+        "arithmetic_disagreement",
+        "evidence_disagreement",
+        "invalid_citation",
+        "invalid_response",
+        "incomplete",
+        "rate_limited",
+        "busy",
+        "provider_unavailable",
+        "unconfigured",
+        "authentication_failed",
+    ]
+    retry_seconds: int | None = None
+
+
 class Reply(mentor_next.Decision):
+    tutor: Generated | Withheld | None = None
+    suggestions: list[str] | None = None
     topic: str | None = None
     lesson: concept_tutor.Lesson | None = None
     references: References | None = None
@@ -66,7 +111,10 @@ def capabilities():
         "signed_in_required": True,
         "saved_chats": False,
         "textbook_search": False,
-        "external_generation": False,
+        "external_generation": bool(os.getenv("GROQ_API_KEY", "").strip()),
+        "generation_opt_in": "generate_from_card",
+        "generation_input": "original_card_only",
+        "provider": "Groq",
         "next_action": True,
         "feedback": True,
         "topics": [c["topic"] for c in concept_tutor.LESSONS],
@@ -100,7 +148,12 @@ def guide(body, owner):
     if not card:
         result = mentor.advise(body, owner)
         if result.intent == "concept":
-            return mentor.clarify("Choose a supported topic from the original study cards.")
+            return Reply(
+                intent="clarify",
+                action="clarify",
+                message="Choose a supported topic from the original study cards.",
+                suggestions=suggestions(body),
+            )
         return result
     if (body.subject and body.subject != card["subject"]) or (
         body.chapterId and body.chapterId != card["chapterId"]
@@ -117,7 +170,27 @@ def guide(body, owner):
     source = Source(
         id=key, source="JEE Sense original study card", text=text, subject=card["subject"]
     )
+    tutor = None
+    sources = [source]
+    if body.generate_from_card:
+        example = card["example"]
+        sources.append(
+            Source(
+                id=sha256(example.encode()).hexdigest(),
+                source="JEE Sense original example",
+                text=example,
+                subject=card["subject"],
+            )
+        )
+        tutor = groq_tutor.explain(
+            "Explain " + card["topic"] + " and illustrate it using the supplied example.",
+            [row.model_dump() for row in sources],
+            indexed=True,
+            owner=owner,
+            cacheable=True,
+        )
     return Reply(
+        tutor=tutor,
         intent="concept",
         action="references",
         subject=card["subject"],
@@ -125,7 +198,7 @@ def guide(body, owner):
         message=text,
         topic=lesson.topic,
         lesson=lesson,
-        references=References(evidence=[source]),
+        references=References(evidence=sources),
     )
 
 
