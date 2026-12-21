@@ -13,9 +13,8 @@ class Request(BaseModel):
 
 
 def guard(db, owner):
-    if db.execute("""SELECT 1 FROM timed_exam t JOIN practice_state s ON t.id=s.id
-                      WHERE s.owner=? AND t.ended IS NULL AND t.deadline>?""",
-                  (owner, revision.now())).fetchone():
+    from . import simulator
+    if simulator.active(db, owner):
         raise HTTPException(409, "Study help is paused during your timed exam.")
 
 

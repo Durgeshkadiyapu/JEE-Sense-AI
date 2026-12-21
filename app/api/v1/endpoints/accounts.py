@@ -1,22 +1,63 @@
 """Local student identity and opt-in guest transfer."""
 
-from collections import deque
-from contextlib import closing
 import hashlib
+import hmac
 import re
 import secrets
 import threading
-import time
+from contextlib import closing
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
+
 from app.db.student_store import connect, copy_guest
 
-router = APIRouter()
+
+class AccountRoute(APIRoute):
+    """Keep sensitive inputs out of validation errors, including malformed JSON."""
+
+    def get_route_handler(self):
+        handle = super().get_route_handler()
+
+        async def safe(request):
+            if request.url.scheme != "https" and request.url.hostname not in {
+                "localhost",
+                "127.0.0.1",
+                "::1",
+                "testserver",
+            }:
+                raise HTTPException(403, "Use HTTPS for account access.")
+            if request.method in {"POST", "PUT"}:
+                size = request.headers.get("content-length", "")
+                if (
+                    not size.isascii()
+                    or not size.isdecimal()
+                    or len(size) > 5
+                    or int(size) > 8192
+                    or "transfer-encoding" in request.headers
+                ):
+                    raise HTTPException(413, "Send a sized account request up to 8 KB.")
+                if (
+                    int(size)
+                    and request.headers.get("content-type", "").split(";")[0].strip().lower()
+                    != "application/json"
+                ):
+                    raise HTTPException(415, "Use JSON for account details.")
+            try:
+                response = await handle(request)
+            except RequestValidationError:
+                raise HTTPException(422, "Check your account details.") from None
+            response.headers["Cache-Control"] = "private, no-store"
+            return response
+
+        return safe
+
+
+router = APIRouter(route_class=AccountRoute)
 COOKIE = "jee_session"
 TTL = 30 * 86400
 slots = threading.BoundedSemaphore(2)
-lock = threading.Lock()
-recent = deque()
 
 
 def digest(value):
@@ -24,7 +65,9 @@ def digest(value):
 
 
 def derive(password, salt):
-    with slots:
+    if not slots.acquire(timeout=3):
+        raise HTTPException(429, "Sign-in busy. Retry shortly.", headers={"Retry-After": "5"})
+    try:
         return hashlib.scrypt(
             password.encode(),
             salt=bytes.fromhex(salt),
@@ -33,12 +76,16 @@ def derive(password, salt):
             p=1,
             maxmem=256 * 1024**2,
         ).hex()
+    finally:
+        slots.release()
 
 
 def identity(request):
     token = request.cookies.get(COOKIE)
-    if not token:
+    if token is None:
         return None
+    if not re.fullmatch("[A-Za-z0-9_-]{43}", token):
+        raise HTTPException(401, "Session expired. Sign in again from Account.")
     with connect() as db:
         row = db.execute(
             """SELECT owner,username FROM sessions JOIN accounts USING(owner)
@@ -67,7 +114,7 @@ def me(request: Request, response: Response):
     except HTTPException as exc:
         if exc.status_code != 401:
             raise
-        return dict(username=None, expired=True, available=0)
+        return {"username": None, "expired": True, "available": 0}
     available = 0
     key = guest_key(request)
     documents = 0
@@ -86,15 +133,46 @@ def me(request: Request, response: Response):
     )
 
 
-def throttle():
-    # Local single-server throttle bounds total expensive operations.
-    with lock:
-        now = time.monotonic()
-        while recent and recent[0] < now - 60:
-            recent.popleft()
-        if len(recent) >= 12:
-            raise HTTPException(429, "Too many sign-in attempts. Try again in a minute.")
-        recent.append(now)
+def throttle(request, subject, scope):
+    """Commit admission independently so failed passwords count across workers."""
+    from app.core.config import settings
+
+    address = request.client.host if request.client else "unknown"
+
+    # Trust only the ASGI peer. Never parse forwarded headers from an arbitrary client.
+    def bucket(label):
+        return hmac.digest(settings.SECRET_KEY.encode(), label.encode(), "sha256").hex()
+
+    keys = [(bucket("address:" + address), 60), (bucket(scope + ":" + subject), 12)]
+    wait = 0
+    with connect() as db:
+        db.execute("""DELETE FROM auth_limits WHERE bucket IN
+          (SELECT bucket FROM auth_limits WHERE expires <= CURRENT_TIMESTAMP
+           ORDER BY expires LIMIT 100 FOR UPDATE SKIP LOCKED)""")
+        for key, cap in keys:
+            allowed = db.execute(
+                """INSERT INTO auth_limits AS a(bucket, expires, used)
+                VALUES(%s,CURRENT_TIMESTAMP + interval '60 seconds',1)
+                ON CONFLICT(bucket) DO UPDATE SET
+                    used=CASE WHEN a.expires<=CURRENT_TIMESTAMP THEN 1 ELSE a.used+1 END,
+                    expires=CASE WHEN a.expires<=CURRENT_TIMESTAMP THEN excluded.expires ELSE a.expires END
+                WHERE a.used < %s OR a.expires<=CURRENT_TIMESTAMP
+                RETURNING used""",
+                (key, cap),
+            ).fetchone()
+            if not allowed:
+                wait = 60
+                break
+    if wait:
+        raise HTTPException(
+            429, "Too many attempts. Try again in a minute.", headers={"Retry-After": str(wait)}
+        )
+
+
+def clear_cookie(request, response, name=COOKIE):
+    response.delete_cookie(
+        name, secure=request.url.scheme == "https", httponly=True, samesite="strict"
+    )
 
 
 def identifier(body):
@@ -119,7 +197,12 @@ def identifier(body):
 
 def password_value(body, key="password"):
     value = body.get(key)
-    if not isinstance(value, str) or not 15 <= len(value) <= 128 or not value.strip():
+    if (
+        not isinstance(value, str)
+        or not 15 <= len(value) <= 128
+        or not value.strip()
+        or any(0xD800 <= ord(c) <= 0xDFFF for c in value)
+    ):
         raise HTTPException(422, "Choose a password of 15–128 characters.")
     return value
 
@@ -130,7 +213,7 @@ def authenticate(request: Request, response: Response, body: dict):
     registering = request.url.path.endswith("/register")
     username = identifier(body)
     password = password_value(body)
-    throttle()
+    throttle(request, username, "register" if registering else "login")
     with connect() as db:
         row = db.execute(
             "SELECT owner,password_hash FROM accounts WHERE username=%s", (username,)
@@ -173,7 +256,7 @@ def authenticate(request: Request, response: Response, body: dict):
         secure=request.url.scheme == "https",
         samesite="strict",
     )
-    return dict(username=username)
+    return {"username": username}
 
 
 @router.post("/logout")
@@ -183,14 +266,20 @@ def logout(request: Request, response: Response, everywhere: bool = False):
             user = identity(request)
             if not user:
                 raise HTTPException(401, "Sign in first.")
+            db.execute("SELECT owner FROM accounts WHERE owner=%s FOR UPDATE", (user[0],))
+            if not db.execute(
+                "SELECT 1 FROM sessions WHERE digest=%s AND owner=%s AND expires>CURRENT_TIMESTAMP FOR UPDATE",
+                (digest(request.cookies[COOKIE]), user[0]),
+            ).fetchone():
+                raise HTTPException(401, "Sign in again.")
             db.execute("DELETE FROM sessions WHERE owner=%s", (user[0],))
         else:
             db.execute(
                 "DELETE FROM sessions WHERE digest=%s",
                 (digest(request.cookies.get(COOKIE, "")),),
             )
-    response.delete_cookie(COOKIE)
-    return dict(signed_out=True)
+    clear_cookie(request, response)
+    return {"signed_out": True}
 
 
 @router.post("/import")
@@ -206,16 +295,24 @@ def transfer(request: Request, response: Response):
     with connect() as db:
         count, documents = copy_guest(db, key, user[0], details=True)
     if count or documents:
-        response.delete_cookie(GUEST_COOKIE)
+        clear_cookie(request, response, GUEST_COOKIE)
     return dict(imported=count, **({"documents_seen": documents} if documents else {}))
 
 
 def check_current(db, request, body):
     token = request.cookies.get(COOKIE, "")
-    throttle()
+    if not re.fullmatch("[A-Za-z0-9_-]{43}", token):
+        raise HTTPException(401, "Sign in first.")
+    subject = db.execute(
+        "SELECT owner FROM sessions WHERE digest=%s AND expires>CURRENT_TIMESTAMP", (digest(token),)
+    ).fetchone()
+    if not subject:
+        raise HTTPException(401, "Sign in first.")
+    throttle(request, subject[0], "current")
+    db.execute("SELECT owner FROM accounts WHERE owner=%s FOR UPDATE", subject)
     row = db.execute(
         """SELECT a.owner,a.password_hash FROM accounts a JOIN sessions s USING(owner)
-       WHERE s.digest=%s AND s.expires>CURRENT_TIMESTAMP FOR UPDATE OF a""",
+       WHERE s.digest=%s AND s.expires>CURRENT_TIMESTAMP FOR UPDATE OF s""",
         (digest(token),),
     ).fetchone()
     if not row:
@@ -226,7 +323,7 @@ def check_current(db, request, body):
     return row[0]
 
 
-def rotate(db, owner, password, response):
+def rotate(db, owner, password, response, request):
     salt = secrets.token_hex(16)
     db.execute(
         "UPDATE accounts SET password_hash=%s WHERE owner=%s",
@@ -234,7 +331,7 @@ def rotate(db, owner, password, response):
     )
     db.execute("DELETE FROM sessions WHERE owner=%s", (owner,))
     db.execute("DELETE FROM student_data WHERE owner=%s AND bucket='recovery'", (owner,))
-    response.delete_cookie(COOKIE)
+    clear_cookie(request, response)
     return {"signed_out": True}
 
 
@@ -242,7 +339,11 @@ def rotate(db, owner, password, response):
 def change_password(request: Request, response: Response, body: dict):
     with connect() as db:
         return rotate(
-            db, check_current(db, request, body), password_value(body, "new_password"), response
+            db,
+            check_current(db, request, body),
+            password_value(body, "new_password"),
+            response,
+            request,
         )
 
 
@@ -262,12 +363,12 @@ def recovery_code(request: Request, body: dict):
 
 
 @router.post("/reset-password")
-def reset_password(body: dict, response: Response):
+def reset_password(body: dict, response: Response, request: Request):
     username = identifier(body)
     password = password_value(body, "new_password")
-    throttle()
+    throttle(request, username, "reset")
     code = body.get("code")
-    if not isinstance(code, str) or len(code) != 43:
+    if not isinstance(code, str) or not re.fullmatch("[A-Za-z0-9_-]{43}", code):
         raise HTTPException(401, "Invalid recovery details.")
     with connect() as db:
         row = db.execute(
@@ -282,4 +383,4 @@ def reset_password(body: dict, response: Response):
             ).fetchone()
         ):
             raise HTTPException(401, "Invalid recovery details.")
-        return rotate(db, row[0], password, response)
+        return rotate(db, row[0], password, response, request)

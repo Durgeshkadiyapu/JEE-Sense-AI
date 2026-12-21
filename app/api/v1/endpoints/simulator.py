@@ -2,10 +2,10 @@
 import asyncio
 import json
 import logging
+import sys
 import random
 import re
 import secrets
-import time
 from contextlib import asynccontextmanager, closing, suppress
 from decimal import Decimal
 
@@ -18,15 +18,31 @@ QUOTAS = {"MCQ": 20, "NUMERICAL": 5}
 
 
 def now():
-    return int(time.time())
+    from . import revision
+    return revision.now()
+
+
+def active(db, owner):
+    row = db.execute("""SELECT t.id FROM timed_exam t JOIN practice_state s ON t.id=s.id
+                        WHERE s.owner=? AND t.ended IS NULL AND t.deadline>?
+                        ORDER BY t.started DESC,t.id LIMIT 1""", (owner, now())).fetchone()
+    return row[0] if row else None
 
 
 class Draft(BaseModel):
-    revision: int = Field(ge=0)
+    revision: StrictInt = Field(ge=0)
     answers: dict[str, str]
     flagged: list[StrictInt]
     visited: list[StrictInt]
-    position: int
+    position: StrictInt
+
+    def navigation(self, size):
+        flags, visited = set(self.flagged), set(self.visited)
+        if (len(flags) != len(self.flagged) or len(visited) != len(self.visited)
+                or not flags <= visited or self.position not in visited
+                or not visited <= set(range(size))):
+            raise HTTPException(422, "Invalid question navigation.")
+        return flags, visited
 
 
 def setup(db):
@@ -67,6 +83,9 @@ def sample(pool, labels, subjects, seed):
 
 def create(owner):
     from . import mock
+    with closing(mock.attempts(owner)) as db:
+        if current := active(db, owner):
+            return {"attempt_id": current}
     pool = mock.catalog()
     _, labels = mock.reviewed_chapters(pool)
     seed = secrets.token_hex(16)
@@ -75,6 +94,9 @@ def create(owner):
         mock.checked_image(row)
     with closing(mock.attempts(owner)) as db, db:
         db.execute("BEGIN IMMEDIATE")
+        # Recheck under the owner lock after the potentially slow image checks.
+        if current := active(db, owner):
+            return {"attempt_id": current}
         token = mock.insert_attempt(db, rows, owner)
         started = now()
         db.execute("INSERT INTO timed_exam(id,blueprint,seed,started,deadline) VALUES (?,?,?,?,?)",
@@ -98,9 +120,7 @@ def save(db, token, rows, draft, actual, info):
         raise HTTPException(404, "Unknown exam.")
     if now() >= info["deadline"]:
         raise HTTPException(409, "Time is up. Open your result.")
-    flags, visited = set(draft.flagged), set(draft.visited)
-    if not flags <= visited or draft.position not in visited or not visited <= set(range(len(rows))):
-        raise HTTPException(422, "Invalid palette position.")
+    flags, visited = draft.navigation(len(rows))
     clean = mock.validate_answers(rows, draft.answers)
     for i,row in enumerate(rows):
         value = clean.get(row["record_id"])
@@ -132,13 +152,13 @@ def add_report(db, token, info, rows, result, expired):
 
 def sweep():
     from . import mock
-    if not (mock.BANK/"local_attempts.sqlite3").exists():
+    if not mock.guest_database().is_file():
         return
     with closing(mock.attempts()) as db:
         due = db.execute("""SELECT t.id,s.owner FROM timed_exam t JOIN practice_state s ON t.id=s.id
                             WHERE t.ended IS NULL AND t.deadline<=?""",(now(),)).fetchall()
     for token,owner in due:
-        mock.submit(token,None,0,owner)
+        mock._finalize(token, None, 0, owner, sweep=True)
 
 
 def sweep_accounts():
@@ -148,7 +168,7 @@ def sweep_accounts():
         due = db.execute("""SELECT t.id,s.owner FROM timed_exam t JOIN practice_state s ON t.id=s.id
                             WHERE t.ended IS NULL AND t.deadline<=%s""",(now(),)).fetchall()
     for token,owner in due:
-        mock.submit(token,None,0,owner)
+        mock._finalize(token, None, 0, owner, sweep=True)
 
 
 async def watchdog():
@@ -174,3 +194,7 @@ async def lifespan(app):
         with suppress(asyncio.CancelledError):
             await task
 
+        # Pooled async connections belong to the event loop serving this app.
+        database = sys.modules.get("app.db.database")
+        if database is not None:
+            await database.engine.dispose()

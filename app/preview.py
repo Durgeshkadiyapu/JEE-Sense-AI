@@ -3,11 +3,14 @@ from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import os
+import re
 import threading
 import time
 
 import anyio
 import psycopg
+from app.http_safety import install
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.v1.endpoints import mock, simulator, student, hybrid, accounts
 from app.db import student_store
 from app.preview_bank import ROOT, build
+from app import preview_mentor
 
 WEB = ROOT / "frontend/dist"
 prefix = "/api/v1/mock/"
@@ -42,6 +46,7 @@ async def lifespan(app):
 
 app = FastAPI(title="JEE Sense AI • Original exercise preview", lifespan=lifespan)
 app.include_router(mock.router, prefix=prefix.rstrip("/"))
+app.include_router(preview_mentor.router, prefix=prefix.rstrip("/"))
 
 
 @app.middleware("http")
@@ -79,13 +84,17 @@ async def db_error(request, exc):
 
 @app.get("/healthz")
 def health():
-    return {"bank":"original-preview", "records":len(mock.PREVIEW_ROWS)}
+    result = {"bank": "original-preview", "records": len(mock.PREVIEW_ROWS)}
+    commit = os.getenv("RENDER_GIT_COMMIT", "")
+    if re.fullmatch("[0-9a-f]{40}", commit):
+        result["commit"] = commit
+    return result
 
 
 @app.get("/readyz")
 def ready():
     with student_store.connect() as db:
-        db.execute("SELECT 1 FROM accounts, practice_state, student_data LIMIT 0")
+        student_store.validate_schema(db)
     return {"database":"connected"}
 
 
@@ -103,3 +112,6 @@ def learn(request: Request):
 
 if (WEB / "assets").is_dir():
     app.mount("/learn/assets", StaticFiles(directory=WEB/"assets"))
+
+
+install(app)

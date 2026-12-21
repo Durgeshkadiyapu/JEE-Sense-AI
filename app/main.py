@@ -1,12 +1,15 @@
 from pathlib import Path
 
+from app.http_safety import install
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from app.api.v1.endpoints.mock import ensure_guest
+from app.api.v1.endpoints.mock import ensure_guest, catalog
+from app.db import student_store
 from fastapi.responses import JSONResponse
 import psycopg
 from app.api.v1.router import api_router
+
 from app.api.v1.endpoints.simulator import lifespan
 
 app = FastAPI(
@@ -35,6 +38,7 @@ async def storage_error(request, exc):
 
 
 app.include_router(api_router, prefix="/api/v1")
+
 
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend" / "dist"
@@ -70,3 +74,22 @@ def root(request: Request):
         "total_corpus_questions": 15825,
         "official_syllabus_units": 54
     }
+
+@app.get("/healthz", include_in_schema=False)
+async def health():
+    return {"status": "alive"}
+
+
+@app.get("/readyz", include_in_schema=False)
+def ready():
+    try:
+        if not catalog():
+            return JSONResponse({"status": "unavailable"}, 503)
+        with student_store.connect() as db:
+            student_store.validate_schema(db)
+    except Exception:
+        return JSONResponse({"status": "unavailable"}, 503)
+    return {"status": "ready"}
+
+
+install(app)

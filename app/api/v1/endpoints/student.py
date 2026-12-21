@@ -784,6 +784,7 @@ def _dashboard_state(db, owner):
     recent = defaultdict(list)
     seen = set()
     resume = exam = None
+    reserved_retries = set()
     returning = False
     now = simulator.now()
     for token, raw, result, deadline in db.execute(
@@ -801,6 +802,7 @@ def _dashboard_state(db, owner):
             resume = dict(id=token, title="timed mock" if deadline else "practice")
         rows = json.loads(raw)
         seen.update(row["pixel_sha256"] for row in rows)
+        reserved_retries.update((r["record_id"], *r["retry_of"]) for r in rows if "retry_of" in r)
         if not result:
             continue
         by_id = {r["record_id"]: r for r in rows}
@@ -811,10 +813,17 @@ def _dashboard_state(db, owner):
                     and rid in by_id and revision.matches(by_id[rid], pool)):
                 recent[cid].append(answer["marks"] > 0)
 
-    due = list(dict.fromkeys(t["rid"] for t in revision.queue(db, owner)
-                             if t["ready"] and t["available"] and t["score"] is None
-                             and t["rid"] in labels))
-    counts = Counter(labels[k] for k in due)
+    # Retrying an original question is separate from a scheduled check on a new one.
+    pending = [t for t in revision.queue(db, owner) if t["ready"] and t["available"]
+               and t["score"] is None and t["rid"] in labels]
+    due = {}
+    for task in pending:
+        rid = task["rid"]
+        identity = (task["source"], task["day"])
+        if not task["child"] and (rid, *identity) not in reserved_retries:
+            due.setdefault(rid, identity)
+    due_ids = set(t["rid"] for t in pending)
+    counts = Counter(labels[k] for k in sorted(due_ids))
     engine = recommendations.report(db, owner, (pool, chapters, labels))
     picks = {labels[item["rid"]]: item["rid"] for item in engine["items"]
              if item["rid"] in labels}
@@ -831,7 +840,7 @@ def _dashboard_state(db, owner):
     snapshot = dict(
         name=prefs["display_name"], minutes=prefs["minutes"],
         dateLabel=datetime.fromtimestamp(now, performance.IST).strftime("%A %d %B").replace(" 0", " "),
-        returning=returning, dueCount=len(due), dueChapters=len(counts),
+        returning=returning, dueCount=len(due_ids), dueChapters=len(counts),
         chapters=[dict(id=str(cid), name=chapters[cid]["name"], subject=chapters[cid]["subject"],
                        recent=recent.get(cid, []), due=counts[cid]) for cid in ordered],
         recommendedId=str(recommended) if recommended else None,
@@ -860,8 +869,8 @@ class DashboardStart(DashboardSelection):
     requestId: str = Field(pattern=r"^[a-zA-Z0-9-]{16,64}$")
 
 
-def _dashboard_plan(db, owner, selection):
-    snap, pool, labels, due, seen, picks, recent, prefs = _dashboard_state(db, owner)
+def _dashboard_plan(db, owner, selection, *, state=None):
+    snap, pool, labels, due, seen, picks, recent, prefs = state or _dashboard_state(db, owner)
     cid = int(selection.chapterId) if selection.chapterId else None
     if cid and cid not in labels.values():
         raise HTTPException(409, "Chapter unavailable. Refresh the dashboard.")
@@ -876,7 +885,7 @@ def _dashboard_plan(db, owner, selection):
         if (not quota.get(row["subject"]) or (cid and labels.get(k) != cid)
                 or pixel in used or (not review and pixel in seen)):
             return
-        rows.append(row)
+        rows.append(dict(row, retry_of=list(due[k])) if review else row)
         used.add(pixel)
         quota[row["subject"]] -= 1
 
@@ -897,13 +906,13 @@ def _dashboard_plan(db, owner, selection):
     else:
         reason = "Practise across your chosen subjects."
     if reviews:
-        reason += f" Start with {reviews} due for review."
+        reason += f" Start with {reviews} retries. Scheduled checks use fresh questions."
     elif cid in picks:
         reason += " Try a fresh question related to a recent mistake."
     elif rows:
         reason += " Start with unseen questions."
     fingerprint = [owner, selection.chapterId, selection.minutes, reviews,
-                   [(r["record_id"], r["pixel_sha256"], r["printed_answer"]) for r in rows]]
+                   [(r["record_id"], r["pixel_sha256"], r["printed_answer"], r.get("retry_of")) for r in rows]]
     token = hashlib.sha256(json.dumps(fingerprint).encode()).hexdigest()
     return dict(chapterId=selection.chapterId, minutes=selection.minutes, count=len(rows),
                 reviews=reviews, reason=reason, token=token), rows
@@ -919,18 +928,20 @@ def dashboard_preview(body: DashboardSelection, owner: str = Owner):
 @router.post("/dashboard/start")
 def dashboard_start(body: DashboardStart, owner: str = Owner):
     with transaction(owner, True) as db:
+        study.guard(db, owner)
         saved, version = docs.read(db, owner, "dashboard-start", body.requestId)
         if saved:
             if saved["token"] != body.token:
                 raise HTTPException(409, "This request belongs to another plan.")
             return {"attempt_id": saved["attempt_id"]}
-        study.guard(db, owner)
         preview, rows = _dashboard_plan(db, owner, body)
         if not rows or preview["token"] != body.token:
             raise HTTPException(409, "The plan changed. Preview it again.")
         for row in rows:
             mock.checked_image(row)
         token = mock.insert_attempt(db, rows, owner)
+        docs.write(db, owner, "dashboard-session", token, 0,
+                   {"chapterId": body.chapterId, "minutes": body.minutes})
         docs.write(db, owner, "dashboard-start", body.requestId, version,
                    dict(token=body.token, attempt_id=token))
         return {"attempt_id": token}

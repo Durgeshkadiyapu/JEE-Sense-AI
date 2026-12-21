@@ -1,12 +1,13 @@
 """PostgreSQL persistence for signed-in students. Guest files stay local."""
 
+import re
 from contextlib import closing
 from pathlib import Path
-import re
+from urllib.parse import urlsplit
 
 import psycopg
-from psycopg import sql
 from fastapi import HTTPException
+from psycopg import sql
 
 from app.core.config import asyncpg_dsn
 from app.db import student_data
@@ -64,27 +65,79 @@ def connect():
     if not re.fullmatch(r"jee_student_[a-z0-9_]+", SCHEMA):
         raise ValueError("Invalid student schema")
     try:
-        if ".pooler.supabase.com:" in asyncpg_dsn():
+        dsn = asyncpg_dsn()
+        host = urlsplit(dsn).hostname
+        if host and host.endswith(".pooler.supabase.com"):
             # Session poolers may reject startup options. Set them once per session.
-            conn = psycopg.connect(asyncpg_dsn(), connect_timeout=8, autocommit=True,
-                                   prepare_threshold=None, sslmode="verify-full",
-                                   sslrootcert=str(Path(__file__).resolve().parents[1] / "prod-ca-2021.crt"))
+            conn = psycopg.connect(
+                dsn,
+                connect_timeout=8,
+                autocommit=True,
+                prepare_threshold=None,
+                sslmode="verify-full",
+                sslrootcert=str(Path(__file__).resolve().parents[1] / "prod-ca-2021.crt"),
+            )
             try:
-                conn.execute(sql.SQL("SET search_path TO {}, pg_catalog").format(sql.Identifier(SCHEMA)))
+                conn.execute(
+                    sql.SQL("SET search_path TO {}, pg_catalog").format(sql.Identifier(SCHEMA))
+                )
                 conn.execute("SET TIME ZONE 'UTC'")
                 conn.execute("SET lock_timeout = 5000")
+                conn.execute("SET statement_timeout = 30000")
+                conn.execute("SET idle_in_transaction_session_timeout = 60000")
                 conn.autocommit = False
                 return conn
             except Exception:
                 conn.close()
                 raise
         return psycopg.connect(
-            asyncpg_dsn(),
+            dsn,
+            **(
+                {}
+                if host in ("localhost", "127.0.0.1", "::1", "db")
+                else {"sslmode": "verify-full"}
+            ),
             connect_timeout=4,
-            options=f"-c search_path={SCHEMA},pg_catalog -c timezone=UTC -c lock_timeout=5000",
+            options=f"-c search_path={SCHEMA},pg_catalog -c timezone=UTC -c lock_timeout=5000 -c statement_timeout=30000 -c idle_in_transaction_session_timeout=60000",
         )
     except psycopg.Error:
         raise HTTPException(503, "Account storage is offline. Try again later.") from None
+
+
+ACCESS_DDL = """
+CREATE TABLE auth_limits (
+    bucket text PRIMARY KEY,
+    expires timestamptz NOT NULL,
+    used integer NOT NULL CHECK(used > 0)
+);
+CREATE INDEX auth_limit_expiry ON auth_limits(expires);
+CREATE INDEX sessions_owner ON sessions(owner);
+"""
+
+
+def validate_schema(conn):
+    """Reject partial or incompatible migrations before committing."""
+    for table, columns in {
+        "accounts": "owner,username,password_hash,created",
+        "sessions": "digest,owner,expires",
+        "student_data": "owner,bucket,item,payload,version,updated",
+        "auth_limits": "bucket,expires,used",
+        "practice_state": "id,owner,rowid,revision,answers,updated",
+        "attempts": "id,rows,result",
+        "guest_imports": "guest_hash,owner,imported_at,count",
+        "mistakes": "source,rid,reason",
+        "review_tasks": "source,rid,day,due,child,scope",
+        "timed_exam": "id,blueprint,seed,started,deadline,flagged,visited,position,ended",
+    }.items():
+        conn.execute(
+            sql.SQL("SELECT {} FROM {}.{} LIMIT 0").format(
+                sql.SQL(",").join(map(sql.Identifier, columns.split(","))),
+                sql.Identifier(SCHEMA),
+                sql.Identifier(table),
+            )
+        )
+    if conn.execute("SELECT current_schema()").fetchone()[0] != SCHEMA:
+        raise RuntimeError("Student schema must be first in search path")
 
 
 def migrate(conn):
@@ -99,13 +152,20 @@ def migrate(conn):
         }
         if not set(re.findall(r"CREATE TABLE (\w+)", DDL)) <= tables:
             raise RuntimeError("Existing student schema is incomplete. No changes applied.")
+        changed = False
         if "student_data" not in tables:
             conn.execute(student_data.TABLE)
-            return True
-        return False
+            changed = True
+        if "auth_limits" not in tables:
+            conn.execute(ACCESS_DDL)
+            changed = True
+        validate_schema(conn)
+        return changed
     conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(SCHEMA)))
     conn.execute(DDL)
     conn.execute(student_data.TABLE)
+    conn.execute(ACCESS_DDL)
+    validate_schema(conn)
     return True
 
 
@@ -157,6 +217,8 @@ def copy_guest(conn, guest_hash, owner, details=False):
             "SELECT bucket,item,payload,version,updated FROM student_data WHERE owner=?",
             (guest_hash,),
         ).fetchall()
+        if any(doc[0] == "recovery" for doc in docs):
+            raise HTTPException(409, "Guest history contains account-only data.")
         if not rows and not docs:
             return (0, 0) if details else 0
         if not conn.execute(
@@ -207,6 +269,14 @@ def copy_guest(conn, guest_hash, owner, details=False):
                         f"INSERT INTO {table}({columns}) VALUES ({placeholders})",
                         records,
                     )
+        # Both sources can carry a running exam. Reject the entire import so
+        # the student can finish the account exam and retry with the same cookie.
+        if conn.execute(
+            """SELECT 1 FROM timed_exam t JOIN practice_state s ON t.id=s.id
+               WHERE s.owner=%s AND t.ended IS NULL AND t.deadline>%s LIMIT 1 OFFSET 1""",
+            (owner, mock.simulator.now()),
+        ).fetchone():
+            raise HTTPException(409, "Finish your account exam before importing another active exam.")
     return (len(rows), len(docs)) if details else len(rows)
 
 

@@ -112,7 +112,12 @@ def report(db, owner, ctx=None):
         if now-start >= 7*86400:
             stats["mature"] += 1
             stats["returned"] += int(any(86400 <= t-start <= 7*86400 for t in launches[i+1:]))
-    history = {c: [(k, wrong) for _, _, k, wrong in sorted(v)] for c,v in events.items()}
+    # Questions from one submission share the timestamp and sequence.
+    # Preserve their stored order instead of using the record ID as a tie-breaker.
+    history = {
+        c: [(k, wrong) for _, _, k, wrong in sorted(v, key=lambda event: event[:2])]
+        for c, v in events.items()
+    }
     items = []
     for _, cid, source in priorities(history):
         eligible = []

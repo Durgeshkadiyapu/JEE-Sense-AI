@@ -5,6 +5,8 @@ import json
 import random
 import secrets
 import sqlite3
+from copy import deepcopy
+from threading import Lock
 from collections import Counter
 from contextlib import closing
 from decimal import Decimal, InvalidOperation
@@ -29,23 +31,61 @@ SUBJECTS = ("Mathematics", "Physics", "Chemistry")
 PREVIEW_ROWS = None
 
 
+def _sources():
+    yield BANK / "validated.jsonl"
+    april = BANK / "april2026/extracted.jsonl"
+    if april.exists():
+        yield april
+
+
 def source_rows():
-    for path in (BANK / "validated.jsonl", BANK / "april2026/extracted.jsonl"):
-        if path.name == "extracted.jsonl" and not path.exists():
-            continue
+    for path in _sources():
         with path.open(encoding="utf8") as stream:
             for line in stream:
                 yield json.loads(line)
 
 
+_catalog_lock = Lock()
+_catalog_snapshot = None
+
+
+def _catalog_inputs():
+    # Read the exact bytes we hash. Even same-size changes with a restored
+    # timestamp must invalidate an approval. Review order determines precedence.
+    reviews = sorted((BANK / "reviews").glob("question-review-batch-*.json"))
+    return [(path, path.read_bytes()) for path in [*reviews, *_sources()]]
+
+
 def catalog():
+    global _catalog_snapshot
     if PREVIEW_ROWS is not None:
-        return {k: dict(v) for k, v in PREVIEW_ROWS.items()}
+        return deepcopy(PREVIEW_ROWS)
+    with _catalog_lock:
+        inputs = _catalog_inputs()
+        signature = tuple((p, hashlib.sha256(raw).digest()) for p, raw in inputs)
+        if _catalog_snapshot is None or _catalog_snapshot[0] != signature:
+            approved = _approved_rows(inputs)
+            containers = {k for row in approved.values() for k, value in row.items()
+                          if isinstance(value, (list, dict))}
+            _catalog_snapshot = signature, approved, containers
+        _, rows, containers = _catalog_snapshot
+    # Request handlers can annotate rows. Never share mutable containers.
+    copies = {rid: row.copy() for rid, row in rows.items()}
+    for row in copies.values():
+        for key in containers:
+            if key in row:
+                row[key] = deepcopy(row[key])
+    return copies
+
+
+def _approved_rows(inputs):
     reviews = {}
-    for path in sorted((BANK / "reviews").glob("question-review-batch-*.json")):
-        reviews.update(json.loads(path.read_text(encoding="utf8")))
+    for path, raw in inputs:
+        if path.suffix == ".json":
+            reviews.update(json.loads(raw))
     eligible = {}
-    for row in source_rows():
+    for row in (json.loads(line.decode("utf8")) for path, raw in inputs
+                if path.suffix == ".jsonl" for line in io.BytesIO(raw)):
         if row.get("flags"):
             continue
         if row["record_id"] in reviews:
@@ -272,6 +312,8 @@ def create_attempt(rows, owner):
     for row in rows:
         checked_image(row)
     with closing(attempts(owner)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        study.guard(db, owner)
         token = insert_attempt(db, rows, owner)
     return public_attempt(token, rows)
 
@@ -320,6 +362,8 @@ def resume(token: str, owner: str = Depends(guest)):
         if info and not result and info["server_time"] >= info["deadline"]:
             submit(token,None,0,owner)
             rows, result, answers, revision = attempt(db, token, owner)
+        if result is not None or not info:
+            study.guard(db, owner)
         guidance = learning.guidance(db, token, rows)
         navigation = student_store.student_data.read(db, owner, "navigation", token)[0] if not info else {}
     return dict(public_attempt(token,rows), exam=info, navigation=navigation, guidance=guidance, answers=answers, revision=revision, result=result)
@@ -386,10 +430,11 @@ def practice_draft(token: str, draft: simulator.Draft, owner: str = Depends(gues
         if simulator.state(db, token) or result is not None:
             raise HTTPException(409, "Only open practice attempts accept this draft.")
         check_revision(draft.revision, actual)
-        visited, flags = set(draft.visited), set(draft.flagged)
-        if draft.position not in visited or not flags <= visited or not visited <= set(range(len(rows))):
-            raise HTTPException(422, "Invalid question navigation.")
+        study.guard(db, owner)
+        flags, visited = draft.navigation(len(rows))
         clean = validate_answers(rows, draft.answers)
+        if any(i not in visited and row["record_id"] in clean for i, row in enumerate(rows)):
+            raise HTTPException(422, "Visit the question before answering.")
         state = dict(position=draft.position, flagged=sorted(flags), visited=sorted(visited))
         docs = student_store.student_data
         old, version = docs.read(db, owner, "navigation", token)
@@ -411,6 +456,7 @@ def save(token: str, answers: dict[str,str], revision: int = Query(ge=0), owner:
             raise HTTPException(409, "Use the timed exam draft endpoint.")
         if result is not None:
             raise HTTPException(409, "Already submitted. Reload to see the score.")
+        study.guard(db, owner)
         check_revision(revision,actual)
         clean = validate_answers(rows, answers)
         if clean != previous:
@@ -423,12 +469,21 @@ def save(token: str, answers: dict[str,str], revision: int = Query(ge=0), owner:
 @router.post("/attempt/{token}/submit")
 def submit(token: str, answers: dict[str,str] | None = None, revision: int = Query(0,ge=0),
            owner: str = Depends(guest)):
+    return _finalize(token, answers, revision, owner)
+
+
+def _finalize(token, answers, revision, owner, *, sweep=False):
     with closing(attempts(owner)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         rows, result, saved, actual = attempt(db, token, owner)
+        info = simulator.state(db,token)
+        if sweep:
+            if result is not None or not info or info["server_time"] < info["deadline"]:
+                return
+        elif result is not None or not info or info["server_time"] >= info["deadline"]:
+            study.guard(db, owner)
         if result is not None:
             return result
-        info = simulator.state(db,token)
         expired = bool(info and info["server_time"] >= info["deadline"])
         if not expired:
             check_revision(revision,actual)
@@ -443,12 +498,16 @@ def submit(token: str, answers: dict[str,str] | None = None, revision: int = Que
             if nav:
                 for i, item in enumerate(result["questions"]):
                     item["flagged"] = i in nav["flagged"]
-        learning.schedule(db, token, result)
+        learning.schedule(db, token, result, {r["record_id"] for r in rows if "retry_of" in r})
         db.execute("UPDATE attempts SET result=? WHERE id=?", (json.dumps(result),token))
         db.execute("""UPDATE practice_state SET answers=?,revision=revision+1,
                       updated=CURRENT_TIMESTAMP WHERE id=?""",(json.dumps(clean),token))
-        return result
-
+        # Legacy databases may contain overlapping exams. Persist the finish,
+        # but withhold the answer key until the remaining exam ends.
+        blocked = info and not sweep and simulator.active(db, owner)
+    if blocked:
+        raise HTTPException(409, "Submitted. Finish the other active exam to view answers.")
+    return result
 
 
 @router.post("/library/{rid}/practice")
@@ -506,6 +565,7 @@ def start_revision(token: str, rid: str, day: int, owner: str = Depends(guest)):
     with closing(attempts(owner)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         rows, _, _, _ = attempt(db, token, owner)
+        study.guard(db, owner)
         return learning.launch(db, owner, token, rid, day, rows, ctx)
 
 

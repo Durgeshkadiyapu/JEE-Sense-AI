@@ -38,7 +38,7 @@ def setup(db):
         PRIMARY KEY(source,rid,day), FOREIGN KEY(source,rid) REFERENCES mistakes(source,rid))""")
 
 
-def schedule(db, token, result):
+def schedule(db, token, result, retries=()):
     # Keep one finite sequence per original miss. Drill errors can still be annotated.
     followup = db.execute("SELECT 1 FROM review_tasks WHERE child=?", (token,)).fetchone()
     stamp = now()
@@ -47,7 +47,7 @@ def schedule(db, token, result):
             continue
         pair = (token, q["record_id"])
         db.execute("INSERT INTO mistakes(source,rid) VALUES (?,?) ON CONFLICT DO NOTHING", pair)
-        if not followup:
+        if not followup and q["record_id"] not in retries:
             db.executemany("INSERT INTO review_tasks(source,rid,day,due) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
                            [(*pair, day, stamp + day * 86400) for day in DAYS])
 
@@ -169,6 +169,31 @@ def queue(db, owner):
     return items
 
 
+def unused_questions(db, owner, cid, ctx):
+    """Use the same inventory for mentor readiness and actual revision starts."""
+    pool, _, labels = ctx
+    seen, pixels, families = set(), set(), set()
+    for (raw,) in db.execute("""SELECT a.rows FROM attempts a JOIN practice_state s ON s.id=a.id
+                               WHERE s.owner=?""", (owner,)):
+        for prior in json.loads(raw):
+            seen.add(prior["record_id"])
+            pixels.add(prior["pixel_sha256"])
+            item = pack_item(prior)
+            if item and item["chapter"] == cid:
+                families.add(item["family"])
+    candidates, variants = [], []
+    for key, chapter in labels.items():
+        if chapter != cid or key in seen or pool[key]["pixel_sha256"] in pixels:
+            continue
+        item = pack_item(pool[key])
+        if item and item["chapter"] == cid:
+            if item["family"] in families:
+                continue
+            variants.append(pool[key])
+        candidates.append(pool[key])
+    return candidates, variants
+
+
 def launch(db, owner, source, rid, day, rows, ctx):
     from . import mock
     task = db.execute("SELECT due,child FROM review_tasks WHERE source=? AND rid=? AND day=?",
@@ -185,27 +210,10 @@ def launch(db, owner, source, rid, day, rows, ctx):
     cid = labels.get(rid)
     if not cid or not matches(row, pool):
         raise HTTPException(409, "No current verified chapter for this question.")
-    seen, pixels, families = set(), set(), set()
-    for (raw,) in db.execute("""SELECT a.rows FROM attempts a JOIN practice_state s ON s.id=a.id
-                               WHERE s.owner=?""", (owner,)):
-        for prior in json.loads(raw):
-            seen.add(prior["record_id"])
-            pixels.add(prior["pixel_sha256"])
-            item = pack_item(prior)
-            if item and item["chapter"] == cid:
-                families.add(item["family"])
-    candidates, variants = [], []
+    candidates, variants = unused_questions(db, owner, cid, ctx)
     origin = pack_item(row)
-    for key, chapter in labels.items():
-        if chapter != cid or key in seen or pool[key]["pixel_sha256"] in pixels:
-            continue
-        item = pack_item(pool[key])
-        if item and item["chapter"] == cid:
-            if item["family"] in families:
-                continue
-            if origin and origin["chapter"] == cid:
-                variants.append(pool[key])
-        candidates.append(pool[key])
+    if not origin or origin["chapter"] != cid:
+        variants = []
     if not candidates:
         raise HTTPException(409, "No unused match remains. Repeat from the library for practice only.")
     selected = secrets.choice(variants or candidates)

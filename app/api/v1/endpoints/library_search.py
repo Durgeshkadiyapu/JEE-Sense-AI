@@ -25,7 +25,7 @@ def signature(ids, docs):
 
 
 class Index:
-    def __init__(self, ids, docs, folder=None):
+    def __init__(self, ids, docs, folder=None, *, assets=None):
         self.ids = tuple(ids)
         self.post = defaultdict(list)
         self.lock = Lock()
@@ -44,19 +44,21 @@ class Index:
                 import onnxruntime as ort
                 import tokenizers
                 folder = Path(folder)
+                assets = Path(assets or folder)
                 with np.load(folder/'search.npz',allow_pickle=False) as z:
                     if str(z['signature']) != signature(ids,docs):
                         return
                     for key,file in [('model','model_optimized.onnx'),('tokenizer','tokenizer.json')]:
-                        if hashlib.sha256((folder/file).read_bytes()).hexdigest()!=str(z[key]):
+                        if hashlib.sha256((assets/file).read_bytes()).hexdigest()!=str(z[key]):
                             return
+                    self.asset_hashes = str(z['model']), str(z['tokenizer'])
                     E=z['E']
                     if E.shape!=(n,384) or not np.isfinite(E).all():
                         return
                 opts=ort.SessionOptions()
                 opts.intra_op_num_threads=3
-                session=ort.InferenceSession(str(folder/'model_optimized.onnx'),opts,providers=['CPUExecutionProvider'])
-                tokenizer=tokenizers.Tokenizer.from_file(str(folder/'tokenizer.json'))
+                session=ort.InferenceSession(str(assets/'model_optimized.onnx'),opts,providers=['CPUExecutionProvider'])
+                tokenizer=tokenizers.Tokenizer.from_file(str(assets/'tokenizer.json'))
                 tokenizer.no_padding()
                 tokenizer.enable_truncation(max_length=256)
                 self.dense=(np,tokenizer,session,E)
@@ -65,21 +67,26 @@ class Index:
                 self.dense=None
 
     @lru_cache(maxsize=64)
-    def cosine(self,q):
+    def query_vector(self,q):
         np,t,s,E=self.dense
         with self.lock:
             x=np.array([t.encode(q).ids],dtype=np.int64)
             h=s.run(None,dict(input_ids=x,attention_mask=np.ones_like(x),token_type_ids=x*0))[0][0,0]
-            return np.einsum('ij,j->i',E,h/np.linalg.norm(h))
+            return h/np.linalg.norm(h)
+
+    @lru_cache(maxsize=64)
+    def cosine(self,q):
+        np,_,_,E=self.dense
+        return np.einsum('ij,j->i',E,self.query_vector(q))
 
     def rank(self,q,allowed,mode):
         keep={i for i,k in enumerate(self.ids) if k in allowed}
         bm=Counter()
-        if mode!='semantic':
-            for w in sorted(set(tokens(q))):
-                for i,value in self.post.get(w,()):
-                    if i in keep:
-                        bm[i]+=self.idf[w]*value
+        # Always prepare lexical results so an unavailable encoder has a real fallback.
+        for w in sorted(set(tokens(q))):
+            for i,value in self.post.get(w,()):
+                if i in keep:
+                    bm[i]+=self.idf[w]*value
         lexical=sorted(bm,key=lambda i:(-bm[i],i))
         if mode=='bm25' or not keep or self.dense is None:
             return [self.ids[i] for i in lexical], 'bm25'

@@ -24,7 +24,6 @@ def clients(tmp_path, monkeypatch):
     monkeypatch.setattr(mock, "catalog", lambda: pool)
     monkeypatch.setattr(mock, "checked_image", lambda row: None)
     monkeypatch.setattr(mock, "reviewed_chapters", lambda p: ({}, dict.fromkeys(p, 1)))
-    accounts.recent.clear()
     app = FastAPI()
     app.include_router(mock.router)
     with temporary_schema(), TestClient(app) as a, TestClient(app) as b:
@@ -74,10 +73,11 @@ def test_sessions(clients):
 def test_transfer_and_scoring(clients):
     a, b, login = clients
     b.post("/exams")
-    draft = a.post("/exams").json()["attempt_id"]
     path = "/attempt/" + a.post("/attempts?num_questions=1").json()["attempt_id"]
     rid = a.get(path).json()["questions"][0]["record_id"]
     assert a.post(path + "/submit", json={rid: "1"}).json()["score"] == -1
+    draft = a.post("/exams").json()["attempt_id"]
+    assert a.get(path).status_code == 409
     cookie = a.cookies[mock.GUEST_COOKIE]
     assert a.post("/account/register", json=login).status_code == 200
     assert a.get("/attempts").json()["items"] == []
@@ -99,6 +99,8 @@ def test_transfer_and_scoring(clients):
     assert b.post("/account/import").status_code == 409
     assert b.get("/attempt/" + draft).json()["exam"]
     assert len(b.get("/attempts").json()["items"]) == 2
+    assert b.post(path + "/submit").status_code == 409
+    assert b.post("/attempt/" + draft + "/submit").json()["score"] == 0
     new = "/attempt/" + b.post("/attempts?num_questions=1").json()["attempt_id"]
     q = a.get(new).json()["questions"][0]["record_id"]
     assert a.put(new + "/answers?revision=0", json={q: "1"}).status_code == 200
@@ -153,3 +155,18 @@ def test_import_rollback_and_retry(clients):
     assert a.get("/attempts").json()["items"][0]["attempt_id"] == token
     assert a.post("/account/logout").status_code == 200
     assert a.get("/attempt/" + token).status_code == 404
+
+
+def test_overlapping_exam_import_is_atomic(clients):
+    a, _, login = clients
+    guest = a.post("/exams").json()["attempt_id"]
+    assert a.post("/account/register", json=login).status_code == 200
+    account = a.post("/exams").json()["attempt_id"]
+    assert account != guest
+    assert a.post("/account/import").status_code == 409
+    assert a.get("/attempt/" + guest).status_code == 404
+    assert a.post("/exams").json()["attempt_id"] == account
+    assert a.post("/attempt/" + account + "/submit").status_code == 200
+    assert a.post("/account/import").json() == {"imported": 1}
+    assert a.post("/exams").json()["attempt_id"] == guest
+    assert a.get("/attempt/" + account).status_code == 409

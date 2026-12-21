@@ -29,7 +29,7 @@ def count(bucket, marks, repeat, guided):
         bucket["first_" + outcome] += 1
 
 
-def summarize(db, owner, days, subjects, today=None):
+def summarize(db, owner, days, subjects, today=None, *, study_context=None):
     today = today or datetime.now(IST).date()
     since = today - timedelta(days=days-1) if days else None
     # Read earlier completions too. A date filter must never turn a repeat into a first try.
@@ -59,7 +59,7 @@ def summarize(db, owner, days, subjects, today=None):
             seen.update(r["record_id"] for r in rows)
             continue
         if context is None:
-            context = revision.context()
+            context = study_context or revision.context()
         pool, chapters, labels = context
         completed += 1
         scores = json.loads(result)
