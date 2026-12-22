@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 export const base = "/api/v1/mock/";
 // Preview metadata is provided by FastAPI, independent of deployment URL.
 export let originalPreview = false;
@@ -19,44 +19,74 @@ export async function api<T>(
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<T> {
-  const res = await fetch(base + path, {
-    method,
-    signal,
-    cache: "no-store",
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: JSON.stringify(body),
-  });
-  if (res.headers.get("X-JEE-Bank") === "original-preview")
-    originalPreview = true;
-  if (res.ok && path === "profile" && method === "GET")
-    supportsMint =
-      res.headers.get("X-JEE-Themes")?.split(" ").includes("mint") ?? false;
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    if (res.status >= 500 && !data.detail)
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (signal?.aborted) cancel();
+  signal?.addEventListener("abort", cancel, { once: true });
+  const timeout = setTimeout(
+    cancel,
+    path.includes("tutor") || path.includes("mentor") ? 90000 : 45000,
+  );
+  try {
+    const res = await fetch(base + path, {
+      method,
+      signal: controller.signal,
+      cache: "no-store",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: JSON.stringify(body),
+    });
+    if (res.headers.get("X-JEE-Bank") === "original-preview")
+      originalPreview = true;
+    if (res.ok && path === "profile" && method === "GET")
+      supportsMint =
+        res.headers.get("X-JEE-Themes")?.split(" ").includes("mint") ?? false;
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (res.status >= 500 && !data.detail)
+        throw new Failure(
+          res.status,
+          "Couldn’t reach the study server. Try again shortly.",
+          res.headers.get("X-Request-ID") || undefined,
+          Number(res.headers.get("Retry-After")) ||
+            (res.status === 429 ? 60 : 0),
+        );
       throw new Failure(
         res.status,
-        "Couldn’t reach the study server. Try again shortly.",
+        typeof data.detail === "string"
+          ? data.detail
+          : data.detail?.message || "Request failed. Try again.",
         res.headers.get("X-Request-ID") || undefined,
         Number(res.headers.get("Retry-After")) || (res.status === 429 ? 60 : 0),
       );
-    throw new Failure(
-      res.status,
-      typeof data.detail === "string"
-        ? data.detail
-        : data.detail?.message || "Request failed. Try again.",
-      res.headers.get("X-Request-ID") || undefined,
-      Number(res.headers.get("Retry-After")) || (res.status === 429 ? 60 : 0),
-    );
+    }
+    return await res.json();
+  } catch (e) {
+    if (signal?.aborted || e instanceof Failure) throw e;
+    if (controller.signal.aborted)
+      throw new TypeError("The server took too long to respond. Please retry.");
+    if (e instanceof TypeError)
+      throw new TypeError(
+        navigator.onLine
+          ? "Connection interrupted. Please retry."
+          : "You’re offline. Reconnect to continue.",
+      );
+    throw e;
+  } finally {
+    clearTimeout(timeout);
+    signal?.removeEventListener("abort", cancel);
   }
-  return res.json();
 }
 export function useData<T>(path: string) {
+  const [generation, refresh] = useState(0);
+  const retry = useCallback(() => refresh((n) => n + 1), []);
   const [state, set] = useState<{ path: string; data?: T; error?: string }>({
     path: "",
   });
   useEffect(() => {
     if (!path) return;
+    set((old) =>
+      old.path === path && old.data !== undefined ? old : { path },
+    );
     const controller = new AbortController();
     api<T>(path, "GET", undefined, controller.signal)
       .then((data) => {
@@ -66,8 +96,17 @@ export function useData<T>(path: string) {
         if (!controller.signal.aborted) set({ path, error: e.message });
       });
     return () => controller.abort();
-  }, [path]);
-  return state.path === path ? state : { path };
+  }, [path, generation]);
+  useEffect(() => {
+    if (state.path !== path || !state.error) return;
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [state, path, retry]);
+  return {
+    data: state.path === path ? state.data : undefined,
+    error: state.path === path ? state.error : undefined,
+    retry,
+  };
 }
 export type Item = { record_id: string; subject: string; type: string };
 export type Library = {

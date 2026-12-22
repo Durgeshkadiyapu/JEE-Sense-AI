@@ -1,3 +1,4 @@
+import { useSaveGuard } from "./useSaveGuard";
 import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -152,6 +153,7 @@ export default function Notebook({ reduced }: { reduced: boolean }) {
       n: all.filter((x) => (x.reason || "unclassified") === k).length,
     }))
     .sort((a, b) => b.n - a.n);
+  const retrySave = useSaveGuard(!!draft || saving, !!problem);
   const locked = !!draft || saving || pending;
   useEffect(() => {
     const parent = list.current,
@@ -179,7 +181,12 @@ export default function Notebook({ reduced }: { reduced: boolean }) {
         ...page,
         items: all.map((x) => (key(x) === id ? { ...x, ...stored } : x)),
       });
-      edit(undefined);
+      // Preserve keystrokes entered while the previous snapshot was in flight.
+      edit((current) =>
+        !current || current === draft
+          ? undefined
+          : { ...current, version: stored.version },
+      );
     } catch (e) {
       issue((e as Error).message);
     } finally {
@@ -424,7 +431,9 @@ export default function Notebook({ reduced }: { reduced: boolean }) {
                   {problem}{" "}
                   {draft && (
                     <>
-                      <button onClick={save}>Retry save</button>{" "}
+                      <button ref={retrySave} onClick={save}>
+                        Retry save
+                      </button>{" "}
                       <button
                         onClick={() => {
                           edit(undefined);
@@ -605,7 +614,12 @@ export default function Notebook({ reduced }: { reduced: boolean }) {
                     aria-label="My note"
                     maxLength={4000}
                     value={data.note}
-                    readOnly={saving}
+                    readOnly={
+                      saving &&
+                      (!!query.trim() ||
+                        draft?.reason !== m.reason ||
+                        draft?.resolved !== m.resolved)
+                    }
                     placeholder="What will I do differently next time?"
                     onChange={(e) => update({ note: e.target.value })}
                   />

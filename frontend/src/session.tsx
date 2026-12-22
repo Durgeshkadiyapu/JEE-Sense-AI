@@ -104,8 +104,22 @@ function Runner({ data }: { data: Attempt }) {
     rid = q.record_id;
   const count = Object.keys(answers).length;
   const finished = useRef(false);
+  const mounted = useRef(true);
+  const submitting = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const end = useRef(performance.now() + 1000 * left);
+  const syncClock = (serverTime?: number) => {
+    if (!exam || serverTime === undefined) return;
+    end.current = performance.now() + 1000 * (exam.deadline - serverTime);
+    time(Math.max(0, exam.deadline - serverTime));
+  };
   function receipt(r: Result) {
-    if (finished.current) return;
+    if (!mounted.current || finished.current) return;
     finished.current = true;
     confirm.current?.close();
     history.replaceState(null, "", "#attempt/" + data.attempt_id);
@@ -130,6 +144,46 @@ function Runner({ data }: { data: Attempt }) {
     if (err.status === 409 || err.status === 404) setConflict(true);
     setStatus("Unsaved · " + err.message);
   }
+  // A dropped response is ambiguous. Verify the complete snapshot before
+  // acknowledging it, without overwriting a different tab's newer answers.
+  async function persist(snap: typeof draft) {
+    const revision = rev.current;
+    try {
+      return await api<{ revision: number; server_time?: number }>(
+        exam ? "exams/" + data.attempt_id : path + "/practice-draft",
+        "PUT",
+        { ...snap, revision },
+      );
+    } catch (error) {
+      const code = (error as { status?: number }).status;
+      if (code && code < 500 && code !== 409) throw error;
+      const stored = await api<Attempt>(path).catch(() => null);
+      if (!stored) throw error;
+      if (stored.result) {
+        receipt(stored.result);
+        return null;
+      }
+      const nav = stored.exam || stored.navigation;
+      const same = (a: number[] | undefined, b: number[]) =>
+        a?.length === b.length && b.every((i) => a.includes(i));
+      if (
+        (stored.revision === revision + 1 || stored.revision === revision) &&
+        nav?.position === snap.position &&
+        same(nav.flagged, snap.flagged) &&
+        same(nav.visited, snap.visited) &&
+        Object.keys(stored.answers).length ===
+          Object.keys(snap.answers).length &&
+        Object.entries(snap.answers).every(
+          ([id, value]) => stored.answers[id] === value,
+        )
+      )
+        return {
+          revision: stored.revision,
+          server_time: stored.exam?.server_time,
+        };
+      throw error;
+    }
+  }
   function flush() {
     if (pending.current) return pending.current;
     if (conflict || expired) return Promise.resolve(false);
@@ -138,11 +192,9 @@ function Runner({ data }: { data: Attempt }) {
       while (saved.current !== latest.current) {
         const snap = latest.current;
         setStatus("Saving…");
-        const res = await api<{ revision: number }>(
-          exam ? "exams/" + data.attempt_id : path + "/practice-draft",
-          "PUT",
-          { ...snap, revision: rev.current },
-        );
+        const res = await persist(snap);
+        if (!res || finished.current || !mounted.current) return false;
+        syncClock(res.server_time);
         rev.current = res.revision;
         saved.current = snap;
       }
@@ -222,19 +274,32 @@ function Runner({ data }: { data: Attempt }) {
   }
   useEffect(() => {
     if (!exam) return;
-    const end = Date.now() + 1000 * (exam.deadline - exam.server_time);
+    let nextCheck = 0,
+      backoff = 1000;
     let running = false,
       alive = true;
     async function tick() {
-      const seconds = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const seconds = Math.max(
+        0,
+        Math.ceil((end.current - performance.now()) / 1000),
+      );
       time(seconds);
-      if (!seconds && !running && !finished.current) {
+      if (
+        !seconds &&
+        !running &&
+        !finished.current &&
+        performance.now() >= nextCheck
+      ) {
         confirm.current?.close();
         running = true;
         try {
           const check = await api<Attempt>(path);
           if (alive && check.result) receipt(check.result);
+          else if (alive && check.exam && check.revision >= rev.current)
+            syncClock(check.exam.server_time);
         } catch {
+          nextCheck = performance.now() + backoff;
+          backoff = Math.min(15000, backoff * 2);
           if (alive) setStatus("Reconnecting to load your score…");
         } finally {
           running = false;
@@ -243,19 +308,30 @@ function Runner({ data }: { data: Attempt }) {
     }
     const t = setInterval(tick, 1000);
     const reconcile = async () => {
-      if (document.hidden || finished.current) return;
+      if (document.hidden || finished.current || running) return;
+      if (performance.now() >= end.current) {
+        nextCheck = 0;
+        void tick();
+        return;
+      }
       try {
         const check = await api<Attempt>(path);
         if (alive && check.result) receipt(check.result);
         else if (
           alive &&
           check.exam &&
-          check.revision !== rev.current &&
+          check.revision >= rev.current &&
           !pending.current
-        )
-          setConflict(true);
+        ) {
+          syncClock(check.exam.server_time);
+          if (check.revision > rev.current) {
+            setConflict(true);
+            setStatus("Another tab saved changes. Reload to continue.");
+          } else if (saved.current === latest.current)
+            setStatus((s) => (s === "Reconnecting…" ? "Saved" : s));
+        }
       } catch {
-        if (alive) setStatus("Reconnecting…");
+        if (alive) setStatus((s) => (s === "Saved" ? "Reconnecting…" : s));
       }
     };
     document.addEventListener("visibilitychange", reconcile);
@@ -269,6 +345,8 @@ function Runner({ data }: { data: Attempt }) {
     };
   }, []);
   async function submit() {
+    if (submitting.current || finished.current || locked) return;
+    submitting.current = true;
     setBusy(true);
     try {
       if (!(await flush())) return;
@@ -286,6 +364,7 @@ function Runner({ data }: { data: Attempt }) {
       fail(e);
     } finally {
       confirm.current?.close();
+      submitting.current = false;
       if (!finished.current) setBusy(false);
     }
   }

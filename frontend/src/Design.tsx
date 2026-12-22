@@ -25,7 +25,10 @@ export function Design({
       {root &&
         createPortal(
           <>
-            <style>{style.replace(/\bbody\b/g, ".sheet")}{shared}</style>
+            <style>
+              {style.replace(/\bbody\b/g, ".sheet")}
+              {shared}
+            </style>
             <div className="sheet" data-page={page}>
               {children}
             </div>
@@ -108,7 +111,10 @@ export function Launch({ expired = false }: { expired?: boolean }) {
         fail("Password updated. Please log in.");
         return;
       }
-      const p = await api<{ onboarded: boolean }>("profile");
+      // Registration or login already succeeded. Setup also checks onboarding on boot.
+      const p = await api<{ onboarded: boolean }>("profile").catch(() => ({
+        onboarded: false,
+      }));
       history.replaceState(
         null,
         "",
@@ -239,6 +245,7 @@ export function Launch({ expired = false }: { expired?: boolean }) {
             <div className="divider">or</div>
             <button
               className="guest"
+              disabled={busy}
               type="button"
               onClick={async () => {
                 try {

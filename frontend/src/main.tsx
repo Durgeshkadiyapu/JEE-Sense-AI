@@ -1,5 +1,5 @@
 import { currentTheme, syncLanding } from "./appearance";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useContext } from "react";
 import Coach from "./Coach";
 import { lazy, Suspense } from "react";
 import { navigate } from "./navigation";
@@ -618,7 +618,7 @@ function Attempts() {
   const [offset, set] = useState(0);
   const [mode, filter] = useState(""),
     [status, select] = useState("");
-  const { data, error } = useData<{
+  const { data, error, retry } = useData<{
     total: number;
     items: (History["items"][number] & { mode: string; status: string })[];
   }>(
@@ -627,9 +627,10 @@ function Attempts() {
       (mode ? "&mode=" + mode : "") +
       (status ? "&status=" + status : ""),
   );
-  const pending = useData<{ items: History["items"] }>(
+  const unfinished = useData<{ items: History["items"] }>(
     "history?status=pending&limit=1",
-  ).data?.items[0];
+  );
+  const pending = unfinished.data?.items[0];
   const scored = data?.items.filter((x) => x.score !== null) || [];
   return (
     <>
@@ -700,10 +701,19 @@ function Attempts() {
             {data
               ? data.total +
                 (data.total === 1 ? " matching attempt" : " matching attempts")
-              : "Loading history…"}
+              : error
+                ? "History unavailable"
+                : "Loading history…"}
           </p>
-          {!data ? (
-            <Feedback error={error} />
+          {error ? (
+            <p role="alert">
+              {error}{" "}
+              <button className="btn" onClick={retry}>
+                Retry history
+              </button>
+            </p>
+          ) : !data ? (
+            <Feedback />
           ) : (
             <>
               {!data.items.length &&
@@ -771,8 +781,23 @@ function Attempts() {
         </section>
         <aside className="recentCard">
           <div className="continueCard">
-            <h2>{pending ? "Continue preparing" : "Ready to practise?"}</h2>
-            {pending ? (
+            <h2>
+              {!unfinished.data
+                ? "Unfinished sessions"
+                : pending
+                  ? "Continue preparing"
+                  : "Ready to practise?"}
+            </h2>
+            {unfinished.error ? (
+              <p role="alert">
+                {unfinished.error}{" "}
+                <button className="btn" onClick={unfinished.retry}>
+                  Retry
+                </button>
+              </p>
+            ) : !unfinished.data ? (
+              <p role="status">Checking saved sessions…</p>
+            ) : pending ? (
               <>
                 <p>
                   {pending.deadline ? "Timed mock" : "Practice"} ·{" "}
@@ -796,7 +821,7 @@ function Attempts() {
             <h2>Score trend</h2>
             <p>
               {mode
-                ? "Up to five scores, oldest to newest"
+                ? "Up to five scores on this page, oldest to newest"
                 : "Filter by session type to compare scores."}
             </p>
             {mode && scored.length > 0 ? (
@@ -840,11 +865,43 @@ function Empty({ revision = false }: { revision?: boolean }) {
 import { Suggestions } from "./Suggestions";
 
 function Revision() {
-  const { data: planner, error } = useData<{
+  const {
+    data: planner,
+    error,
+    retry,
+  } = useData<{
     tasks: (Task & { date: string })[];
     now: number;
   }>("planner");
   const data = planner?.tasks;
+  const { setDue } = useContext(StudentContext);
+  useEffect(() => {
+    if (data)
+      setDue?.(
+        new Set(
+          data
+            .filter((t) => t.ready && t.available && t.score === null)
+            .map((t) => t.rid),
+        ).size,
+      );
+  }, [data, setDue]);
+  useEffect(() => {
+    if (!planner) return;
+    // Schedule against the server clock and the next India calendar day.
+    let delay = 86400 - ((planner.now + 19800) % 86400);
+    for (const t of planner.tasks)
+      if (t.available && !t.ready && !t.child && t.due > planner.now)
+        delay = Math.min(delay, t.due - planner.now);
+    const timer = setTimeout(retry, delay * 1000 + 500);
+    const resume = () => {
+      if (!document.hidden) retry();
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [planner, retry]);
   const today = planner
     ? new Date(planner.now * 1000 + 19800000).toISOString().slice(0, 10)
     : "";
@@ -871,19 +928,25 @@ function Revision() {
         title="Revision planner"
         art={garden}
         copy={
-          groups[0].filter((t) => t.date < today).length +
-          " overdue · " +
-          groups[0].filter((t) => t.date === today).length +
-          " due today · IST"
+          !data
+            ? error
+              ? "Couldn’t update your review schedule."
+              : "Checking your review schedule…"
+            : groups[0].filter((t) => t.date < today).length +
+              " overdue · " +
+              groups[0].filter((t) => t.date === today).length +
+              " due today · IST"
         }
       />
       <div className="reviewGrid">
         <section className="planList">
           <h2>Your reviews</h2>
-          <p>
-            {groups[0].length} ready now · {groups[1].length} upcoming ·{" "}
-            {groups[2].length} complete
-          </p>
+          {data && (
+            <p>
+              {groups[0].length} ready now · {groups[1].length} upcoming ·{" "}
+              {groups[2].length} complete
+            </p>
+          )}
           {checks.length > 0 && (
             <p>
               {checks.filter((t) => t.score === 4).length} of {checks.length}{" "}
@@ -945,8 +1008,15 @@ function Revision() {
               </button>
             ))}
           </div>
-          {!data ? (
-            <Feedback error={error} />
+          {error ? (
+            <p role="alert">
+              {error}{" "}
+              <button className="btn" onClick={retry}>
+                Retry reviews
+              </button>
+            </p>
+          ) : !data ? (
+            <Feedback />
           ) : !tasks.length ? (
             <Empty revision />
           ) : !groups[tab].length ? (
@@ -993,7 +1063,13 @@ function Revision() {
                 ) : !t.available ? (
                   "Waiting for chapter"
                 ) : !t.ready ? (
-                  date(new Date(t.due * 1000))
+                  new Date(t.due * 1000).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    day: "numeric",
+                    month: "short",
+                    hour: "numeric",
+                    minute: "2-digit",
+                  }) + " IST"
                 ) : (
                   <Start
                     url={
@@ -1149,7 +1225,12 @@ function App() {
           ? "assistant"
           : route;
   useEffect(() => {
-    if ((!shared && route !== "attempt") || !identity || route === "dashboard")
+    if (
+      (!shared && route !== "attempt") ||
+      !identity ||
+      route === "dashboard" ||
+      route === "revision"
+    )
       return;
     const controller = new AbortController();
     api<{ dueCount: number }>(
@@ -1161,7 +1242,13 @@ function App() {
       .then((d) => setDue(d.dueCount))
       .catch(() => {});
     return () => controller.abort();
-  }, [!!shared, identity, route === "attempt"]);
+  }, [
+    !!shared,
+    identity,
+    route === "attempt",
+    route === "revision",
+    route === "dashboard",
+  ]);
   return (
     <StudentContext.Provider
       value={{ profile: p, user: identity, due, setDue }}

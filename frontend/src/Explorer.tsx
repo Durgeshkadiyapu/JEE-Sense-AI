@@ -106,6 +106,8 @@ export function Explorer({
     [zoom, resize] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null),
     input = useRef<HTMLInputElement>(null);
+  const [marks, setMarks] = useState<"loading" | "ready" | "failed">("loading");
+  const [requestMarks, reloadMarks] = useState(0);
   const [cursor, select] = useState<number>(restored?.cursor || 0);
   const drawer = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -171,7 +173,12 @@ export function Explorer({
       if (
         e.key === "/" &&
         !dialog.current?.open &&
-        e.composedPath()[0] !== input.current
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.metaKey &&
+        !(e.composedPath()[0] as Element)?.matches?.(
+          "input,textarea,select,[contenteditable]",
+        )
       ) {
         e.preventDefault();
         input.current?.focus();
@@ -188,14 +195,19 @@ export function Explorer({
         ids.push(...r.items.map((x) => x.record_id));
         if (ids.length >= r.total || !r.items.length) break;
       }
-      if (live) save(ids);
+      if (live) {
+        save(ids);
+        setMarks("ready");
+      }
     }
-    load().catch((e) => fail(e.message));
+    load().catch(() => {
+      if (live) setMarks("failed");
+    });
     return () => {
       live = false;
       window.removeEventListener("keydown", shortcut);
     };
-  }, []);
+  }, [requestMarks]);
   const { saved: only, ...rest } = filters;
   const params = new URLSearchParams({ limit: "6", supplemental: "true" });
   for (const [k, v] of Object.entries(rest)) if (v) params.set(k, String(v));
@@ -207,9 +219,15 @@ export function Explorer({
     params.set("saved_only", "true");
     params.set("refresh", String(saved.length));
   }
-  const { data, error: problem } = useData<Library>("library?" + params);
+  const { data, error: problem, retry } = useData<Library>("library?" + params);
   const [last, keep] = useState<Library>();
   useEffect(() => {
+    if (data && data.total <= filters.offset && filters.offset) {
+      filter({ offset: Math.max(0, Math.floor((data.total - 1) / 6) * 6) });
+      return;
+    }
+    if (data && cursor >= data.items.length && cursor)
+      select(Math.max(0, data.items.length - 1));
     if (data) keep(data);
   }, [data]);
   useLayoutEffect(() => {
@@ -282,7 +300,7 @@ export function Explorer({
         aria-label="Bookmark"
         className="save"
         aria-pressed={saved.includes(id)}
-        disabled={busy}
+        disabled={busy || marks !== "ready"}
         onClick={() => mark(id)}
       >
         <Bookmark />
@@ -507,7 +525,7 @@ export function Explorer({
             onClick={() => filter({ saved: !only })}
           >
             <Bookmark />
-            Saved {saved.length}
+            Saved {marks === "ready" ? saved.length : "…"}
           </button>
         </div>
         <div className="layout">
@@ -559,10 +577,21 @@ export function Explorer({
                 </select>
               </label>
             </div>
-            {error && <p role="alert">{error}</p>}
-            {problem && (
-              <button onClick={() => location.reload()}>Retry search</button>
+            {marks === "failed" && (
+              <p role="alert">
+                Bookmarks unavailable.{" "}
+                <button
+                  onClick={() => {
+                    setMarks("loading");
+                    reloadMarks((n) => n + 1);
+                  }}
+                >
+                  Retry bookmarks
+                </button>
+              </p>
             )}
+            {error && <p role="alert">{error}</p>}
+            {problem && <button onClick={retry}>Retry search</button>}
             {data?.total === 0 && (
               <button
                 onClick={() => {

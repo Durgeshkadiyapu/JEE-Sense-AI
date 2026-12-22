@@ -31,7 +31,7 @@ const start: Actions["start"] = async (
 };
 function Home({ identity }: { identity: Identity }) {
   const [revision, refresh] = useState(0);
-  const { data, error } = useData<DashboardData>(
+  const { data, error, retry } = useData<DashboardData>(
     "dashboard/home" + (revision ? "?refresh=" + revision : ""),
   );
   useEffect(() => {
@@ -80,7 +80,10 @@ function Home({ identity }: { identity: Identity }) {
       {root && data
         ? createPortal(
             <>
-              <style>{css}{shared}</style>
+              <style>
+                {css}
+                {shared}
+              </style>
               <Dashboard
                 data={{
                   ...data,
@@ -110,17 +113,17 @@ function Home({ identity }: { identity: Identity }) {
             root,
           )
         : null}
-      {!data && <Opening error={error} />}
+      {!data && <Opening retry={retry} error={error} />}
     </div>
   );
 }
-function Opening({ error }: { error?: string }) {
+function Opening({ error, retry }: { error?: string; retry?: () => void }) {
   return (
     <section className="opening" role="status">
       {error ? (
         <>
           {error}
-          <button onClick={() => location.reload()}>Retry dashboard</button>
+          <button onClick={retry}>Retry dashboard</button>
         </>
       ) : (
         <span className="routeWait">Opening dashboard…</span>
