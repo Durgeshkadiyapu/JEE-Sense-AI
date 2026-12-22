@@ -14,4 +14,4 @@ COPY scripts/syllabus_seed.json scripts/
 COPY frontend/public/assets/home/DMSans_400Regular.ttf frontend/public/assets/home/
 COPY --from=web /web/dist frontend/dist
 USER 10001
-CMD ["sh", "-c", "python -m app.db.student_store && exec uvicorn app.preview:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn app.preview:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log --proxy-headers --forwarded-allow-ips='*'"]
