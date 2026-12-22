@@ -66,7 +66,7 @@ def test_link_preserves_owner_and_password(flow):
     assert c.post("/google", json=dict(data, current_password=password)).is_success
     assert c.get("/me").json()["password_enabled"]
     with store.connect() as db:
-        assert db.execute("SELECT owner FROM google_identities").fetchone() == original
+        assert db.execute("SELECT owner FROM student_data WHERE bucket='google' AND item='provider'").fetchone() == original
     assert c.post("/logout").is_success
     assert c.post("/login", json=login).is_success
     claims.update(sub="other", nonce=c.get("/google").json()["nonce"])
@@ -85,8 +85,13 @@ def test_reject_unverified_or_wrong_browser(flow):
     assert not c.get("/me").json()["username"]
 
 
-def test_additive_migration(flow):
+def test_mapping_and_session_roll_back_together(flow, monkeypatch):
+    c, _ = flow
+    def fail(*args):
+        raise RuntimeError("session unavailable")
+    monkeypatch.setattr(accounts, "issue_session", fail)
+    with pytest.raises(RuntimeError, match="session unavailable"):
+        c.post("/google", json={"credential":"approved"})
     with store.connect() as db:
-        db.execute("DROP TABLE google_identities")
-        assert store.migrate(db)
-        assert not store.migrate(db)
+        assert db.execute("SELECT count(*) FROM student_data WHERE bucket='google'").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM accounts").fetchone() == (0,)

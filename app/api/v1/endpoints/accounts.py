@@ -130,7 +130,8 @@ def me(request: Request, response: Response):
     if user and "@" in user[1]:
         with connect() as db:
             provider = db.execute(
-                "SELECT password_enabled FROM google_identities WHERE owner=%s", (user[0],)
+                """SELECT (payload::json->>'password_enabled')::boolean FROM student_data
+                   WHERE owner=%s AND bucket='google' AND item='provider'""", (user[0],)
             ).fetchone()
     return dict(
         **({"google": True, "password_enabled": provider[0]} if provider else {}),
@@ -447,10 +448,15 @@ def google_login(request: Request, response: Response, body: dict):
     email = identifier({"email": claims.get("email")})
     # A matching email alone never authorizes access to a password account.
     with connect() as db:
-        db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("google:" + subject,))
+        # The existing (owner,bucket,item) key enforces uniqueness in both
+        # directions. Write both account-only records in the session transaction.
+        key = "google:" + digest(subject)
+        db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
         linked = db.execute(
-            """SELECT owner,username FROM google_identities JOIN accounts USING(owner)
-               WHERE subject=%s FOR UPDATE OF accounts""", (subject,)
+            """SELECT a.owner,a.username FROM student_data d
+               JOIN accounts a ON a.owner=(d.payload::json->>'owner')
+               WHERE d.owner=%s AND d.bucket='google' AND d.item='account'
+               FOR UPDATE OF a""", (key,)
         ).fetchone()
         if linked:
             owner, email = linked
@@ -467,7 +473,8 @@ def google_login(request: Request, response: Response, body: dict):
                     "SELECT owner,password_hash FROM accounts WHERE username=%s FOR UPDATE", (email,)
                 ).fetchone()
                 if not row or db.execute(
-                    "SELECT 1 FROM google_identities WHERE owner=%s", (row[0],)
+                    """SELECT 1 FROM student_data WHERE owner=%s
+                       AND bucket='google' AND item='provider'""", (row[0],)
                 ).fetchone():
                     raise HTTPException(409, "Use the Google account already linked to this profile.")
                 if "current_password" not in body:
@@ -478,8 +485,10 @@ def google_login(request: Request, response: Response, body: dict):
                 if not secrets.compare_digest(derive(password_value(body, "current_password"), salt), expected):
                     raise HTTPException(401, "Check your existing JEE Sense password.")
             db.execute(
-                "INSERT INTO google_identities(subject,owner,password_enabled) VALUES (%s,%s,%s)",
-                (subject, owner, not bool(created)),
+                """INSERT INTO student_data(owner,bucket,item,payload,version) VALUES
+                   (%s,'google','account',json_build_object('owner',%s::text)::text,1),
+                   (%s,'google','provider',json_build_object('password_enabled',%s::boolean)::text,1)""",
+                (key, owner, owner, not bool(created)),
             )
         issue_session(db, request, response, owner, secrets.token_urlsafe(32))
     clear_cookie(request, response, GOOGLE_NONCE)
