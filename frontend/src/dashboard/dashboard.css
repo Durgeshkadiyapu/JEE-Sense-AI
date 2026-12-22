@@ -1396,6 +1396,7 @@
   display: none;
 }
 .jeeDash .dawn .hero .copy {
+  container-type: inline-size;
   width: 100%;
   max-width: none;
   padding: 32px 0 38px;
@@ -1409,6 +1410,8 @@
   color: inherit;
 }
 .jeeDash .dawn .hero h1 span {
+  text-wrap: balance;
+  line-height: 1.1;
   display: block;
   width: fit-content;
   max-width: 100%;

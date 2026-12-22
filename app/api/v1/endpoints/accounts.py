@@ -490,6 +490,16 @@ def google_login(request: Request, response: Response, body: dict):
                    (%s,'google','provider',json_build_object('password_enabled',%s::boolean)::text,1)""",
                 (key, owner, owner, not bool(created)),
             )
+            # Only seed an entirely new profile. A subsequent login or link
+            # must never overwrite a name the student edited or cleared.
+            if created:
+                name = claims.get("name")
+                if isinstance(name, str) and "@" not in name and 0 < len(name.strip()) <= 64:
+                    db.execute(
+                        """INSERT INTO student_data(owner,bucket,item,payload,version)
+                           VALUES (%s,'profile','me',json_build_object('display_name',%s::text)::text,1)
+                           ON CONFLICT DO NOTHING""", (owner, " ".join(name.split()))
+                    )
         issue_session(db, request, response, owner, secrets.token_urlsafe(32))
     clear_cookie(request, response, GOOGLE_NONCE)
     return {"username": email}

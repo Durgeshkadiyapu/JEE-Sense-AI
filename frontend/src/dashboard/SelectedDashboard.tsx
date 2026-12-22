@@ -87,10 +87,6 @@ function Home({ identity }: { identity: Identity }) {
               <Dashboard
                 data={{
                   ...data,
-                  name:
-                    data.name.trim() ||
-                    identity.username?.split("@")[0] ||
-                    "Guest",
                   profileLabel: identity.username
                     ? "Student account"
                     : "Guest · Settings",

@@ -35,14 +35,21 @@ export function Brand() {
   );
 }
 export const StudentContext = createContext<{
-  profile?: { display_name: string; level: string | null };
+  profile?: {
+    display_name: string;
+    preferred_name?: string;
+    level: string | null;
+  };
   user?: { username: string | null };
   due?: number;
   setDue?: (v: number) => void;
 }>({});
 export function useStudent() {
   const { profile: p, user } = useContext(StudentContext);
-  const name = p?.display_name || user?.username?.split("@")[0] || "Guest";
+  const name =
+    p?.display_name.trim() ||
+    p?.preferred_name?.trim() ||
+    (user?.username ? "Student" : "Guest");
   return {
     name,
     signedIn: !!user?.username,

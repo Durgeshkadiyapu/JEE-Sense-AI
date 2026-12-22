@@ -184,7 +184,9 @@ export default function Settings({
   const theme =
     p.theme === "system" ? (systemNight ? "dark" : "mint") : p.theme;
   const name =
-    p.display_name.trim() || identity.username?.split("@")[0] || "Guest";
+    p.display_name.trim() ||
+    p.preferred_name?.trim() ||
+    (identity.username ? "Student" : "Guest");
   const focus =
     p.subjects.length === 3 ? "All subjects" : p.subjects.join(" + ");
   const total = p.minutes * p.study_days;
@@ -314,7 +316,21 @@ export default function Settings({
                       style={{ background: colors[p.avatar] }}
                       dangerouslySetInnerHTML={{ __html: avatars[p.avatar] }}
                     />
-                    <span className="passname">{name}</span>
+                    <span
+                      className="passname"
+                      style={{
+                        fontSize:
+                          name.length > 44
+                            ? 14
+                            : name.length > 28
+                              ? 17
+                              : name.length > 16
+                                ? 21
+                                : 26,
+                      }}
+                    >
+                      {name}
+                    </span>
                     <span className="school">
                       {[stages[p.level || ""], p.city]
                         .filter(Boolean)
@@ -413,6 +429,26 @@ export default function Settings({
                           />
                         </label>
                       </div>
+                      {p.preferred_name !== undefined && (
+                        <div className="block">
+                          <label>
+                            Preferred name (optional)
+                            <input
+                              value={p.preferred_name}
+                              maxLength={32}
+                              autoComplete="nickname"
+                              aria-describedby="preferred-help"
+                              onChange={(e) =>
+                                edit({ preferred_name: e.target.value })
+                              }
+                            />
+                          </label>
+                          <p id="preferred-help" className="mut">
+                            Used in your dashboard greeting. Leave blank to use
+                            your full name.
+                          </p>
+                        </div>
+                      )}
                       <div className="split block">
                         <label>
                           Current class
