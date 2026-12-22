@@ -93,7 +93,30 @@ export function mount(host, replayButton) {
     props.push([a, t]);
     return a;
   }
-  scene.add(new T.HemisphereLight(0xfffcf2, 0xd4efec, 1.85));
+  const sky = new T.HemisphereLight(0xfffcf2, 0xd4efec, 1.85);
+  scene.add(sky);
+  const starLight = new T.MeshStandardMaterial({
+    color: 0xffcb38,
+    roughness: 0.55,
+  });
+  const windows = new T.MeshStandardMaterial({ color: ink });
+  const halo = document.createElement("canvas");
+  halo.width = halo.height = 64;
+  const ctx = halo.getContext("2d");
+  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gradient.addColorStop(0, "#ffe795d9");
+  gradient.addColorStop(0.34, "#ffd55b54");
+  gradient.addColorStop(1, "#ffcd4900");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new T.CanvasTexture(halo);
+  const glow = new T.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+
   let sun = new T.DirectionalLight(0xfff2d9, 2.55);
   sun.position.set(-5, 10, 5);
   scene.add(sun);
@@ -144,7 +167,12 @@ export function mount(host, replayButton) {
       s[i ? "lineTo" : "moveTo"](Math.sin(a) * b, Math.cos(a) * b);
     }
     s.closePath();
-    let m = extr(p, s, 0.075, c, size * 0.085);
+    let m = extr(p, s, 0.075, n === 4 ? starLight : c, size * 0.085);
+    if (n === 4) {
+      const light = new T.Sprite(glow);
+      light.scale.setScalar(size * 5);
+      m.add(light);
+    }
     m.position.set(x, y, z);
     return m;
   }
@@ -295,9 +323,17 @@ export function mount(host, replayButton) {
     a.rotation.y = (i * Math.PI) / 7;
     let w = i ? 0.21 : 0.39,
       h = i ? 0.45 : 0.77;
-    box(a, w, h, 0.05, ink, 0, 0.71, 1.017);
-    cyl(a, w / 2, w / 2, 0.055, ink, 0, 0.71 + h / 2, 1.017).rotation.x =
-      Math.PI / 2;
+    box(a, w, h, 0.05, i ? windows : ink, 0, 0.71, 1.017);
+    cyl(
+      a,
+      w / 2,
+      w / 2,
+      0.055,
+      i ? windows : ink,
+      0,
+      0.71 + h / 2,
+      1.017,
+    ).rotation.x = Math.PI / 2;
     box(a, 0.04, h, 0.05, gold, 0, 0.71, 1.028);
   }
   for (let j = 0; j < 4; j++)
@@ -503,6 +539,26 @@ export function mount(host, replayButton) {
     r.setSize(w, h);
     draw(3.16);
   }
+  function lightScene() {
+    const night = document.documentElement.dataset.theme === "dark";
+    glow.visible = night;
+    starLight.emissive.setHex(night ? 0xff9900 : 0);
+    windows.emissive.setHex(night ? 0xffa730 : 0);
+    sky.color.setHex(night ? 0xbfddff : 0xfffcf2);
+    sky.intensity = night ? 1.14 : 1.85;
+    sun.intensity = night ? 1.65 : 2.55;
+    rim.color.setHex(night ? 0x91efff : 0xfffadb);
+    rim.intensity = night ? 2.4 : 1.35;
+  }
+  lightScene();
+  const themeWatch = new MutationObserver(() => {
+    lightScene();
+    draw(3.16);
+  });
+  themeWatch.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
   resize();
   const observer = new ResizeObserver(() => {
     if (
@@ -535,6 +591,8 @@ export function mount(host, replayButton) {
 
   return () => {
     cancelAnimationFrame(raf);
+    themeWatch.disconnect();
+    texture.dispose();
     observer.disconnect();
     document.removeEventListener("visibilitychange", visible);
     host.onpointerleave = host.onpointermove = replayButton.onclick = null;

@@ -319,7 +319,7 @@ try {
       await p.emulateMedia({ colorScheme });
       await p.waitForFunction(
         (mode) => document.documentElement.dataset.theme === mode,
-        colorScheme,
+        colorScheme === "light" ? "mint" : "dark",
       );
     }
     console.log("Device mode OK");

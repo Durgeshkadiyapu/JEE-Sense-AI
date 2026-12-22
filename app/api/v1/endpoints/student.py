@@ -97,7 +97,7 @@ class Profile(Strict):
         default_factory=lambda: list(mock.SUBJECTS), min_length=1, max_length=3
     )
     minutes: int = Field(default=15, ge=5, le=240)
-    theme: Literal["light", "dark", "system"] = "system"
+    theme: Literal["light", "mint", "dark", "system"] = "mint"
     reduced_motion: bool = False
     text_scale: int = Field(default=100, ge=80, le=200)
     onboarded: bool = False
@@ -119,7 +119,8 @@ def plan(p):
 
 
 @router.get("/profile")
-def get_profile(owner: str = Owner):
+def get_profile(response: Response, owner: str = Owner):
+    response.headers["X-JEE-Themes"] = "light mint dark system"
     with transaction(owner) as db:
         return profile(db, owner)
 

@@ -569,8 +569,19 @@
     linear-gradient(120deg, #0e2a27, #123931);
   --hills: none;
   --graph:
-    linear-gradient(#a8ead609 1px, transparent 1px),
-    linear-gradient(90deg, #a8ead609 1px, transparent 1px);
+    radial-gradient(circle at 21% 32%, #ffe09a8c 0.8px, transparent 1.6px),
+    radial-gradient(circle at 74% 82%, #ddfff67d 0.65px, transparent 1.2px);
+  --landscape-size: 100% 45%, 129px 153px, 197px 107px, 100% 100%, 100% 100%;
+  --wash-size: 100% 100%, 159px 183px, 217px 127px, 100% 100%, 100% 100%;
+  --book-glow: drop-shadow(0 0 15px #ffd65025);
+}
+:root[data-theme="light"] {
+  --landscape: none;
+  --wash: none;
+}
+:root[data-theme="mint"] {
+  --jee-page: #e6f7ed;
+  --jee-highlight: #ffedab;
 }
 #root
   .appFrame:is(
@@ -584,12 +595,7 @@
   min-height: 100dvh;
   background-image: var(--wash);
   background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
-  background-size:
-    100% 100%,
-    46px 46px,
-    46px 46px,
-    100% 100%,
-    100% 100%;
+  background-size: var(--wash-size);
   background-color: var(--jee-page);
 }
 #root
