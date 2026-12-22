@@ -4,9 +4,12 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   ReactNode,
 } from "react";
 import {
+  PanelLeftClose,
+  PanelLeftOpen,
   LayoutDashboard,
   BookOpen,
   RotateCcw,
@@ -20,6 +23,8 @@ import {
   Sparkles,
   LibraryBig,
 } from "lucide-react";
+import { createPortal } from "react-dom";
+import "./sidebar.css";
 import { originalPreview } from "./api";
 export function Brand() {
   return (
@@ -94,12 +99,73 @@ export function PageHead({
   );
 }
 export const symbols = ["Physics", "Chemistry", "Mathematics"];
+const compactKey = "jee:compact-sidebar";
+function readCompact() {
+  try {
+    return localStorage.getItem(compactKey) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function Workspace({ active = "practice" }: { active?: string }) {
   const [menu, show] = useState(false);
   const s = useStudent();
   const { due, user } = useContext(StudentContext);
   const rail = useRef<HTMLElement>(null);
-  useEffect(() => show(false), [active]);
+  const [compact, setCompact] = useState(readCompact);
+  const [hint, setHint] = useState<{ top: number; label: string } | null>(null);
+  function toggleWidth() {
+    setCompact(!compact);
+    try {
+      localStorage.setItem(compactKey, compact ? "0" : "1");
+    } catch {
+      /* Keep the current layout in memory. */
+    }
+  }
+  function showHint(target: EventTarget) {
+    const link = (target as Element).closest<HTMLElement>("[data-tip]");
+    if (!compact || !link || !matchMedia("(min-width:1171px)").matches) {
+      setHint(null);
+      return;
+    }
+    const rect = link.getBoundingClientRect();
+    setHint({
+      label: link.dataset.tip!,
+      top: Math.max(22, Math.min(innerHeight - 22, rect.top + rect.height / 2)),
+    });
+  }
+  useEffect(() => {
+    show(false);
+    setHint(null);
+  }, [active]);
+  useLayoutEffect(() => {
+    const nav = rail.current!;
+    const current = nav.querySelector<HTMLElement>(
+      ".workspaceLink[aria-current]",
+    );
+    const place = () => {
+      if (!current || !current.offsetHeight) {
+        nav.removeAttribute("data-marker");
+        return;
+      }
+      nav.style.setProperty("--marker-top", current.offsetTop + "px");
+      nav.style.setProperty("--marker-height", current.offsetHeight + "px");
+      nav.setAttribute("data-marker", "");
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(nav);
+    for (const child of nav.children)
+      if (!child.matches(".railMarker")) observer.observe(child);
+    return () => observer.disconnect();
+  }, [active, menu, compact, s.name]);
+  useEffect(() => {
+    if (!hint) return;
+    const hide = () => setHint(null);
+    window.addEventListener("resize", hide);
+    return () => window.removeEventListener("resize", hide);
+  }, [hint]);
   useEffect(() => {
     if (!menu) return;
     const body =
@@ -179,9 +245,32 @@ export function Workspace({ active = "practice" }: { active?: string }) {
           if ((e.target as Element).closest("a")) show(false);
         }}
         className={"workspace " + (menu ? "expanded" : "")}
+        data-compact={compact}
+        onMouseOver={(e) => showHint(e.target)}
+        onMouseLeave={() => setHint(null)}
+        onFocus={(e) => showHint(e.target)}
+        onBlur={() => setHint(null)}
+        onScroll={() => setHint(null)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setHint(null);
+        }}
       >
         <Brand />
-        <small>Workspace</small>
+        <span className="railMarker" aria-hidden="true" />
+        <small className="railTitle">
+          <span>Workspace</span>
+          <button
+            className="railToggle"
+            type="button"
+            onClick={toggleWidth}
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+            title={compact ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!compact}
+            aria-controls="student-navigation"
+          >
+            {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
+        </small>
         {(
           [
             ["dashboard", "Dashboard", LayoutDashboard],
@@ -199,27 +288,31 @@ export function Workspace({ active = "practice" }: { active?: string }) {
             {key === "performance" && <small>My progress</small>}
             <a
               className="workspaceLink"
+              data-tip={label}
               aria-current={active === key ? "page" : undefined}
               href={"#" + key}
             >
               <Icon />
-              {label}
+              <span className="railLabel">{label}</span>
               {key === "revision" && !!due && <b>{due}</b>}
             </a>
           </div>
         ))}
         <a
           className="workspaceLink about"
+          data-tip="AI assistant"
           aria-current={active === "assistant" ? "page" : undefined}
           href={originalPreview && user?.username ? "#coach" : "#assistant"}
         >
           <Sparkles />
-          AI assistant
+          <span className="railLabel">AI assistant</span>
         </a>
         <a
           href={s.href}
           aria-current={active === "settings" ? "page" : undefined}
           className="who"
+          data-tip="Profile and settings"
+          aria-label={s.name + " · Profile and settings"}
         >
           <b className="avatar">{s.initials}</b>
           <span>
@@ -229,6 +322,18 @@ export function Workspace({ active = "practice" }: { active?: string }) {
           <ChevronsUpDown />
         </a>
       </aside>
+      {compact &&
+        hint &&
+        createPortal(
+          <div
+            className="railHint"
+            aria-hidden="true"
+            style={{ top: hint.top }}
+          >
+            {hint.label}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
