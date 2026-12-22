@@ -1,3 +1,4 @@
+import { Book } from "./Book";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   BookOpen,
@@ -136,43 +137,31 @@ export default function Dashboard({
   return (
     <div className="jeeDash">
       <main>
-        <header className="line">
-          <div className="flex">
-            <strong>Dashboard</strong>
-            <span className="date">{d.dateLabel}</span>
-          </div>
-          {headerControl}
-        </header>
-        <div className="wrap">
-          <div className="line greeting">
-            <h1>
-              <span>
-                {d.returning ? "Welcome back" : "Welcome"}, {first}!
-              </span>
-              <svg
-                viewBox="0 0 40 40"
-                width="35"
-                stroke="#f6b325"
-                strokeLinecap="round"
-                strokeWidth="4"
-                aria-hidden="true"
-              >
-                <path d="M5 17L9 4M15 22L30 8M22 33L37 30" />
-              </svg>
-            </h1>
-          </div>
-          {d.resume && (
-            <button
-              className="resumeRow"
-              onClick={() => visit("resume", d.resume?.id)}
-            >
-              Resume {d.resume.title}
-              <ArrowRight />
-            </button>
-          )}
-          <div className="grid">
+        <div className="dawn">
+          <header className="line">
+            <div className="flex">
+              <strong>Dashboard</strong>
+              <span className="date">{d.dateLabel}</span>
+            </div>
+            {headerControl}
+          </header>
+          <div className="wrap">
             <section className="hero">
               <div className="copy">
+                <h1>
+                  {d.returning ? "Welcome back" : "Welcome"},{" "}
+                  <span>{first}!</span>
+                </h1>
+                {d.resume && (
+                  <button
+                    className="resumeRow"
+                    onClick={() => visit("resume", d.resume?.id)}
+                  >
+                    Resume {d.resume.title}
+                    <ArrowRight />
+                  </button>
+                )}
+
                 <div className="tag">
                   <Sparkles />
                   {focus
@@ -205,7 +194,10 @@ export default function Dashboard({
                       ? "Couldn’t load your session."
                       : active?.count === 0
                         ? "No available questions. Choose another topic."
-                        : (active?.reason ?? "Checking available questions…")}
+                        : (active?.reason?.replace(
+                            /\b1 retries\b/g,
+                            "1 retry",
+                          ) ?? "Checking available questions…")}
                 </p>
                 <div className="actions flex">
                   {timed ? (
@@ -236,8 +228,12 @@ export default function Dashboard({
                   </button>
                 </div>
               </div>
-              <div className="ride" aria-hidden="true" />
+              <Book />
             </section>
+          </div>
+        </div>
+        <div className="wrap">
+          <div className="grid">
             <TimeDial
               minutes={minutes}
               change={change}

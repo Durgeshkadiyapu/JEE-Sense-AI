@@ -467,7 +467,7 @@ export function Mentor({
     );
   return (
     <div className="mentor">
-      <Design style={layout}>
+      <Design style={layout} page="tutor">
         <aside className={menu ? "open" : ""}>
           <a href="#dashboard" className="brand">
             <img src="/learn/assets/home/mark.svg" alt="" />

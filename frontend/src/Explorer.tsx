@@ -429,7 +429,7 @@ export function Explorer({
     </aside>
   );
   return (
-    <Design style={style + polish}>
+    <Design style={style + polish} page="explorer">
       <header>
         <div className="wrap line top">
           <span className="collection">Question bank</span>

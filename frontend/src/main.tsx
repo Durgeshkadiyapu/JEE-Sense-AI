@@ -1167,7 +1167,7 @@ function App() {
       value={{ profile: p, user: identity, due, setDue }}
     >
       {shared ? (
-        <div className="appFrame">
+        <div className="appFrame" data-view={activePage}>
           <Workspace active={activePage} />
           <div className="frameBody" id="workspace-content" tabIndex={-1}>
             {page()}

@@ -295,3 +295,62 @@ button:disabled {
 .sheet .jeeCards b.empty {
   color: #52665b;
 }
+
+.sheet .jeeCards main,
+.sheet[data-page="explorer"] > header,
+.jeeDash .dawn {
+  background-image: var(--landscape);
+  background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
+  background-size: var(--landscape-size);
+  background-position:
+    bottom center,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+  color: var(--jee-text);
+  background-color: var(--jee-page);
+}
+.sheet .jeeCards .grain,
+.sheet[data-page="explorer"] > header::before {
+  display: none;
+}
+.sheet .jeeCards .chalk {
+  color: var(--jee-link);
+  opacity: 0.14;
+}
+.sheet .jeeCards header,
+.sheet[data-page="explorer"] header :is(.collection, h1, .tips, .tips button) {
+  color: var(--jee-text);
+}
+.sheet .jeeCards header .brand :is(svg, span),
+.sheet[data-page="explorer"] header h1 em {
+  color: var(--jee-link);
+}
+.sheet .jeeCards header button {
+  border-color: var(--jee-muted);
+}
+.sheet .jeeCards header button:hover {
+  background: var(--jee-card);
+}
+.sheet .journal,
+.sheet > .page,
+.sheet[data-page="tutor"] > main {
+  background-image: var(--wash);
+  background-size: var(--wash-size);
+}
+.sheet > .page.night {
+  background-image: none;
+}
+.sheet[data-page="explorer"] {
+  background: var(--jee-page);
+}
+.jeeDash .dawn .hero {
+  color: var(--jee-text);
+}
+.sheet .jeeCards .book aside {
+  color: #103d34;
+}
+.jeeDash .dawn .hero .primary svg {
+  color: inherit;
+}

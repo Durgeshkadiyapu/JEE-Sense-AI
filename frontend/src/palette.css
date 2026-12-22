@@ -546,3 +546,107 @@
   color: var(--jee-muted);
   opacity: 1;
 }
+
+/* Landscape tokens cross shadow boundaries without overriding paper or diagrams. */
+:root[data-theme] {
+  --horizon:
+    radial-gradient(ellipse at 72% 40%, #eefff3 0%, transparent 49%),
+    linear-gradient(123deg, #f8f9e9 4%, #e4f5e6 38%, #b9eadf 87%);
+  --graph:
+    linear-gradient(#3679620d 1px, transparent 1px),
+    linear-gradient(90deg, #3679620d 1px, transparent 1px);
+  --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 200' preserveAspectRatio='none'%3E%3Cpath fill='%23a3dace' opacity='.34' d='M0 160Q220 211 544 137T1080 126T1440 62V200H0'/%3E%3Cpath fill='%236fc8b5' opacity='.24' d='M0 183Q440 212 735 147T1110 163T1440 95V200H0'/%3E%3C/svg%3E");
+  --landscape: var(--hills), var(--graph), var(--horizon);
+  --landscape-size: 100% 45%, 46px 46px, 46px 46px, 100% 100%, 100% 100%;
+  --wash:
+    linear-gradient(180deg, transparent 0%, var(--jee-page) 100%), var(--graph),
+    var(--horizon);
+  --wash-size: 100% 100%, 46px 46px, 46px 46px, 100% 100%, 100% 100%;
+}
+:root[data-theme="dark"] {
+  --horizon:
+    radial-gradient(ellipse at 75% 16%, #205747, transparent 60%),
+    linear-gradient(120deg, #0e2a27, #123931);
+  --hills: none;
+  --graph:
+    linear-gradient(#a8ead609 1px, transparent 1px),
+    linear-gradient(90deg, #a8ead609 1px, transparent 1px);
+}
+#root
+  .appFrame:is(
+    [data-view="study-plan"],
+    [data-view="revision"],
+    [data-view="history"],
+    [data-view="performance"],
+    [data-view="assistant"]
+  )
+  .frameBody {
+  min-height: 100dvh;
+  background-image: var(--wash);
+  background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
+  background-size:
+    100% 100%,
+    46px 46px,
+    46px 46px,
+    100% 100%,
+    100% 100%;
+  background-color: var(--jee-page);
+}
+#root
+  .appFrame:is(
+    [data-view="study-plan"],
+    [data-view="revision"],
+    [data-view="history"],
+    [data-view="performance"],
+    [data-view="assistant"]
+  )
+  .frameBody
+  :is(
+    .withSpace,
+    .spaceContent,
+    .folio,
+    .folioBody,
+    .pagehead,
+    .mentor,
+    .resultView
+  ) {
+  background: transparent;
+}
+#root .appFrame[data-view="practice"] .frameBody,
+#root .appFrame[data-view="exam"] .frameBody {
+  background: var(--jee-page);
+}
+#root .appFrame[data-view="assistant"] .frameBody .coach {
+  background: transparent;
+}
+#root .appFrame[data-view="assistant"] .coachHead h1 span {
+  color: var(--jee-link);
+}
+#root
+  .appFrame:is([data-view="history"], [data-view="revision"])
+  .folio
+  .board:before {
+  background-image: var(--landscape);
+  background-size: var(--landscape-size);
+  background-repeat: no-repeat, repeat, repeat, no-repeat, no-repeat;
+  background-position:
+    bottom center,
+    0 0,
+    0 0,
+    0 0,
+    0 0;
+}
+#root
+  .appFrame:is([data-view="history"], [data-view="revision"])
+  .folio
+  .board
+  :is(h1, p) {
+  color: var(--jee-text);
+}
+#root .appFrame .frameBody.resultView {
+  background-image: var(--wash);
+  background-size: var(--wash-size);
+}
+#root .appFrame .resultView .pagehead {
+  background: transparent;
+}
