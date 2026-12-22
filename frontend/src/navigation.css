@@ -85,3 +85,21 @@
     font-size: 12px;
   }
 }
+
+#root .skipStudy {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10000;
+  padding: 12px 20px;
+  border-radius: 10px;
+  color: #103d34;
+  background: #ffdb55;
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+#root .skipStudy:focus {
+  transform: none;
+  outline: 3px solid #103d34;
+  box-shadow: 0 0 0 5px white;
+}

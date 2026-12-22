@@ -74,6 +74,12 @@ async def boundary(request: Request, call_next):
     response.headers["X-JEE-Bank"] = "original-preview"
     if path.startswith(prefix):
         response.headers["Cache-Control"] = "private, no-store"
+    elif response.status_code == 200 and path.startswith("/learn/assets/"):
+        # Only Vite's fingerprinted build outputs are safe across deployments.
+        fingerprinted = re.fullmatch(r"/learn/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?|svg|webp|png)", path)
+        response.headers["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if fingerprinted else "no-cache"
+        )
     return response
 
 

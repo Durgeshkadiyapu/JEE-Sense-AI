@@ -27,7 +27,7 @@ import {
 } from "./api";
 import { Design } from "./Design";
 import { useStudent } from "./Workspace";
-import { source } from "./Explorer";
+import { source } from "./questionSource";
 import buddy from "./10.svg";
 import styles from "./notebook.css?raw";
 
@@ -675,7 +675,11 @@ export default function Notebook({ reduced }: { reduced: boolean }) {
             <a href="#revision">Revision planner</a> ·{" "}
             <a href="#history">Attempt history</a>
           </footer>
-          <dialog ref={dialog} className={zoom ? "wide" : ""}>
+          <dialog
+            ref={dialog}
+            aria-label="Question image"
+            className={zoom ? "wide" : ""}
+          >
             <div className="between">
               <h2>{m && title(m)}</h2>
               <button
