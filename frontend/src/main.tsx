@@ -1447,7 +1447,9 @@ function App() {
           {route === "account" ? (
             <>
               <Account identity={identity} failure={accountError} />
-              {identity?.username && <Security />}
+              {identity?.username && identity.password_enabled !== false && (
+                <Security />
+              )}
             </>
           ) : route === "archive" ? (
             <Bank />

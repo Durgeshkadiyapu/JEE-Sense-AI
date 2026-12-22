@@ -48,3 +48,8 @@ body[data-page="success"] #ship,body[data-page="created"] #ship,body[data-page="
 @media(max-width:900px) and (min-width:701px){.sky .left,.sky .right{width:calc(50% - 226px);top:32%}.sky .left{left:0}.sky .right{right:0}}
 @media(max-width:700px){.sky .right>g>path:last-child,.sky .right>g>path:nth-last-child(2),.sky .right>g>path:nth-last-child(3),.sky .right>g>ellipse{display:none}.sky .right{clip-path:inset(0 0 48% 0)}}
 @media(min-width:1600px) and (min-height:850px){.panel{width:505px}.screen{padding:48px 44px 40px}.input{min-height:56px}.fields{margin:30px 0 27px}h1{font-size:43px}.group+.group{margin-top:23px}.divider{margin:20px 0}.guest,.submit{min-height:56px}}
+.googleSign{grid-template-columns:minmax(0,1fr);min-height:40px;margin:0 auto 12px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--muted)}
+.googleSign slot{display:block;width:100%;max-width:100%}
+.googleSign[inert]{opacity:.6}
+.submit+.guest{margin-top:12px}
+@media(min-width:701px) and (max-height:840px){.panel{margin-block:15px 20px}.screen{padding-block:28px 24px}.fields{margin-block:16px}.group+.group{margin-top:10px}.divider{margin:10px 0}}

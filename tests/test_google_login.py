@@ -1,0 +1,92 @@
+"""Exercise the real account handlers in a disposable PostgreSQL schema."""
+import os
+import secrets
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+from google.oauth2 import id_token
+
+from student_fixture import temporary_schema
+from app.api.v1.endpoints import accounts
+from app.db import student_store as store
+
+origin = "https://school.example"
+email = "student@example.org"
+
+
+@pytest.fixture
+def flow(monkeypatch):
+    if os.getenv("JEE_TEST_POSTGRES") != "1":
+        pytest.skip("local PostgreSQL")
+    app = FastAPI()
+    app.include_router(accounts.router)
+    with temporary_schema(), TestClient(app, base_url=origin, headers={"origin": origin}) as client:
+        config = client.get("/google").json()
+        claims = dict(email=email, email_verified=True, sub="009123", nonce=config["nonce"])
+
+        def verify(token, transport, audience):
+            assert audience == config["client_id"] == accounts.GOOGLE_CLIENT
+            if token != "approved":
+                raise ValueError("invalid credential")
+            return claims
+
+        monkeypatch.setattr(id_token, "verify_oauth2_token", verify)
+        yield client, claims
+
+
+def test_create_rejoin_and_replay(flow):
+    c, claims = flow
+    data = {"credential": "approved"}
+    result = c.post("/google", json=data)
+    assert result.json() == {"username": email}
+    assert "HttpOnly" in result.headers["set-cookie"]
+    assert c.get("/me").json()["password_enabled"] is False
+    assert c.post("/google", json=data).status_code == 401
+    assert c.post("/logout").is_success
+    claims.update(email="new@example.org", nonce=c.get("/google").json()["nonce"])
+    assert c.post("/google", json=data).json() == {"username": email}
+    with store.connect() as db:
+        assert db.execute("SELECT count(*) FROM accounts").fetchone() == (1,)
+    assert c.post("/login", json={"email": email, "password": "a different password"}).status_code == 401
+
+
+def test_link_preserves_owner_and_password(flow):
+    c, claims = flow
+    password = secrets.token_urlsafe(24)
+    login = {"email": email, "password": password}
+    assert c.post("/register", json=login).is_success
+    with store.connect() as db:
+        original = db.execute("SELECT owner FROM accounts").fetchone()
+    assert c.post("/logout").is_success
+    data = {"credential": "approved"}
+    assert c.post("/google", json=data).json() == {"link_email": email}
+    assert c.post("/google", json=dict(data, current_password="not the right password")).status_code == 401
+    assert not c.get("/me").json()["username"]
+    assert c.post("/google", json=dict(data, current_password=password)).is_success
+    assert c.get("/me").json()["password_enabled"]
+    with store.connect() as db:
+        assert db.execute("SELECT owner FROM google_identities").fetchone() == original
+    assert c.post("/logout").is_success
+    assert c.post("/login", json=login).is_success
+    claims.update(sub="other", nonce=c.get("/google").json()["nonce"])
+    assert c.post("/google", json=data).status_code == 409
+
+
+def test_reject_unverified_or_wrong_browser(flow):
+    c, claims = flow
+    data = {"credential": "approved"}
+    assert c.post("/google", json=data, headers={"origin": "https://other.example"}).status_code == 403
+    assert c.post("/google", json={"credential": "invalid"}).status_code == 401
+    claims["email_verified"] = False
+    assert c.post("/google", json=data).status_code == 401
+    claims.update(email_verified=True, nonce="different")
+    assert c.post("/google", json=data).status_code == 401
+    assert not c.get("/me").json()["username"]
+
+
+def test_additive_migration(flow):
+    with store.connect() as db:
+        db.execute("DROP TABLE google_identities")
+        assert store.migrate(db)
+        assert not store.migrate(db)
