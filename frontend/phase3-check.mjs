@@ -65,7 +65,7 @@ try {
   console.log("Failed settings write preserved, retry persisted");
   await go("library");
   await loc("article .add").waitFor();
-  await p.route("**/mock/library?*", (r) => r.fulfill(fail), { times: 1 });
+  await p.route("**/mock/library?*", (r) => r.fulfill(fail), { times: 2 });
   const search = p.getByLabel("Search questions");
   await search.fill("2025");
   await click("Retry search");

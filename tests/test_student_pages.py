@@ -382,3 +382,82 @@ def test_dashboard_mock_status(clients, monkeypatch):
     final = ok(a.get("/dashboard/home"))
     assert final["mock"]["status"] == "Completed" and not final["resume"]
     assert all(not c["recent"] for c in final["chapters"])
+
+
+def test_dashboard_subjects_and_due_badge(clients, monkeypatch):
+    from app.api.v1.endpoints import recommendations
+    a, b = clients
+    ok(a.get("/profile"))
+    ok(a.put("/profile", json=dict(version=0, subjects=["Chemistry"])))
+    session = ok(a.post("/practice", json={"count": 1, "subject": "Physics", "kind": "MCQ"}))
+    rid = session["questions"][0]["record_id"]
+    ok(a.post("/attempt/" + session["attempt_id"] + "/submit", json={rid: "1"}))
+    home = ok(a.get("/dashboard/home"))
+    assert home["dueCount"] == 1 and home["recommendedId"] is None
+    assert ok(b.get("/dashboard/due")) == {"dueCount": 0}
+    monkeypatch.setattr(recommendations, "report", lambda *a: pytest.fail("heavy sidebar query"))
+    assert ok(a.get("/dashboard/due")) == {"dueCount": 1}
+    child = ok(a.post(f"/attempt/{session['attempt_id']}/revision/{rid}/0"))["attempt_id"]
+    assert ok(a.get("/dashboard/due"))["dueCount"] == 1
+    fresh_id = ok(a.get(f"/attempt/{child}"))["questions"][0]["record_id"]
+    assert fresh_id != rid
+    ok(a.post(f"/attempt/{child}/submit", json={fresh_id: "2"}))
+    assert ok(a.get("/dashboard/due"))["dueCount"] == 0
+    assert len(ok(a.get("/planner"))["tasks"]) == 3
+
+
+def test_dashboard_weak_topic_without_vectors(clients, monkeypatch):
+    from app.api.v1.endpoints import recommendations
+    a, _ = clients
+    ok(a.get("/profile"))
+    monkeypatch.setattr(recommendations, "resources", lambda: None)
+    monkeypatch.setattr(revision, "queue", lambda *args, **kwargs: [])
+    session = ok(a.post("/practice", json={"count": 1, "subject": "Physics", "kind": "MCQ"}))
+    rid = session["questions"][0]["record_id"]
+    ok(a.post("/attempt/" + session["attempt_id"] + "/submit", json={rid: "1"}))
+    home = ok(a.get("/dashboard/home"))
+    assert home["recommendedId"] == home["featuredIds"][0]
+    assert home["chapters"][0]["subject"] == "Physics"
+    for row in mock.catalog().values():
+        if row["subject"] == "Physics":
+            row["pixel_sha256"] = mock.catalog()[rid]["pixel_sha256"]
+    assert ok(a.get("/dashboard/home"))["recommendedId"] is None
+
+
+def test_dashboard_at_bank_scale(clients, monkeypatch):
+    """Synthetic catalogue size, including the vector path absent on Render."""
+    import numpy as np
+    from app.api.v1.endpoints import recommendations
+
+    a, _ = clients
+    pool, chapters, labels = mock.study_context()
+    template = dict(pool["Physics-MCQ-0"])
+    pool.clear()
+    chapters.clear()
+    labels.clear()
+    for cid in range(1, 55):
+        chapters[cid] = dict(subject=mock.SUBJECTS[(cid - 1) % 3], name=f"Chapter {cid}", count=0)
+    for i in range(5005):
+        key, cid = f"item-{i:04d}", 1 + i % 54
+        labels[key] = cid
+        chapters[cid]["count"] += 1
+        pool[key] = dict(template, record_id=key, pixel_sha256=key, subject=chapters[cid]["subject"])
+    records = {k: [k, k, cid] for k, cid in labels.items()}
+    pos = {k: i for i, k in enumerate(pool)}
+    vectors = np.zeros((5005, 384), dtype=np.float32)
+    vectors[0, 0] = vectors[108, 0] = 1
+    monkeypatch.setattr(recommendations, "resources", lambda: (records, pos, vectors))
+    ok(a.get("/profile"))
+    token = ok(a.post("/library/item-0000/practice"))["attempt_id"]
+    ok(a.post(f"/attempt/{token}/submit", json={"item-0000": "1"}))
+    home = ok(a.get("/dashboard/home"))
+    assert len(home["chapters"]) == 54 and home["recommendedId"] == "1"
+    assert ok(a.get("/recommendations"))["items"][0]["rid"] == "item-0108"
+    selection = dict(chapterId="1", minutes=25)
+    preview = ok(a.post("/dashboard/preview", json=selection))
+    launch = dict(**selection, token=preview["token"], requestId=secrets.token_hex(16))
+    started = ok(a.post("/dashboard/start", json=launch))
+    assert ok(a.post("/dashboard/start", json=launch)) == started
+    attempt = ok(a.get("/attempt/" + started["attempt_id"]))
+    ids = [q["record_id"] for q in attempt["questions"]]
+    assert len(set(ids)) == 10 and ids[:2] == ["item-0000", "item-0108"]

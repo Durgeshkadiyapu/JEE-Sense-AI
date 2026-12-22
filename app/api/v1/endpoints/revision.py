@@ -135,8 +135,10 @@ def record_reason(db, token, rid, reason):
     return {"reason":reason or None}
 
 
-def queue(db, owner):
+def queue(db, owner, *, pending_only=False):
     stamp = now()
+    condition = " AND t.due<=? AND a.result IS NULL" if pending_only else ""
+    params = (owner, stamp) if pending_only else (owner,)
     if getattr(db, "postgres", False):
         score = "(a.result::json->>'score')::int,j.value::text"
         records = "LATERAL json_array_elements(src.rows::json) j(value) ON (j.value->>'record_id')=t.rid"
@@ -150,7 +152,7 @@ def queue(db, owner):
         JOIN attempts src ON src.id=t.source
         JOIN {records}
         LEFT JOIN attempts a ON a.id=t.child
-        WHERE s.owner=? ORDER BY t.due,t.source,t.rid""", (owner,)).fetchall()
+        WHERE s.owner=?{condition} ORDER BY t.due,t.source,t.rid""", params).fetchall()
     if not tasks:
         return []
     pool, chapters, labels = context()

@@ -361,7 +361,12 @@ function Runner({ data }: { data: Attempt }) {
           return;
         }
       } catch {}
-      fail(e);
+      const code = (e as { status?: number }).status;
+      if (code === 409 || code === 404) fail(e);
+      else if (!finished.current) {
+        // Draft persistence succeeded. Retrying flush() would be a no-op.
+        setStatus("Submission unconfirmed · " + (e as Error).message);
+      }
     } finally {
       confirm.current?.close();
       submitting.current = false;
@@ -495,6 +500,10 @@ function Runner({ data }: { data: Attempt }) {
           }}
         >
           Reload
+        </button>
+      ) : status.startsWith("Submission unconfirmed") && !expired ? (
+        <button disabled={locked || !!invalid} onClick={submitButton}>
+          Review & submit
         </button>
       ) : (
         status.startsWith("Unsaved ·") && (
