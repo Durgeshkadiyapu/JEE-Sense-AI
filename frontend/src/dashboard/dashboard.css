@@ -1331,7 +1331,7 @@
 .jeeDash .link {
   color: var(--jee-link);
 }
-.jeeDash :is(.hero, .s0, .s1, .s2, .mock i, #reviews i, .up em) {
+.jeeDash :is(.s0, .s1, .s2, .mock i, #reviews i, .up em) {
   color: #103d34;
 }
 .jeeDash :is(.blocks i:not(.filled), #presets button) {
@@ -1377,5 +1377,199 @@
   .jeeDash aside .foot button:not(.profile) {
     min-height: 42px;
     margin-bottom: 2px;
+  }
+}
+
+.jeeDash .dawn header {
+  height: 64px;
+  background: transparent;
+}
+.jeeDash .dawn .hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  color: var(--jee-text);
+  padding: 0;
+  isolation: isolate;
+}
+.jeeDash .dawn .hero:before {
+  display: none;
+}
+.jeeDash .dawn .hero .copy {
+  width: 100%;
+  max-width: none;
+  padding: 32px 0 38px;
+  min-width: 0;
+}
+.jeeDash .dawn .hero h1 {
+  display: block;
+  font-size: clamp(36px, 4.4vw, 68px);
+  line-height: 1.02;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.jeeDash .dawn .hero h1 span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  position: relative;
+}
+.jeeDash .dawn .hero h1 span:after {
+  content: "";
+  display: block;
+  height: 0.095em;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+  background: #ffce36;
+  margin-top: 0.04em;
+}
+.jeeDash .dawn .hero .tag {
+  margin: 24px 0 5px;
+  font-size: 14px;
+  color: var(--jee-link);
+}
+.jeeDash .dawn .hero h2 {
+  font-size: clamp(23px, 2vw, 31px);
+  line-height: 1.18;
+  max-width: 100%;
+  margin: 0 0 10px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.jeeDash .dawn #meta,
+.jeeDash .dawn .hero #reason {
+  color: var(--jee-muted);
+  max-width: 100%;
+  width: auto;
+  flex-wrap: wrap;
+  font-size: var(--jee-reading);
+}
+.jeeDash .dawn .hero #reason {
+  margin: 12px 0 20px;
+}
+.jeeDash .dawn .actions {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.jeeDash .dawn .hero .primary {
+  background: var(--jee-action);
+  color: var(--jee-on-action);
+  padding: 12px 18px;
+  min-height: 48px;
+}
+.jeeDash .dawn .hero .primary:hover {
+  filter: brightness(1.13);
+}
+.jeeDash .dawn .hero .actions button:not(.primary) {
+  color: var(--jee-link);
+}
+.jeeDash .observatory {
+  position: relative;
+  width: 108%;
+  margin-left: -4%;
+  aspect-ratio: 1.5;
+  max-height: 450px;
+  min-width: 0;
+}
+.jeeDash .observatory > div {
+  position: absolute;
+  inset: 0;
+  background: center/contain no-repeat;
+  touch-action: pan-y;
+}
+.jeeDash .observatory > div.ready {
+  background-image: none !important;
+}
+.jeeDash .observatory canvas {
+  display: block;
+}
+.jeeDash .observatory button:not([hidden]) {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  width: 38px;
+  height: 38px;
+  background: var(--jee-card);
+  border: 1px solid var(--jee-border);
+  border-radius: 50%;
+  justify-content: center;
+  padding: 0;
+}
+.jeeDash .observatory button[hidden] {
+  display: none;
+}
+.jeeDash .wrap .grid {
+  padding-block: 24px;
+  align-items: stretch;
+}
+.jeeDash .grid .dialcard {
+  grid-column: 2;
+  grid-row: 1;
+}
+.jeeDash .grid .sheet {
+  grid-column: 1;
+  grid-row: 1;
+}
+.jeeDash .grid .up {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+.jeeDash .grid .up h3 {
+  grid-column: 1/-1;
+}
+.jeeDash .grid .up .mock {
+  border-top: none;
+}
+.jeeDash .dawn .resumeRow {
+  margin: 20px 0;
+  color: var(--jee-link);
+  background: var(--jee-card);
+}
+@media (max-width: 1100px) {
+  .jeeDash .wrap .grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 14px;
+  }
+  .jeeDash .grid > section {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 960px) {
+  .jeeDash .wrap .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jeeDash .wrap .grid > section {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+@media (max-width: 740px) {
+  .jeeDash .dawn .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .jeeDash .dawn .hero .copy {
+    padding: 24px 0 0;
+  }
+  .jeeDash .dawn .hero h1 span {
+    display: inline-block;
+  }
+  .jeeDash .dawn .hero .tag {
+    margin-top: 18px;
+  }
+  .jeeDash .observatory {
+    width: 100%;
+    margin: 0 auto 14px;
+    max-height: 275px;
+  }
+  .jeeDash .wrap .grid .up {
+    display: block;
+  }
+  .jeeDash .observatory button:not([hidden]) {
+    right: 0;
   }
 }
