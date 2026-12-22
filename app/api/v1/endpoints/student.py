@@ -90,6 +90,7 @@ class Strict(BaseModel):
 
 class Profile(Strict):
     display_name: str = Field(default="", max_length=64)
+    preferred_name: str = Field(default="", max_length=32)
     target_year: int | None = Field(default=None, ge=2024, le=2100)
     target_score: int | None = Field(default=None, ge=1, le=300)
     level: Literal["11", "12", "dropper", "other"] | None = None
@@ -839,7 +840,7 @@ def _dashboard_state(db, owner):
     recommended = next(iter(picks), next(iter(counts), None))
     config = exam_config()
     snapshot = dict(
-        name=prefs["display_name"], minutes=prefs["minutes"],
+        name=prefs["display_name"], preferredName=prefs["preferred_name"], minutes=prefs["minutes"],
         dateLabel=datetime.fromtimestamp(now, performance.IST).strftime("%A %d %B").replace(" 0", " "),
         returning=returning, dueCount=len(due_ids), dueChapters=len(counts),
         chapters=[dict(id=str(cid), name=chapters[cid]["name"], subject=chapters[cid]["subject"],

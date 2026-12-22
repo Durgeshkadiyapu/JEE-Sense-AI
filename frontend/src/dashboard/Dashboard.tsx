@@ -77,7 +77,13 @@ export default function Dashboard({
     .filter((c): c is Chapter => !!c);
   const active =
     plan?.minutes === minutes && plan.chapterId === chapterId ? plan : null;
-  const first = d.name.trim().split(/\s+/)[0] || "there";
+  const greetingName = (d.preferredName?.trim() || d.name.trim()).replace(
+    /\s+/g,
+    " ",
+  );
+  const longest = Math.max(
+    ...greetingName.split(" ").map((part) => Array.from(part).length),
+  );
   useEffect(() => {
     if (timed) return;
     const controller = new AbortController();
@@ -149,8 +155,28 @@ export default function Dashboard({
             <section className="hero">
               <div className="copy">
                 <h1>
-                  {d.returning ? "Welcome back" : "Welcome"},{" "}
-                  <span>{first}!</span>
+                  {d.returning ? "Welcome back" : "Welcome"}
+                  {greetingName ? (
+                    <>
+                      {", "}
+                      <span
+                        className="greetingName"
+                        style={{
+                          fontSize:
+                            "clamp(1.35rem, " +
+                            Math.min(
+                              150 / (longest + 1),
+                              greetingName.length > 16 ? 8 : 15,
+                            ) +
+                            "cqi, 1em)",
+                        }}
+                      >
+                        {greetingName}!
+                      </span>
+                    </>
+                  ) : (
+                    "!"
+                  )}
                 </h1>
                 {d.resume && (
                   <button

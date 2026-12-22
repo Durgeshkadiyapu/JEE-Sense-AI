@@ -14,6 +14,7 @@ export type Profile = {
   motto: string;
   study_days: number;
   display_name: string;
+  preferred_name?: string;
   target_year: number | null;
   target_score: number | null;
   level: string | null;

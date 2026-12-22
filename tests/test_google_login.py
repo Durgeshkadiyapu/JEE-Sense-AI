@@ -95,3 +95,22 @@ def test_mapping_and_session_roll_back_together(flow, monkeypatch):
     with store.connect() as db:
         assert db.execute("SELECT count(*) FROM student_data WHERE bucket='google'").fetchone() == (0,)
         assert db.execute("SELECT count(*) FROM accounts").fetchone() == (0,)
+
+
+def test_google_name_seeds_only_new_profile(flow):
+    c, claims = flow
+    claims["name"] = "  Meera   Rao "
+    assert c.post("/google", json={"credential": "approved"}).is_success
+    with store.connect() as db:
+        assert db.execute(
+            "SELECT payload::json->>'display_name' FROM student_data WHERE bucket='profile'"
+        ).fetchone() == ("Meera Rao",)
+        db.execute("""UPDATE student_data SET payload='{"display_name":"Chosen name"}'
+                      WHERE bucket='profile'""")
+    assert c.post("/logout").is_success
+    claims.update(name="Google name", nonce=c.get("/google").json()["nonce"])
+    assert c.post("/google", json={"credential": "approved"}).is_success
+    with store.connect() as db:
+        assert db.execute(
+            "SELECT payload::json->>'display_name' FROM student_data WHERE bucket='profile'"
+        ).fetchone() == ("Chosen name",)

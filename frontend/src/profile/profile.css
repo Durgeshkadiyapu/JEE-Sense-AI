@@ -348,10 +348,20 @@ main {
   font-size: 26px;
   letter-spacing: -1px;
   width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  line-height: 1.12;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  text-align: center;
+  flex: none;
 }
+.front:has(.passname) .portrait {
+  flex: 0 1 139px;
+  min-height: 80px;
+  width: auto;
+  aspect-ratio: 1;
+}
+.front { padding-bottom: 76px; }
 .school {
   font-size: 14px;
   font-weight: 500;

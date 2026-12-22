@@ -8,6 +8,7 @@ export type Chapter = {
 };
 export type DashboardData = {
   name: string;
+  preferredName?: string;
   profileLabel: string;
   dateLabel: string;
   minutes: number;
