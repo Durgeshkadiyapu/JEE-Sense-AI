@@ -3,6 +3,8 @@ import { api } from "./api";
 import { UserRound, ShieldCheck } from "lucide-react";
 export type Identity = {
   username: string | null;
+  google?: boolean;
+  password_enabled?: boolean;
   available: number;
   expired?: boolean;
 };
@@ -62,6 +64,13 @@ export function Account({
               Your attempts, mock drafts and revision progress are saved to your
               account. Sign in on another device to continue.
             </p>
+            {identity.google && (
+              <p>
+                {identity.password_enabled
+                  ? "Google and password sign-in are linked."
+                  : "You sign in with Google. Manage your password and recovery through your Google account."}
+              </p>
+            )}
             {identity.available > 0 && (
               <div className="solution grid gap-3">
                 <strong>

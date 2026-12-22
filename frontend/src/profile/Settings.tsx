@@ -673,7 +673,9 @@ export default function Settings({
                           <h3>Account &amp; security</h3>
                           <p className="mut">
                             {identity.username
-                              ? "Password, recovery and sign out."
+                              ? identity.password_enabled === false
+                                ? "Google sign-in and sign out."
+                                : "Password, recovery and sign out."
                               : "Sign in to sync your progress."}
                           </p>
                         </div>

@@ -28,7 +28,7 @@ function apiProxy(target: string): ProxyOptions {
         const cookies = (req.headers.cookie || "")
           .split(/;\s*/)
           .filter((v: string) =>
-            /^render_jee_(session|practice_guest)=/.test(v),
+            /^render_jee_(session|practice_guest|google_nonce)=/.test(v),
           )
           .map((v: string) => v.slice(7))
           .join("; ");
@@ -48,7 +48,7 @@ function apiProxy(target: string): ProxyOptions {
         const cookies = upstream.headers["set-cookie"];
         if (cookies)
           upstream.headers["set-cookie"] = cookies
-            .filter((v: string) => /^jee_(session|practice_guest)=/.test(v))
+            .filter((v: string) => /^jee_(session|practice_guest|google_nonce)=/.test(v))
             .map((v: string) => "render_" + v);
       });
     },

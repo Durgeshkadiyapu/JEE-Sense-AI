@@ -115,9 +115,20 @@ CREATE INDEX sessions_owner ON sessions(owner);
 """
 
 
+GOOGLE_DDL = """
+CREATE TABLE google_identities (
+    subject text PRIMARY KEY,
+    owner text NOT NULL UNIQUE REFERENCES accounts(owner),
+    password_enabled boolean NOT NULL,
+    linked_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
+)
+"""
+
+
 def validate_schema(conn):
     """Reject partial or incompatible migrations before committing."""
     for table, columns in {
+        "google_identities": "subject,owner,password_enabled,linked_at",
         "accounts": "owner,username,password_hash,created",
         "sessions": "digest,owner,expires",
         "student_data": "owner,bucket,item,payload,version,updated",
@@ -153,6 +164,9 @@ def migrate(conn):
         if not set(re.findall(r"CREATE TABLE (\w+)", DDL)) <= tables:
             raise RuntimeError("Existing student schema is incomplete. No changes applied.")
         changed = False
+        if "google_identities" not in tables:
+            conn.execute(GOOGLE_DDL)
+            changed = True
         if "student_data" not in tables:
             conn.execute(student_data.TABLE)
             changed = True
@@ -163,6 +177,7 @@ def migrate(conn):
         return changed
     conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(SCHEMA)))
     conn.execute(DDL)
+    conn.execute(GOOGLE_DDL)
     conn.execute(student_data.TABLE)
     conn.execute(ACCESS_DDL)
     validate_schema(conn)

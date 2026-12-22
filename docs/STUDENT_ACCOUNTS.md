@@ -38,3 +38,9 @@ $env:JEE_TEST_POSTGRES="1"
 ## Security scope
 
 Use loopback only. The API uses same-origin requests, HttpOnly strict cookies, HTTPS-only secure flags on HTTPS, 30-day expiry and server-side revocation. Passwords use salted scrypt with N = 131072, r = 8 and p = 1 following [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Two simultaneous hashes may consume about 256 MiB. The local throttle allows 12 authentication attempts per process per minute across all users. Before public use, review HTTPS, shared throttling, recovery, monitoring, backup restoration and permissions under Step 11.
+
+## Sign in with Google
+
+The preview image runs the existing idempotent student-store migration at startup. For local FastAPI, rerun the initializer above before using this release. The new google_identities table links one Google subject to one account. Existing password accounts with the same email require their current password to link. Username-only accounts continue to use password sign-in. Google-only students manage recovery with Google. Guest transfer remains opt-in.
+
+Use the Google Identity Services JavaScript popup on the web client configured in accounts.py. Register each exact origin in Google Cloud, including https://jee-sense-preview.onrender.com and http://localhost:5173 for local Vite. Add http://localhost:5174 only if using dev:render. The ID token is verified server-side. No client secret or redirect URI is used. Never log credentials. For a manual check, sign in with a permitted test account, finish onboarding, sign out, then sign in again and verify that the same profile opens.

@@ -126,7 +126,14 @@ def me(request: Request, response: Response):
             available = db.execute(
                 "SELECT count(*) FROM practice_state WHERE owner=?", (key,)
             ).fetchone()[0]
+    provider = None
+    if user and "@" in user[1]:
+        with connect() as db:
+            provider = db.execute(
+                "SELECT password_enabled FROM google_identities WHERE owner=%s", (user[0],)
+            ).fetchone()
     return dict(
+        **({"google": True, "password_enabled": provider[0]} if provider else {}),
         username=user[1] if user else None,
         available=available,
         **({"documents": documents} if documents else {}),
@@ -240,14 +247,19 @@ def authenticate(request: Request, response: Response, body: dict):
                 "SELECT owner FROM accounts WHERE owner=%s AND password_hash=%s FOR UPDATE", row
             ).fetchone():
                 raise HTTPException(401, "Sign in again.")
-        db.execute(
-            "DELETE FROM sessions WHERE expires<=CURRENT_TIMESTAMP OR digest=%s",
-            (digest(request.cookies.get(COOKIE, "")),),
-        )
-        db.execute(
-            "INSERT INTO sessions VALUES(%s,%s,CURRENT_TIMESTAMP+interval '30 days')",
-            (digest(token), owner),
-        )
+        issue_session(db, request, response, owner, token)
+    return {"username": username}
+
+
+def issue_session(db, request, response, owner, token):
+    db.execute(
+        "DELETE FROM sessions WHERE expires<=CURRENT_TIMESTAMP OR digest=%s",
+        (digest(request.cookies.get(COOKIE, "")),),
+    )
+    db.execute(
+        "INSERT INTO sessions VALUES(%s,%s,CURRENT_TIMESTAMP+interval '30 days')",
+        (digest(token), owner),
+    )
     response.set_cookie(
         COOKIE,
         token,
@@ -256,7 +268,6 @@ def authenticate(request: Request, response: Response, body: dict):
         secure=request.url.scheme == "https",
         samesite="strict",
     )
-    return {"username": username}
 
 
 @router.post("/logout")
@@ -384,3 +395,92 @@ def reset_password(body: dict, response: Response, request: Request):
         ):
             raise HTTPException(401, "Invalid recovery details.")
         return rotate(db, row[0], password, response, request)
+
+
+# Public OAuth audience. No client secret is needed for a GIS ID token callback.
+GOOGLE_CLIENT = "460925856423-csmacrefclphbomdf5eafnoqfk84f34r.apps.googleusercontent.com"
+GOOGLE_NONCE = "jee_google_nonce"
+
+
+@router.get("/google")
+def google_config(request: Request, response: Response):
+    challenge = secrets.token_urlsafe(32)
+    response.set_cookie(
+        GOOGLE_NONCE, challenge, max_age=900, httponly=True,
+        secure=request.url.scheme == "https", samesite="strict",
+    )
+    return {"client_id": GOOGLE_CLIENT, "nonce": digest(challenge)}
+
+
+def verify_google(credential):
+    from google.auth import exceptions
+    from google.auth.transport.requests import Request as GoogleRequest
+    from google.oauth2 import id_token
+
+    try:
+        transport = GoogleRequest()
+        return id_token.verify_oauth2_token(
+            credential, lambda url, **kw: transport(url, timeout=8, **kw), GOOGLE_CLIENT,
+        )
+    except exceptions.TransportError:
+        raise HTTPException(503, "Google verification is unavailable. Please try again.") from None
+    except (ValueError, TypeError, KeyError, exceptions.GoogleAuthError):
+        raise HTTPException(401, "Google sign-in could not be verified. Try again.") from None
+
+
+@router.post("/google")
+def google_login(request: Request, response: Response, body: dict):
+    if request.headers.get("origin") != str(request.base_url).rstrip("/"):
+        raise HTTPException(403, "Open sign-in on this site.")
+    challenge = request.cookies.get(GOOGLE_NONCE, "")
+    credential = body.get("credential")
+    if not re.fullmatch("[A-Za-z0-9_-]{43}", challenge):
+        raise HTTPException(401, "Sign-in expired. Reload this page and try again.")
+    if not isinstance(credential, str) or not 1 <= len(credential) <= 6500:
+        raise HTTPException(422, "Choose a Google account.")
+    throttle(request, digest(challenge), "google")
+    claims = verify_google(credential)
+    subject = claims.get("sub")
+    if (claims.get("nonce") != digest(challenge) or claims.get("email_verified") is not True
+            or not isinstance(subject, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,255}", subject)):
+        raise HTTPException(401, "Google account not verified. Reload and try again.")
+    email = identifier({"email": claims.get("email")})
+    # A matching email alone never authorizes access to a password account.
+    with connect() as db:
+        db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", ("google:" + subject,))
+        linked = db.execute(
+            """SELECT owner,username FROM google_identities JOIN accounts USING(owner)
+               WHERE subject=%s FOR UPDATE OF accounts""", (subject,)
+        ).fetchone()
+        if linked:
+            owner, email = linked
+        else:
+            owner = "user:" + secrets.token_hex(16)
+            # A disabled password has no matching scrypt output, even for an empty input.
+            created = db.execute(
+                """INSERT INTO accounts(owner,username,password_hash) VALUES (%s,%s,%s)
+                   ON CONFLICT(username) DO NOTHING RETURNING owner""",
+                (owner, email, secrets.token_hex(16) + ":disabled"),
+            ).fetchone()
+            if not created:
+                row = db.execute(
+                    "SELECT owner,password_hash FROM accounts WHERE username=%s FOR UPDATE", (email,)
+                ).fetchone()
+                if not row or db.execute(
+                    "SELECT 1 FROM google_identities WHERE owner=%s", (row[0],)
+                ).fetchone():
+                    raise HTTPException(409, "Use the Google account already linked to this profile.")
+                if "current_password" not in body:
+                    return {"link_email": email}
+                throttle(request, email, "login")
+                owner = row[0]
+                salt, expected = row[1].split(":")
+                if not secrets.compare_digest(derive(password_value(body, "current_password"), salt), expected):
+                    raise HTTPException(401, "Check your existing JEE Sense password.")
+            db.execute(
+                "INSERT INTO google_identities(subject,owner,password_enabled) VALUES (%s,%s,%s)",
+                (subject, owner, not bool(created)),
+            )
+        issue_session(db, request, response, owner, secrets.token_urlsafe(32))
+    clear_cookie(request, response, GOOGLE_NONCE)
+    return {"username": email}

@@ -1,3 +1,4 @@
+import { GoogleSignIn } from "./GoogleSignIn";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Mail, Lock, Eye, EyeOff, UserRound } from "lucide-react";
@@ -86,15 +87,59 @@ export function Launch({ expired = false }: { expired?: boolean }) {
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
     [visible, reveal] = useState(false);
+  const [link, setLink] = useState<{ email: string; credential: string }>();
   const login = page === "login",
     reset = page === "reset-password";
   function change(p: string) {
+    setLink(undefined);
     set(p);
     fail("");
     reveal(false);
   }
+  async function complete() {
+    // Registration or login already succeeded. Setup also checks onboarding on boot.
+    const p = await api<{ onboarded: boolean }>("profile").catch(() => ({
+      onboarded: false,
+    }));
+    history.replaceState(
+      null,
+      "",
+      "#" +
+        (p.onboarded
+          ? sessionStorage.getItem("returnTo") || "dashboard"
+          : "setup"),
+    );
+    sessionStorage.removeItem("returnTo");
+    new BroadcastChannel("jee-identity").postMessage("changed");
+    location.reload();
+  }
+  async function google(credential: string, current_password?: string) {
+    if (busy) return;
+    fail("");
+    wait(true);
+    try {
+      const result = await api<{ link_email?: string }>(
+        "account/google",
+        "POST",
+        { credential, current_password },
+      );
+      if (result.link_email) {
+        setLink({ email: result.link_email, credential });
+        reveal(false);
+      } else await complete();
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
   async function send(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (link)
+      return google(
+        link.credential,
+        String(new FormData(e.currentTarget).get("password")),
+      );
     if (busy) return;
     wait(true);
     fail("");
@@ -111,21 +156,7 @@ export function Launch({ expired = false }: { expired?: boolean }) {
         fail("Password updated. Please log in.");
         return;
       }
-      // Registration or login already succeeded. Setup also checks onboarding on boot.
-      const p = await api<{ onboarded: boolean }>("profile").catch(() => ({
-        onboarded: false,
-      }));
-      history.replaceState(
-        null,
-        "",
-        "#" +
-          (p.onboarded
-            ? sessionStorage.getItem("returnTo") || "dashboard"
-            : "setup"),
-      );
-      sessionStorage.removeItem("returnTo");
-      new BroadcastChannel("jee-identity").postMessage("changed");
-      location.reload();
+      await complete();
     } catch (e) {
       fail((e as Error).message);
     } finally {
@@ -144,6 +175,7 @@ export function Launch({ expired = false }: { expired?: boolean }) {
             </span>
             <button
               id="swap"
+              disabled={busy}
               onClick={() => change(login ? "register" : "login")}
             >
               {login ? "Create account" : "Log in"}
@@ -151,37 +183,45 @@ export function Launch({ expired = false }: { expired?: boolean }) {
           </div>
         </header>
         <section className="panel" id="panel">
-          <form className="screen" key={page} onSubmit={send}>
+          <form className="screen" key={link ? "link" : page} onSubmit={send}>
             <h1>
-              {login
-                ? "Welcome back"
-                : reset
-                  ? "Reset password"
-                  : "Create account"}
+              {link
+                ? "Link Google"
+                : login
+                  ? "Welcome back"
+                  : reset
+                    ? "Reset password"
+                    : "Create account"}
             </h1>
             <p>
-              {expired
-                ? "Session expired. Log in to continue."
-                : login
-                  ? "Sign in to continue your JEE prep."
-                  : reset
-                    ? "Use your saved single-use recovery code."
-                    : "Save your practice and revision progress."}
+              {link
+                ? "Confirm your existing JEE Sense password to link " +
+                  link.email +
+                  " and keep your saved progress."
+                : expired
+                  ? "Session expired. Log in to continue."
+                  : login
+                    ? "Sign in to continue your JEE prep."
+                    : reset
+                      ? "Use your saved single-use recovery code."
+                      : "Save your practice and revision progress."}
             </p>
             <div className="fields">
-              <div className="group">
-                <label htmlFor="name">Email or username</label>
-                <div className="input">
-                  <Mail />
-                  <input
-                    id="name"
-                    name="name"
-                    placeholder="you@example.com"
-                    required
-                    autoComplete="username"
-                  />
+              {!link && (
+                <div className="group">
+                  <label htmlFor="name">Email or username</label>
+                  <div className="input">
+                    <Mail />
+                    <input
+                      id="name"
+                      name="name"
+                      placeholder="you@example.com"
+                      required
+                      autoComplete="username"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
               {reset && (
                 <div className="group">
                   <label htmlFor="code">Recovery code</label>
@@ -195,7 +235,7 @@ export function Launch({ expired = false }: { expired?: boolean }) {
                   <label htmlFor="pw">
                     {reset ? "New password" : "Password"}
                   </label>
-                  {login && (
+                  {!link && login && (
                     <button
                       className="text"
                       type="button"
@@ -215,7 +255,9 @@ export function Launch({ expired = false }: { expired?: boolean }) {
                     required
                     minLength={15}
                     maxLength={128}
-                    autoComplete={login ? "current-password" : "new-password"}
+                    autoComplete={
+                      link || login ? "current-password" : "new-password"
+                    }
                   />
                   <button
                     type="button"
@@ -229,44 +271,62 @@ export function Launch({ expired = false }: { expired?: boolean }) {
                 </div>
               </div>
             </div>
-            {!login && <small>Use 15–128 characters.</small>}
+            {!link && !login && <small>Use 15–128 characters.</small>}
             <p role="alert" className="error">
               {error}
             </p>
             <button className="submit" disabled={busy}>
               {busy
                 ? "Please wait…"
-                : login
-                  ? "Log in"
-                  : reset
-                    ? "Update password"
-                    : "Create account"}
+                : link
+                  ? "Link and sign in"
+                  : login
+                    ? "Log in"
+                    : reset
+                      ? "Update password"
+                      : "Create account"}
             </button>
-            <div className="divider">or</div>
-            <button
-              className="guest"
-              disabled={busy}
-              type="button"
-              onClick={async () => {
-                try {
-                  if (expired) {
-                    await api("account/logout", "POST");
-                    location.hash = "setup";
-                    location.reload();
-                  } else {
-                    const profile = await api<{ onboarded: boolean }>(
-                      "profile",
-                    );
-                    location.hash = profile.onboarded ? "dashboard" : "setup";
-                  }
-                } catch (e) {
-                  fail((e as Error).message);
-                }
-              }}
-            >
-              <UserRound />
-              Continue as guest
-            </button>
+            {link ? (
+              <button
+                type="button"
+                className="guest"
+                disabled={busy}
+                onClick={() => change("login")}
+              >
+                Cancel
+              </button>
+            ) : (
+              <>
+                <div className="divider">or</div>
+                {!reset && <GoogleSignIn busy={busy} onToken={google} />}
+                <button
+                  className="guest"
+                  disabled={busy}
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      if (expired) {
+                        await api("account/logout", "POST");
+                        location.hash = "setup";
+                        location.reload();
+                      } else {
+                        const profile = await api<{ onboarded: boolean }>(
+                          "profile",
+                        );
+                        location.hash = profile.onboarded
+                          ? "dashboard"
+                          : "setup";
+                      }
+                    } catch (e) {
+                      fail((e as Error).message);
+                    }
+                  }}
+                >
+                  <UserRound />
+                  Continue as guest
+                </button>
+              </>
+            )}{" "}
           </form>
         </section>
         <footer aria-hidden="true" />
