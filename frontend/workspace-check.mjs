@@ -113,6 +113,16 @@ try {
   if (await p.getByLabel("Numerical answer").count())
     await p.getByLabel("Numerical answer").fill("2");
   else await loc(".choice").click();
+  await p.getByLabel("Collapse sidebar").click();
+  assert.equal(
+    await loc(".drill").evaluate((el) => getComputedStyle(el).paddingLeft),
+    "76px",
+  );
+  await p.getByLabel("Expand sidebar").click();
+  assert.equal(
+    await loc(".drill").evaluate((el) => getComputedStyle(el).paddingLeft),
+    "232px",
+  );
   await click("End session");
   await click("Confirm submission");
   await loc(".mentorReview").click({ timeout: 18000 });
