@@ -196,7 +196,7 @@ export default function Onboarding({ preview, confirm, onContinue }: Props) {
                     }
                     data-id={i}
                     disabled={one && i !== f}
-                    aria-label={"Preview " + subjects[i] + " question"}
+                    aria-description={"Preview a " + subjects[i] + " question"}
                     onClick={() => display(i)}
                   >
                     <span className="face">

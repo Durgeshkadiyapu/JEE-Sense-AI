@@ -303,7 +303,7 @@ export default function Settings({
                 <button
                   className={"pass" + (back ? " flipped" : "")}
                   aria-pressed={back}
-                  aria-label="Flip student pass"
+                  aria-description="Flip student pass to switch between your details and goals"
                   onClick={() => flip(!back)}
                 >
                   <span className="face front" aria-hidden={back}>

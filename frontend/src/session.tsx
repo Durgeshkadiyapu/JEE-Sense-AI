@@ -851,13 +851,14 @@ function Runner({ data }: { data: Attempt }) {
       <dialog
         className="roomDialog"
         ref={extra}
+        aria-labelledby="tool-heading"
         onCancel={(e) => {
           e.preventDefault();
           dismiss();
         }}
       >
         <div className="toolTitle">
-          <h2>
+          <h2 id="tool-heading">
             {panel === "pad"
               ? "Scratchpad"
               : panel === "rules"
@@ -913,9 +914,13 @@ function Runner({ data }: { data: Attempt }) {
             </button>
           ))}
       </dialog>
-      <dialog className="roomDialog" ref={confirm}>
+      <dialog
+        className="roomDialog"
+        ref={confirm}
+        aria-labelledby="submit-heading"
+      >
         <div className="tile space-y-4">
-          <h2>Submit your answers?</h2>
+          <h2 id="submit-heading">Submit your answers?</h2>
           <p>
             {count} answered · {questions.length - count} blank.{" "}
             {exam && "Flagged answers count."} This is final.

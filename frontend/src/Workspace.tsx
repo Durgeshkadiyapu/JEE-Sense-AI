@@ -312,7 +312,12 @@ export function Workspace({ active = "practice" }: { active?: string }) {
           aria-current={active === "settings" ? "page" : undefined}
           className="who"
           data-tip="Profile and settings"
-          aria-label={s.name + " · Profile and settings"}
+          aria-label={
+            compact
+              ? s.initials + " · " + s.name + " · Profile and settings"
+              : undefined
+          }
+          aria-description="Profile and settings"
         >
           <b className="avatar">{s.initials}</b>
           <span>

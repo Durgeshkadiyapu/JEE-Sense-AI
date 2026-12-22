@@ -1,6 +1,7 @@
 import { currentTheme, syncLanding } from "./appearance";
 import { useLayoutEffect, useContext } from "react";
-import Coach from "./Coach";
+import { RouteBoundary } from "./RouteBoundary";
+const Coach = lazy(() => import("./Coach"));
 import { lazy, Suspense } from "react";
 import { navigate } from "./navigation";
 const Notebook = lazy(() => import("./Notebook"));
@@ -14,15 +15,18 @@ const Mentor = lazy(() =>
 import { Workspace, PageHead, StudentContext } from "./Workspace";
 import "./results.css";
 import "./mentor.css";
-import SelectedDashboard from "./dashboard/SelectedDashboard";
+const SelectedDashboard = lazy(() => import("./dashboard/SelectedDashboard"));
 import projector from "./13.svg";
-import { Tutor } from "./Tutor";
-import { Explorer, source } from "./Explorer";
-import { Launch } from "./Design";
+import { source } from "./questionSource";
+const Explorer = lazy(() =>
+  import("./Explorer").then((m) => ({ default: m.Explorer })),
+);
+const Launch = lazy(() =>
+  import("./Design").then((m) => ({ default: m.Launch })),
+);
 import { Today, Security, Profile, Banner, garden, buddy } from "./Student";
 import { Account, Identity } from "./Account";
 import { Dashboard } from "./Dashboard";
-import { Assistant } from "./Assistant";
 
 import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -53,7 +57,9 @@ import {
   type Library,
 } from "./api";
 import { Start, Title, Crop, Feedback, Art } from "./common";
-import { Session } from "./session";
+const Session = lazy(() =>
+  import("./session").then((m) => ({ default: m.Session })),
+);
 import { Rail } from "./Rail";
 import { Horizon } from "./Horizon";
 import {
@@ -1255,13 +1261,24 @@ function App() {
     >
       {shared ? (
         <div className="appFrame" data-view={activePage}>
+          <a
+            href="#workspace-content"
+            className="skipStudy"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("workspace-content")?.focus();
+              window.scrollTo(0, 0);
+            }}
+          >
+            Skip to content
+          </a>
           <Workspace active={activePage} />
           <div className="frameBody" id="workspace-content" tabIndex={-1}>
-            {page()}
+            <RouteBoundary key={route}>{page()}</RouteBoundary>
           </div>
         </div>
       ) : (
-        page()
+        <RouteBoundary key={route}>{page()}</RouteBoundary>
       )}
     </StudentContext.Provider>
   );
@@ -1514,7 +1531,17 @@ function Calendar({
           return (
             <button
               key={d}
-              aria-label={d + " · " + count + " pending"}
+              aria-current={d === today ? "date" : undefined}
+              aria-label={
+                new Date(d + "T12:00:00").toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }) +
+                " · " +
+                count +
+                " pending"
+              }
               aria-pressed={selected === d}
               className={d === today ? "currentDay" : count ? "hasWork" : ""}
               onClick={() => select(d)}

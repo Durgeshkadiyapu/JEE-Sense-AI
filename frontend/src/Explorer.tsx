@@ -37,34 +37,7 @@ const blank = {
   offset: 0,
 };
 const subjects = ["", "Physics", "Chemistry", "Mathematics"];
-export function source(r: Row) {
-  const preview = r.paper.match(/^PREVIEW_(\d{4})_S\d+$/i);
-  if (preview)
-    return "Original exercise · Set " + preview[1] + " · Q" + r.question_number;
-  const match = r.paper.match(/^jeemain_(\d{4})_(\d{2})_(\d{2})_S(\d+)/i);
-  if (match) {
-    const [, y, m, d, s] = match;
-    return (
-      new Date(+y, +m - 1, +d).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }) +
-      " · Shift " +
-      s +
-      " · Q" +
-      r.question_number
-    );
-  }
-  return (
-    r.paper
-      .replace(/^jeemain_/i, "")
-      .replace(/\.pdf$/i, "")
-      .replaceAll("_", " ") +
-    " · Q" +
-    r.question_number
-  );
-}
+import { source } from "./questionSource";
 // Retain the workspace when navigating through the sidebar, but keep browser
 // history entries independent. No search terms are written to local storage.
 type Snapshot = {
@@ -697,9 +670,11 @@ export function Explorer({
           </div>
         </div>
       </main>
-      <dialog ref={dialog}>
+      <dialog ref={dialog} aria-labelledby="set-heading">
         <div className="line">
-          <h2>{current ? source(current) : "My set · " + items.length}</h2>
+          <h2 id="set-heading">
+            {current ? source(current) : "My set · " + items.length}
+          </h2>
           <button id="close" onClick={() => dialog.current?.close()}>
             Close
           </button>

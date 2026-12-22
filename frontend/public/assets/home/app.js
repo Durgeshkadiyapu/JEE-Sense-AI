@@ -53,7 +53,7 @@ function confirmReset(){
 }
 function resetAll(){attempts=Array.from({length:6},fresh);start(0);stepView(0)}
 function start(i,r=0){
- modal.close();sub=i;round=r;save();render();focusOn(quiz);if(innerWidth>850&&!matchMedia('(prefers-reduced-motion:reduce)').matches)quiz.animate([{transform:'translateY(5px)',opacity:.9},{transform:'none',opacity:1}],{duration:260})
+ modal.close();sub=i;round=r;save();render();focusOn(quiz);if(innerWidth>850&&document.documentElement.dataset.reduce!=="true"&&!matchMedia('(prefers-reduced-motion:reduce)').matches)quiz.animate([{transform:'translateY(5px)',opacity:.9},{transform:'none',opacity:1}],{duration:260})
  if(innerWidth<=850||quiz.getBoundingClientRect().top<0||quiz.getBoundingClientRect().bottom>innerHeight)quiz.scrollIntoView({block:'center'})
 }
 function resume(){
