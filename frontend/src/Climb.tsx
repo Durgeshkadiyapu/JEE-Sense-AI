@@ -128,14 +128,17 @@ export function Climb({
   pick: (name: string) => void;
   focus?: string;
 }) {
-  const { data: d, error } = useData<Report>(
-    "attempt/" + data.attempt_id + "/results",
-  );
+  const {
+    data: d,
+    error,
+    retry: retryReport,
+  } = useData<Report>("attempt/" + data.attempt_id + "/results");
   const [past, set] = useState<Point[]>([]),
     [run, replay] = useState(0);
   const review = useRef<HTMLDivElement>(null);
   const exam = !!result.exam;
   useEffect(() => {
+    set([]);
     const controller = new AbortController();
     async function load() {
       const list: Point[] = [];
@@ -160,7 +163,9 @@ export function Climb({
             ),
         );
     }
-    load().catch(() => set([]));
+    load().catch(() => {
+      if (!controller.signal.aborted) set([]);
+    });
     if (focus) review.current?.scrollIntoView();
     else scrollTo(0, 0);
     return () => controller.abort();
@@ -223,7 +228,7 @@ export function Climb({
               {delta !== null && (
                 <small>
                   {delta > 0 ? "↗ +" : delta < 0 ? "↘ " : ""}
-                  {delta} vs last {exam ? "mock" : "session"}
+                  {delta} vs last {exam ? "mock" : "session of this length"}
                 </small>
               )}
             </div>
@@ -346,8 +351,15 @@ export function Climb({
               )}
             </div>
           </div>
+        ) : error ? (
+          <p role="alert">
+            {error}{" "}
+            <button className="btn" onClick={retryReport}>
+              Retry breakdown
+            </button>
+          </p>
         ) : (
-          <Feedback error={error} />
+          <Feedback />
         )}
         {originalPreview && student.signedIn && (
           <a

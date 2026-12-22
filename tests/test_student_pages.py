@@ -25,7 +25,6 @@ def ok(response):
 
 @pytest.fixture
 def local(tmp_path, monkeypatch):
-    accounts.recent.clear()
     monkeypatch.setattr(mock, "guest_database", lambda: tmp_path / "guest.sqlite3")
     app = FastAPI()
     app.include_router(mock.router)

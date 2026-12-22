@@ -104,7 +104,7 @@ export default function Dashboard({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [chapterId, minutes, preview, retry]);
+  }, [chapterId, minutes, preview, retry, timed]);
   useEffect(() => {
     const dialog = modal.current!;
     if (panel && !dialog.open) dialog.showModal();

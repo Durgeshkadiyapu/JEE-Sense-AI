@@ -1,3 +1,4 @@
+import { useSaveGuard } from "../useSaveGuard";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
 import {
   UserRound,
@@ -238,6 +239,7 @@ export default function Settings({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const locked = status !== "Saved";
+  const retrySave = useSaveGuard(locked, !!problem);
   return (
     <div className="profileRoot">
       <Design style={css}>
@@ -361,7 +363,7 @@ export default function Settings({
                 {problem && (
                   <div className="statusError" role="alert">
                     {problem}{" "}
-                    <button className="btn" onClick={flush}>
+                    <button ref={retrySave} className="btn" onClick={flush}>
                       Retry
                     </button>{" "}
                     <button className="btn" onClick={() => location.reload()}>

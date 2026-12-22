@@ -907,7 +907,8 @@ def _dashboard_plan(db, owner, selection, *, state=None):
     else:
         reason = "Practise across your chosen subjects."
     if reviews:
-        reason += f" Start with {reviews} retries. Scheduled checks use fresh questions."
+        noun = "retry" if reviews == 1 else "retries"
+        reason += f" Start with {reviews} {noun}. Scheduled checks use fresh questions."
     elif cid in picks:
         reason += " Try a fresh question related to a recent mistake."
     elif rows:
