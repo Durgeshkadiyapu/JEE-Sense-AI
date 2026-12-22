@@ -1485,6 +1485,7 @@
   display: block;
 }
 .jeeDash .observatory button:not([hidden]) {
+  color: var(--jee-link);
   position: absolute;
   right: 6%;
   bottom: 0;

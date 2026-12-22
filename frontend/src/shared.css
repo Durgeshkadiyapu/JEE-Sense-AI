@@ -339,8 +339,12 @@ button:disabled {
   background-image: var(--wash);
   background-size: var(--wash-size);
 }
-.sheet > .page.night {
-  background-image: none;
+.jeeDash .observatory > div {
+  filter: var(--book-glow, none);
+}
+.sheet .journal,
+.sheet[data-page="tutor"] > main {
+  background-color: var(--jee-page);
 }
 .sheet[data-page="explorer"] {
   background: var(--jee-page);

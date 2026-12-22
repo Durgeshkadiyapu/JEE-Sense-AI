@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 export const base = "/api/v1/mock/";
 // Preview metadata is provided by FastAPI, independent of deployment URL.
 export let originalPreview = false;
+export let supportsMint = false;
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -27,6 +28,9 @@ export async function api<T>(
   });
   if (res.headers.get("X-JEE-Bank") === "original-preview")
     originalPreview = true;
+  if (res.ok && path === "profile" && method === "GET")
+    supportsMint =
+      res.headers.get("X-JEE-Themes")?.split(" ").includes("mint") ?? false;
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     if (res.status >= 500 && !data.detail)

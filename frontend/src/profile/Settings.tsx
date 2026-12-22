@@ -12,7 +12,8 @@ import {
 import type { Profile } from "../Student";
 import type { Identity } from "../Account";
 import { Design } from "../Design";
-import { api, originalPreview } from "../api";
+import { api, originalPreview, supportsMint } from "../api";
+import book from "../dashboard/assets/observatory.png";
 import css from "./profile.css?raw";
 import { rememberMint } from "../appearance";
 import { avatars, chalk } from "./art";
@@ -29,7 +30,7 @@ const stages: Record<string, string> = {
 const subjects = ["Physics", "Chemistry", "Mathematics"];
 const sections = ["Profile", "Goals", "Appearance", "Account"];
 const themes = [
-  ["light", "Cream", "#fff9df"],
+  ["light", "Cream", "#fffcf0"],
   ["mint", "Mint", "#d7f3e1"],
   ["dark", "Night", "#143830"],
 ];
@@ -121,13 +122,16 @@ export default function Settings({
           ...(basic
             ? {
                 ...standard,
-                theme: standard.theme === "mint" ? "light" : standard.theme,
+                theme:
+                  !supportsMint && standard.theme === "mint"
+                    ? "light"
+                    : standard.theme,
               }
             : current),
           version: version.current,
         });
         version.current = result.version;
-        if (basic) rememberMint(identity, current.theme);
+        if (basic) rememberMint(identity, supportsMint ? "" : current.theme);
         if (basic)
           sessionStorage.setItem(
             localKey,
@@ -177,7 +181,7 @@ export default function Settings({
     return () => media.removeEventListener("change", sync);
   }, []);
   const theme =
-    p.theme === "system" ? (systemNight ? "dark" : "light") : p.theme;
+    p.theme === "system" ? (systemNight ? "dark" : "mint") : p.theme;
   const name =
     p.display_name.trim() || identity.username?.split("@")[0] || "Guest";
   const focus =
@@ -578,9 +582,9 @@ export default function Settings({
                     <>
                       <h2>Appearance</h2>
                       <p className="mut">
-                        {basic
+                        {basic && !supportsMint
                           ? "Mint is saved in this browser. Cream, Night and device mode sync with your profile."
-                          : "Your colour choice applies across your study space."}
+                          : "Choose a look for your study space. Your choice saves automatically."}
                       </p>
                       <div className="block">
                         <div className="label">Colour theme</div>
@@ -592,17 +596,28 @@ export default function Settings({
                               onClick={() => edit({ theme: id })}
                             >
                               <span
-                                className="mini"
+                                className={"mini sample-" + id}
                                 style={custom("--base", color)}
-                              />
-                              {label}
+                                aria-hidden="true"
+                              >
+                                <span className="railSample" />
+                                <span className="greetingSample" />
+                                <img src={book} alt="" />
+                                <span className="cardSample" />
+                              </span>
+                              <span className="themeLabel">
+                                {label}
+                                {p.theme === id && (
+                                  <Check size={14} aria-hidden="true" />
+                                )}
+                              </span>
                             </button>
                           ))}
                         </div>
                       </div>
                       <Toggle
                         title="Follow device theme"
-                        copy="Switch between Cream and Night automatically."
+                        copy="Use Mint in light mode and Night in dark mode."
                         value={p.theme === "system"}
                         change={() =>
                           edit({

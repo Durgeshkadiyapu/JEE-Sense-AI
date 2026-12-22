@@ -1107,7 +1107,7 @@ function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark
       ? "dark"
-      : preference === "mint"
+      : preference === "mint" || preference === "system"
         ? "mint"
         : "light";
     if (p) {
