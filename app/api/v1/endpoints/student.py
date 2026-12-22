@@ -778,6 +778,17 @@ from . import mock
 
 
 # Dashboard V2.1. Keep the original /dashboard contract for older clients.
+def _pending_reviews(db, owner):
+    return [t for t in revision.queue(db, owner, pending_only=True) if t["available"]]
+
+
+@router.get("/dashboard/due")
+def dashboard_due(owner: str = Owner):
+    # Sidebar navigation needs neither answer history nor vector recommendations.
+    with transaction(owner) as db:
+        return {"dueCount": len({t["rid"] for t in _pending_reviews(db, owner)})}
+
+
 def _dashboard_state(db, owner):
     from . import recommendations
 
@@ -789,11 +800,20 @@ def _dashboard_state(db, owner):
     reserved_retries = set()
     returning = False
     now = simulator.now()
-    for token, raw, result, deadline in db.execute(
-        """SELECT s.id,a.rows,a.result,t.deadline
+    # Read each snapshot once. Recommendations use creation order, while
+    # recent accuracy and resume use last activity with a stable tie-breaker.
+    sessions = []
+    for token, raw, result, deadline, day, updated, seq in db.execute(
+        """SELECT s.id,a.rows,a.result,t.deadline,r.day,s.updated,s.rowid
         FROM practice_state s JOIN attempts a ON a.id=s.id
-        LEFT JOIN timed_exam t ON t.id=s.id WHERE s.owner=?
-        ORDER BY s.updated DESC, s.rowid DESC""", (owner,)
+        LEFT JOIN timed_exam t ON t.id=s.id
+        LEFT JOIN review_tasks r ON r.child=s.id
+        WHERE s.owner=? ORDER BY s.rowid""", (owner,)
+    ):
+        sessions.append((json.loads(raw), json.loads(result) if result else None,
+                         day, updated, seq, token, deadline))
+    for rows, result, _, _, _, token, deadline in sorted(
+        sessions, key=lambda s: (s[3], s[4]), reverse=True
     ):
         returning = True
         if deadline:
@@ -802,13 +822,12 @@ def _dashboard_state(db, owner):
                 exam = dict(id=token, status=status, deadline=deadline)
         if not result and (not deadline or deadline > now) and (not resume or deadline):
             resume = dict(id=token, title="timed mock" if deadline else "practice")
-        rows = json.loads(raw)
         seen.update(row["pixel_sha256"] for row in rows)
         reserved_retries.update((r["record_id"], *r["retry_of"]) for r in rows if "retry_of" in r)
         if not result:
             continue
         by_id = {r["record_id"]: r for r in rows}
-        for answer in reversed(json.loads(result)["questions"]):
+        for answer in reversed(result["questions"]):
             rid = answer["record_id"]
             cid = labels.get(rid)
             if (cid and answer["marks"] and len(recent[cid]) < 5
@@ -816,8 +835,7 @@ def _dashboard_state(db, owner):
                 recent[cid].append(answer["marks"] > 0)
 
     # Retrying an original question is separate from a scheduled check on a new one.
-    pending = [t for t in revision.queue(db, owner) if t["ready"] and t["available"]
-               and t["score"] is None and t["rid"] in labels]
+    pending = [t for t in _pending_reviews(db, owner) if t["rid"] in labels]
     due = {}
     for task in pending:
         rid = task["rid"]
@@ -826,7 +844,8 @@ def _dashboard_state(db, owner):
             due.setdefault(rid, identity)
     due_ids = set(t["rid"] for t in pending)
     counts = Counter(labels[k] for k in sorted(due_ids))
-    engine = recommendations.report(db, owner, (pool, chapters, labels))
+    engine = recommendations.report(db, owner, (pool, chapters, labels),
+                                    (s[:5] for s in sessions))
     picks = {labels[item["rid"]]: item["rid"] for item in engine["items"]
              if item["rid"] in labels}
     available = set(labels.values())
@@ -837,7 +856,20 @@ def _dashboard_state(db, owner):
             if candidates:
                 order.append(max(candidates, key=lambda c: (chapters[c]["count"], -c)))
     ordered = list(dict.fromkeys([*order, *sorted(available)]))
-    recommended = next(iter(picks), next(iter(counts), None))
+    # Do not auto-select an exhausted chapter or a subject the student disabled.
+    # The full subject list remains available for explicit topic changes.
+    eligible = {labels[k] for k in labels if k in due or pool[k]["pixel_sha256"] not in seen}
+    candidates = [*counts, *picks]
+    if engine.get("status") == "unavailable":
+        # Without vectors, use recent chapter accuracy only, never claim similarity.
+        candidates.extend(sorted(
+            (c for c, scores in recent.items() if False in scores[:2]),
+            key=lambda c: (sum(recent[c]) + 1) / (len(recent[c]) + 2),
+        ))
+    recommended = next((c for c in candidates if c in eligible
+                        and chapters[c]["subject"] in prefs["subjects"]), None)
+    if recommended is not None:
+        ordered = [recommended, *(c for c in ordered if c != recommended)]
     config = exam_config()
     snapshot = dict(
         name=prefs["display_name"], preferredName=prefs["preferred_name"], minutes=prefs["minutes"],

@@ -58,7 +58,7 @@ def priorities(history):
     return sorted(ranked, reverse=True)
 
 
-def report(db, owner, ctx=None):
+def report(db, owner, ctx=None, history_rows=None):
     now = revision.now()
     if db.execute("""SELECT 1 FROM timed_exam t JOIN practice_state s ON s.id=t.id
                       WHERE s.owner=? AND t.ended IS NULL AND t.deadline>?""", (owner, now)).fetchone():
@@ -74,12 +74,14 @@ def report(db, owner, ctx=None):
     stats = dict(started=0, answered=0, correct=0, skipped=0, unfinished=0,
                  returned=0, mature=0)
     launches = []
-    sessions = db.execute("""SELECT a.rows,a.result,t.day,s.updated,s.rowid
-        FROM practice_state s JOIN attempts a ON s.id=a.id
-        LEFT JOIN review_tasks t ON t.child=a.id WHERE s.owner=? ORDER BY s.rowid""", (owner,))
-    for raw, result, day, updated, seq in sessions:
-        rows = json.loads(raw)
-        scores = json.loads(result)["questions"] if result else [None]*len(rows)
+    if history_rows is None:
+        sessions = db.execute("""SELECT a.rows,a.result,t.day,s.updated,s.rowid
+            FROM practice_state s JOIN attempts a ON s.id=a.id
+            LEFT JOIN review_tasks t ON t.child=a.id WHERE s.owner=? ORDER BY s.rowid""", (owner,))
+        history_rows = ((json.loads(raw), json.loads(result) if result else None, day, updated, seq)
+                        for raw, result, day, updated, seq in sessions)
+    for rows, result, day, updated, seq in history_rows:
+        scores = result["questions"] if result else [None]*len(rows)
         for row, score in zip(rows, scores, strict=True):
             k = row["record_id"]
             pixel = row["pixel_sha256"]

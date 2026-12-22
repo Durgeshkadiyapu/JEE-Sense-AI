@@ -28,13 +28,37 @@ export async function api<T>(
     path.includes("tutor") || path.includes("mentor") ? 90000 : 45000,
   );
   try {
-    const res = await fetch(base + path, {
-      method,
-      signal: controller.signal,
-      cache: "no-store",
-      headers: body ? { "Content-Type": "application/json" } : {},
-      body: JSON.stringify(body),
-    });
+    const send = () =>
+      fetch(base + path, {
+        method,
+        signal: controller.signal,
+        cache: "no-store",
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: JSON.stringify(body),
+      });
+    // A short gateway outage should not strand the student on a loading screen.
+    // Keep the original time budget and never replay writes or nonce requests.
+    let res = await send();
+    if (
+      method === "GET" &&
+      !path.startsWith("account/google") &&
+      [502, 503, 504].includes(res.status) &&
+      !res.headers.has("Retry-After")
+    ) {
+      await res.body?.cancel().catch(() => {});
+      await new Promise<void>((resolve) => {
+        const finish = () => {
+          clearTimeout(timer);
+          controller.signal.removeEventListener("abort", finish);
+          resolve();
+        };
+        const timer = setTimeout(finish, 600 + Math.random() * 300);
+        controller.signal.addEventListener("abort", finish, { once: true });
+        if (controller.signal.aborted) finish();
+      });
+      controller.signal.throwIfAborted();
+      res = await send();
+    }
     if (res.headers.get("X-JEE-Bank") === "original-preview")
       originalPreview = true;
     if (res.ok && path === "profile" && method === "GET")

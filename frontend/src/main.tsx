@@ -1240,7 +1240,7 @@ function App() {
       return;
     const controller = new AbortController();
     api<{ dueCount: number }>(
-      "dashboard/home",
+      "dashboard/due",
       "GET",
       undefined,
       controller.signal,
