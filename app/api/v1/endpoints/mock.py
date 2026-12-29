@@ -145,6 +145,11 @@ def keyword_index(path, modified):
         return {r["record_id"]: (r["content"]["stem_text"] or "").casefold() for r in records}
 
 
+@lru_cache(maxsize=1)
+def _chapter_decisions(raw):
+    return tuple(json.loads(line) for line in io.BytesIO(raw))
+
+
 def reviewed_chapters(pool, *, supplemental=False):
     syllabus = json.loads((Path(__file__).resolve().parents[4] / "scripts/syllabus_seed.json").read_text(encoding="utf8"))
     subjects = {s["id"]: s["name"] for s in syllabus["subjects"]}
@@ -153,28 +158,26 @@ def reviewed_chapters(pool, *, supplemental=False):
     assignments = {}
     path = BANK / "chapter_index.jsonl"
     if path.exists():
-        with path.open(encoding="utf8") as stream:
-            for line in stream:
-                decision = json.loads(line)
-                rid = decision["record_id"]
-                row = pool.get(rid)
-                chapter = chapters.get(decision["chapter_id"])
-                if supplemental and decision["status"]=="outside_syllabus" and row:
-                    from . import coaching
-                    archived=coaching.supplemental(pool,[decision])
-                    if rid in archived:
-                        cid,title=archived[rid]
-                        chapters.setdefault(cid,dict(id=cid,name=title,subject=row["subject"],
-                            count=0,supplemental=True))
-                        assignments[rid]=cid
-                    continue
-                if decision["status"] != "verified" or not row or not chapter or decision["chapter_id"]>=101:
-                    continue
-                if (decision["pixel_sha256"], decision["paper_sha256"], decision["printed_answer"],
-                    decision["subject"], chapter["subject"]) != (row["pixel_sha256"], row["paper_sha256"],
-                    row["printed_answer"], row["subject"], row["subject"]):
-                    continue
-                assignments[rid] = chapter["id"]
+        for decision in _chapter_decisions(path.read_bytes()):
+            rid = decision["record_id"]
+            row = pool.get(rid)
+            chapter = chapters.get(decision["chapter_id"])
+            if supplemental and decision["status"] == "outside_syllabus" and row:
+                from . import coaching
+                archived = coaching.supplemental(pool, [deepcopy(decision)])
+                if rid in archived:
+                    cid, title = archived[rid]
+                    chapters.setdefault(cid, dict(id=cid, name=title, subject=row["subject"],
+                                                  count=0, supplemental=True))
+                    assignments[rid] = cid
+                continue
+            if decision["status"] != "verified" or not row or not chapter or decision["chapter_id"] >= 101:
+                continue
+            if (decision["pixel_sha256"], decision["paper_sha256"], decision["printed_answer"],
+                decision["subject"], chapter["subject"]) != (row["pixel_sha256"], row["paper_sha256"],
+                row["printed_answer"], row["subject"], row["subject"]):
+                continue
+            assignments[rid] = chapter["id"]
     for chapter_id in assignments.values():
         chapters[chapter_id]["count"] += 1
     return chapters, assignments
@@ -247,8 +250,11 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
             continue
         if kind and row["type"] != kind:
             continue
+        if ranked or not terms:
+            matches.append(row)
+            continue
         searchable = " ".join((index.get(rid, row.get("stem_text", "").casefold()), rid.lower(), row["paper"].lower()))
-        if ranked or all(term in searchable for term in terms):
+        if all(term in searchable for term in terms):
             matches.append(row)
     used = "exact"
     if ranked:

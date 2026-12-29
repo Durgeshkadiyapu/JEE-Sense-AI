@@ -3,6 +3,7 @@ from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import math
 import os
 import re
 import threading
@@ -53,18 +54,16 @@ app.include_router(preview_mentor.router, prefix=prefix.rstrip("/"))
 async def boundary(request: Request, call_next):
     path = request.url.path
     if path.startswith(prefix):
-        origin = request.headers.get("origin")
-        if (request.headers.get("sec-fetch-site") in {"cross-site", "same-site"}
-                or (origin and origin != str(request.base_url).rstrip("/"))):
-            return JSONResponse({"detail": "Use the same-origin preview proxy."}, 403)
         if path.endswith("/generate") and "/tutor/" in path:
             return JSONResponse({"detail": "Local model unavailable in preview."}, 503)
         if request.method != "GET" or path == prefix+"generate":
             now = time.monotonic()
-            while writes and writes[0] < now - 60:
+            while writes and writes[0] <= now - 60:
                 writes.popleft()
             if len(writes) >= 180:
-                return JSONResponse({"detail": "Preview busy. Retry in one minute."}, 429)
+                delay = max(1, math.ceil(writes[0] + 60 - now))
+                return JSONResponse({"detail": "Preview busy. Try again shortly."}, 429,
+                                    headers={"Retry-After": str(delay)})
             writes.append(now)
             size = request.headers.get("content-length", "")
             if (not size.isascii() or not size.isdecimal() or len(size)>9 or int(size)>524288) and request.method in ("POST","PUT","PATCH"):
@@ -72,14 +71,6 @@ async def boundary(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["X-JEE-Bank"] = "original-preview"
-    if path.startswith(prefix):
-        response.headers["Cache-Control"] = "private, no-store"
-    elif response.status_code == 200 and path.startswith("/learn/assets/"):
-        # Only Vite's fingerprinted build outputs are safe across deployments.
-        fingerprinted = re.fullmatch(r"/learn/assets/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?|svg|webp|png)", path)
-        response.headers["Cache-Control"] = (
-            "public, max-age=31536000, immutable" if fingerprinted else "no-cache"
-        )
     return response
 
 
@@ -99,8 +90,17 @@ def health():
 
 @app.get("/readyz")
 def ready():
-    with student_store.connect() as db:
-        student_store.validate_schema(db)
+    try:
+        html = (WEB / "index.html").read_text(encoding="utf8")
+        assets = re.findall(r'(?:src|href)="/learn/assets/([\w.-]+\.(?:js|css))"', html)
+        if (len(mock.PREVIEW_ROWS or {}) != 90 or not any(path.endswith(".js") for path in assets)
+                or not any(path.endswith(".css") for path in assets)
+                or not all((WEB / "assets" / path).stat().st_size for path in assets)):
+            return JSONResponse({"status": "unavailable"}, 503)
+        with student_store.connect() as db:
+            student_store.validate_schema(db)
+    except Exception:
+        return JSONResponse({"status": "unavailable"}, 503)
     return {"database":"connected"}
 
 

@@ -19,19 +19,6 @@ app = FastAPI(
     version="2.0.0"
 )
 
-@app.middleware("http")
-async def same_origin(request: Request, call_next):
-    if request.url.path.startswith("/api/v1/mock/"):
-        origin = request.headers.get("origin")
-        if (request.headers.get("sec-fetch-site") in ("cross-site", "same-site")
-                or (origin and origin != f"{request.url.scheme}://{request.headers['host']}")):
-            return JSONResponse({"detail": "Open JEE Sense directly."}, status_code=403)
-    response = await call_next(request)
-    if request.url.path.startswith("/api/v1/mock/"):
-        response.headers["Cache-Control"] = "private, no-store"
-    return response
-
-
 @app.exception_handler(psycopg.Error)
 async def storage_error(request, exc):
     return JSONResponse({"detail": "Account storage unavailable. Retry shortly."}, status_code=503)

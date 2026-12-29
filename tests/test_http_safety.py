@@ -1,12 +1,15 @@
 """Offline HTTP checks, with no student data or external services."""
 
 import logging
+from collections import deque
 from contextlib import nullcontext
 
-from fastapi import FastAPI, Request
+import anyio
+from fastapi import FastAPI, Request, Response
 from fastapi.testclient import TestClient
 
 from app import http_safety as safety
+from scripts.check_preview_inputs import sources
 
 
 def test_limits_redaction_and_logging(caplog):
@@ -81,3 +84,125 @@ def test_full_application_probes(monkeypatch):
         "/api/v1/mock/assistant/mentor", json={}, headers={"origin": "https://example.org"}
     )
     assert denied.status_code == 403 and "no-store" in denied.headers["cache-control"]
+
+
+def test_request_timeout_and_stream_cap():
+    hits = []
+
+    async def handler(*_):
+        hits.append(1)
+
+    async def request(slow):
+        events = []
+        pending = iter([b"a", b"x" * safety.MAX_BODY])
+
+        async def receive():
+            chunk = next(pending)
+            if slow and len(chunk) > 1:
+                await anyio.sleep(1)
+            return {"type": "http.request", "body": chunk, "more_body": len(chunk) == 1}
+
+        async def send(message):
+            events.append(message)
+
+        boundary = safety.Boundary(handler, body_timeout=0.05)
+        await boundary(
+            {"type": "http", "path": "/api/check", "method": "POST", "headers": []}, receive, send
+        )
+        assert events[0]["status"] == (408 if slow else 413)
+        assert b"no-store" in dict(events[0]["headers"])[b"cache-control"]
+        assert not hits
+
+    anyio.run(request, True)
+    anyio.run(request, False)
+
+
+def test_origin_before_budget_and_retry(monkeypatch):
+    app = FastAPI()
+    clock = [0]
+    monkeypatch.setattr(safety, "monotonic", lambda: clock[0])
+    app.add_middleware(safety.Boundary, assistant_limit=1)
+    base = "/api/v1/mock/assistant"
+
+    @app.post(base)
+    @app.post(base + "/mentor")
+    @app.post("/api/v1/agent/chat")
+    @app.post("/api/v1/mock/attempt/id/submit")
+    @app.delete(base + "/chats/one")
+    def ok():
+        return True
+
+    with TestClient(app) as c:
+        assert c.post(base, headers={"Origin": "https://other.invalid"}).status_code == 403
+        assert c.post(base, headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+        assert c.post(base).status_code == 200
+        clock[0] = 40.1
+        for path in (base, base + "/mentor", "/api/v1/agent/chat"):
+            res = c.post(path)
+            assert res.status_code == 429 and res.headers["Retry-After"] == "20"
+            assert res.headers["Cross-Origin-Resource-Policy"] == "same-origin"
+        assert c.post("/api/v1/mock/attempt/id/submit").status_code == 200
+        assert c.delete(base + "/chats/one").status_code == 200
+        clock[0] = 60
+        assert c.post(base + "/mentor").status_code == 200
+
+
+def test_static_assets_compress_without_compressing_private_responses():
+    app = FastAPI()
+    safety.install(app)
+    text = b"Hello" * 1024
+
+    @app.get("/learn/assets/{path:path}")
+    @app.get("/api/{path:path}")
+    def payload(path):
+        return Response(text, media_type="text/javascript", headers={"etag": '"x"'})
+
+    with TestClient(app) as c:
+        asset = "/learn/assets/main-a2345678.js"
+        for encoding in ["identity", "gzip;q=0", "gzip"]:
+            res = c.get(asset, headers={"Accept-Encoding": encoding})
+            assert res.content == text and "immutable" in res.headers["cache-control"]
+            assert "accept-encoding" in res.headers["vary"].lower()
+            assert (res.headers.get("content-encoding") == "gzip") == (encoding == "gzip")
+            assert res.headers["etag"] == 'W/"x"'
+            assert "frame-ancestors 'self'" in res.headers["content-security-policy"]
+            assert "microphone=()" in res.headers["permissions-policy"]
+        assert c.get("/learn/assets/home/header.js").headers["cache-control"] == "no-cache"
+        assert "content-encoding" not in c.get(asset, headers={"range": "bytes=0-9"}).headers
+        private = c.get("/api/data.js", headers={"accept-encoding": "gzip"})
+        assert "no-store" in private.headers["cache-control"]
+        assert "content-encoding" not in private.headers
+        assert "no-store" in c.get("/missing").headers["cache-control"]
+
+
+def test_preview_preflight_and_throttle(tmp_path, monkeypatch):
+    from app import preview
+
+    monkeypatch.setattr(preview, "WEB", tmp_path)
+    monkeypatch.setattr(preview.student_store, "connect", nullcontext)
+    monkeypatch.setattr(preview.student_store, "validate_schema", lambda db: None)
+    monkeypatch.setattr(preview.mock, "PREVIEW_ROWS", dict.fromkeys(range(90)))
+    monkeypatch.setattr(preview, "writes", deque([preview.time.monotonic()] * 180))
+    # Do not start the lifespan, to simulate a partially staged service.
+    c = TestClient(preview.app)
+    assert c.get("/readyz").status_code == 503
+    (tmp_path / "index.html").write_text(
+        '<script src="/learn/assets/main.js"></script><link href="/learn/assets/main.css">'
+    )
+    (tmp_path / "assets").mkdir()
+    assert c.get("/readyz").status_code == 503
+    (tmp_path / "assets/main.js").write_text("export default 1")
+    (tmp_path / "assets/main.css").write_text("body{}")
+    assert c.get("/readyz").json() == {"database": "connected"}
+    preview.mock.PREVIEW_ROWS.pop(1)
+    assert c.get("/readyz").status_code == 503
+    blocked = c.post("/api/v1/mock/exams")
+    assert blocked.status_code == 429 and 0 < int(blocked.headers["Retry-After"]) <= 60
+    c.close()
+
+
+def test_preview_inputs():
+    allowed = {p.as_posix() for p in sources()}
+    assert "app/groq_tutor.py" in allowed
+    assert "app/api/v1/endpoints/accounts.py" in allowed
+    assert "app/api/v1/endpoints/student_layouts.json" not in allowed
