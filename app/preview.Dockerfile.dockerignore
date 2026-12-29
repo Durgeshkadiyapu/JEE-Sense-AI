@@ -52,15 +52,10 @@
 !frontend/src/**/*.tsx
 !frontend/src/**/*.css
 !frontend/src/*.svg
-!frontend/src/sky.svg.txt
+!frontend/src/login-sky.html
 !frontend/src/finish.js
 !frontend/src/dashboard/observatory.js
 !frontend/src/dashboard/Three-LICENSE.txt
-!frontend/src/dashboard/assets/DM-Bold.ttf
-!frontend/src/dashboard/assets/DM-Regular.ttf
-!frontend/src/dashboard/assets/Pen.ttf
-!frontend/src/dashboard/assets/caveat.txt
-!frontend/src/dashboard/assets/dm-sans.txt
 !frontend/src/dashboard/assets/grain.png
 !frontend/src/dashboard/assets/observatory.png
 !frontend/src/dashboard/assets/rocket.svg

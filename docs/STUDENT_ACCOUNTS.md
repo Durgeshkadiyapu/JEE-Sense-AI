@@ -1,22 +1,14 @@
 # Student accounts · local setup and recovery
 
-Use the project virtual environment, a local PostgreSQL database configured through the existing application settings and a role permitted to create a schema. Keep credentials outside version control. Run from the project root in PowerShell.
-
-```powershell
-.venv/Scripts/python.exe -B -m app.db.student_store
-Set-Location frontend
-pnpm run build
-Set-Location ..
-.venv/Scripts/python.exe -B -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+Follow the [setup guide](SETUP.md) to build the frontend, initialize PostgreSQL and run the preview. Use a development database with permission to create schemas. Keep credentials outside version control.
 
 Open [Student account](http://127.0.0.1:8000/learn/#account). Create a username and a unique password, then save the password securely. The API accepts case-insensitive usernames or email identifiers. Email addresses are unverified and no recovery email is sent. A signed-in student can generate a single-use offline recovery code with their current password. Both password changes and password resets invalidate existing sessions and codes. See the [student page contracts](STUDENT_PAGE_API.md) for the new endpoints. Use the same hostname when returning to guest work. Cookies for localhost and 127.0.0.1 are separate.
 
 ## Storage and ownership
 
-The versioned PostgreSQL schema `jee_student_v1` stores accounts, hashed session tokens, attempt snapshots, answers, mistakes, revision links, timed exams, import receipts, profiles, paper notes, bookmarks, annotations, mistake reflections and recovery code digests. The initializer takes a transaction lock and checks the expected tables on repeat runs. It does not upgrade the public research schema. Approved question images still come from the local bank. Keep that bank with any server backup.
+The versioned PostgreSQL schema `jee_student_v1` stores accounts, hashed session tokens, attempt snapshots, answers, mistakes, revision links, timed exams, import receipts, profiles, paper notes, bookmarks, annotations, mistake reflections and recovery code digests. The initializer takes a transaction lock and checks the expected tables on repeat runs. It does not upgrade the public research schema. The preview generates its original exercises at startup. For a private installation, keep the corresponding bank and its identifiers with the backup.
 
-Guests use the original SQLite store. To transfer progress, finish saving in all tabs, sign in on the browser that holds the guest cookie, then choose **Import guest history** and confirm. Only import your own sessions. All attempts belonging to that guest are copied together, including active deadlines and saved answers. Guest documents transfer with the attempts, including when only documents exist. Existing account documents take precedence where keys match. Unowned legacy attempts stay unclaimed. The transfer receipt prevents a second claim. A successful response removes the old guest cookie. The original SQLite rows remain on disk, so protect the database and browser cookies. Signing out without importing leaves browser guest work visible to the next user of that profile.
+Guests use SQLite. The preview discards its guest database on restart. To transfer progress, finish saving in all tabs, sign in on the browser that holds the guest cookie, then choose **Import guest history** and confirm. Only import your own sessions. All attempts belonging to that guest are copied together, including active deadlines and saved answers. Guest documents transfer with the attempts, including when only documents exist. Existing account documents take precedence where keys match. Unowned legacy attempts stay unclaimed. The transfer receipt prevents a second claim. A successful response removes the old guest cookie. The original SQLite rows can remain until the guest store is removed, so protect the database and browser cookies. Signing out without importing leaves browser guest work visible to the next user of that profile.
 
 ## Recovery
 
@@ -26,18 +18,13 @@ For an application rollback, stop the server, preserve both stores, restore the 
 
 ## Verification
 
-Run against a development database only. Tests use a new random test schema and remove it at the end. Browser checks require local Chrome and a built frontend.
-
-```powershell
-$env:JEE_TEST_POSTGRES="1"
-.venv/Scripts/python.exe -B -m pytest -q tests/test_accounts.py tests/test_practice_snapshot.py tests/test_revision.py tests/test_simulator.py tests/test_performance.py
-.venv/Scripts/python.exe -B frontend/isolated_smoke.py
-.venv/Scripts/python.exe -B frontend/isolated_smoke.py --accounts
-```
+Use the [focused backend tests](SETUP.md) and `python -B frontend/preview_smoke.py save-recovery` with a local database. The browser check exercises failed writes, retries and restoration in a temporary schema.
 
 ## Security scope
 
-Use loopback only. The API uses same-origin requests, HttpOnly strict cookies, HTTPS-only secure flags on HTTPS, 30-day expiry and server-side revocation. Passwords use salted scrypt with N = 131072, r = 8 and p = 1 following [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Two simultaneous hashes may consume about 256 MiB. The local throttle allows 12 authentication attempts per process per minute across all users. Before public use, review HTTPS, shared throttling, recovery, monitoring, backup restoration and permissions under Step 11.
+Use loopback for development and HTTPS for hosted account requests. Session cookies are HttpOnly and SameSite Strict. They expire after 30 days and use the Secure flag on HTTPS. The server stores a digest and supports revocation. Passwords use salted scrypt with N = 131072, r = 8 and p = 1. The preview admits one password hash at a time.
+
+PostgreSQL tracks authentication limits across workers in `auth_limits`. Each 60-second window permits 12 requests per operation and subject, plus 60 per client address across operations. Failed attempts count toward the limit. Observe `Retry-After` on HTTP 429. Keep the same private `SECRET_KEY` across workers.
 
 ## Sign in with Google
 

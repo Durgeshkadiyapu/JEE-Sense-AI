@@ -2,10 +2,10 @@ import { useState, useEffect, ReactNode } from "react";
 import { api, useData } from "./api";
 import { Feedback, Start } from "./common";
 
-import ride from "./04.svg";
+import ride from "./dashboard-ride.svg";
 
-import garden from "./11.svg";
-import buddy from "./07.svg";
+import garden from "./revision-garden.svg";
+import buddy from "./study-star.svg";
 const subjects = ["Physics", "Chemistry", "Mathematics"];
 export type Profile = {
   version: number;

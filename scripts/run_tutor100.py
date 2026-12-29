@@ -1,4 +1,4 @@
-"""Run from D:/jee-sense-ai with python -B -m scripts.run_tutor100. Never touches the student cache."""
+"""Run from the repository root with python -B -m scripts.run_tutor100. Never touches the student cache."""
 
 import hashlib
 import json

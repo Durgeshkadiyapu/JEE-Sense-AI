@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { BookOpen, Sparkles, ArrowRight, Clock3 } from "lucide-react";
 import { api, Failure, useData } from "./api";
 import { PageHead } from "./Workspace";
-import buddy from "./07.svg";
+import buddy from "./study-star.svg";
 import "./coach.css";
 type Caps = { topics: string[]; external_generation: boolean };
 type Reply = {

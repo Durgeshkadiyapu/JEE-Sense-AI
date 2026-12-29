@@ -28,7 +28,7 @@ import {
 import { Design } from "./Design";
 import { useStudent } from "./Workspace";
 import { source } from "./questionSource";
-import buddy from "./10.svg";
+import buddy from "./notebook-star.svg";
 import styles from "./notebook.css?raw";
 
 type Reflection = {

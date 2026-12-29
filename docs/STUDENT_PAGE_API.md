@@ -1,15 +1,8 @@
-# JEE Sense AI · student API handoff
+# Student API
 
-All paths below are relative to `/api/v1/mock`. Use the student routes for the approved bank. The older corpus search and question routes have different eligibility rules.
+Use relative paths under `/api/v1/mock`. Follow the [local setup](SETUP.md), then inspect the [interactive API](http://127.0.0.1:8000/docs) or [OpenAPI schema](http://127.0.0.1:8000/openapi.json) for the server you actually started.
 
-Run locally from the repository root in PowerShell.
-
-```powershell
-.venv/Scripts/python.exe -B -m app.db.student_store
-.venv/Scripts/python.exe -B -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-[Interactive API](http://127.0.0.1:8000/docs) · [OpenAPI](http://127.0.0.1:8000/openapi.json)
+The preview serves original exercises. The private bank can supply additional printed evidence and layout metadata. Use `GET /overview` and `GET /assistant/capabilities` to decide which controls to enable. See the [assistant contract](PREVIEW_MENTOR.md) for topic support and generation limits.
 
 ## Browser setup
 
@@ -69,26 +62,16 @@ Timed sessions use server seconds, zero-based indices and one supported blueprin
 {"revision":0,"answers":{},"flagged":[0],"visited":[0,1],"position":1}
 ```
 
-Wait for the last successful draft save before POST /attempt/{token}/submit?revision=N with no body. Server grading gives +4, −1 or 0 using the printed key. Expired exams use the last saved answers. Repeating submission returns the same result. Accuracy is a percentage over answered items, or null if none. Resolving a note leaves the scheduled learning checks intact. Unmapped chapters have no inferred substitute.
+Wait for the last successful draft save before POST /attempt/{token}/submit?revision=N with no body. Server grading gives +4, −1 or 0 using the key for the selected bank. Expired exams use the last saved answers. Repeating submission returns the same result. Accuracy is a percentage over answered items, or null if none. Resolving a note leaves the scheduled learning checks intact. Unmapped chapters have no inferred substitute.
 
 ## Tutor and evidence
 
-Use GET /attempt/{token}/tutor/{rid}?stage=hint. Stages are hint, steps and solution. Honor scope (question, chapter or general), guided and worked. Use checkpoint_available to enable the quiz. Use checkpoint_scope to distinguish chapter practice from a question-specific check. POST /attempt/{token}/tutor/{rid}/checkpoint with a zero-based choice integer. The solution stage requires submission. A null explanation is expected when only the printed key is available. Do not present a generic or chapter prompt as a solved question. Request new explanations after submission via the [local hybrid tutor](HYBRID_TUTOR.md). GET requests never launch inference. Show only the returned approved explanation. A pending review can take longer than a student session. Hide tutor controls during timed exams.
+Use GET /attempt/{token}/tutor/{rid}?stage=hint. Stages are hint, steps and solution. Honor scope (question, chapter or general), guided and worked. Use checkpoint_available to enable the quiz. Use checkpoint_scope to distinguish chapter practice from a question-specific check. POST /attempt/{token}/tutor/{rid}/checkpoint with a zero-based choice integer. The solution stage requires submission. A null explanation is expected when only the printed key is available. Do not present a generic or chapter prompt as a solved question. The [earlier local hybrid tutor](HYBRID_TUTOR.md) requires private inputs. The preview disables this per-question generation route. GET requests never launch inference. Show only the returned approved explanation. A pending review can take longer than a student session. Hide tutor controls during timed exams.
 
 The layout endpoint returns size [width,height] and options in printed order. Each box is [left,top,width,height] in original crop pixels. Scale by the displayed image dimensions, allowing for any object-fit padding. Tutor region uses the same coordinates. Keep numbered answer controls for keyboard access and missing targets. Targets mark printed labels and are automatically located. Key PNGs require the owner, matched hashes and a submitted attempt.
 
-Use /overview for current counts. historical_importance is an earlier 4,393-record analysis for 2016 through April 2026. Each rank is within its subject. Scores are historical shares, not exam probabilities. Regenerate label positions and key evidence locally with the command below after changing the approved bank. Restart the API to load new evidence.
-
-```powershell
-.venv/Scripts/python.exe -B -m scripts.student_layouts
-```
+Use `GET /overview` for current counts. Chapter importance is a historical signal. It cannot predict a future exam. The earlier 4,393-record analysis has its own sample and time window. Layout generation with `python -B -m scripts.student_layouts` applies only to the earlier private image bank.
 
 ## Verification
 
-Run the following only with a local development PostgreSQL connection. Database tests create and remove randomized test schemas. Guest tests use temporary SQLite files. The bank test reads existing paper assets.
-
-```powershell
-$env:JEE_TEST_POSTGRES='1'
-$env:JEE_TEST_BANK='1'
-.venv/Scripts/python.exe -B -m pytest -p no:cacheprovider -q tests/test_student_pages.py tests/test_accounts.py tests/test_simulator.py tests/test_revision.py tests/test_performance.py tests/test_recommendations.py tests/test_study.py tests/test_solution_checks.py
-```
+Use the [preview test commands](SETUP.md) and a development database. Run the private bank integration tests only when the matching paper assets are present.

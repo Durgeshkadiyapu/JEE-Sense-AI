@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
             if server.started:break
             time.sleep(.1)
         assert server.started
-        subprocess.run(['node','dashboard-check.mjs' if '--dashboard' in sys.argv else 'journey.mjs' if '--journey' in sys.argv else ('accounts.mjs' if accounts else 'smoke.mjs')],cwd=web,check=True,env=dict(os.environ,JEE_ISOLATED='1',TEST_HOST=f'http://127.0.0.1:{port}'))
+        subprocess.run(['node','checks/dashboard.mjs' if '--dashboard' in sys.argv else 'checks/journey.mjs' if '--journey' in sys.argv else ('checks/accounts.mjs' if accounts else 'checks/smoke.mjs')],cwd=web,check=True,env=dict(os.environ,JEE_ISOLATED='1',TEST_HOST=f'http://127.0.0.1:{port}'))
     finally:
         server.should_exit=True
         thread.join(10)

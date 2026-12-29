@@ -20,7 +20,7 @@ import { X, Check, Undo2 } from "lucide-react";
 import { Scratch, Reply, content } from "./Tutor";
 import { Crop, Feedback, Start } from "./common";
 import { useStudent, Brand } from "./Workspace";
-import buddy from "./07.svg";
+import buddy from "./study-star.svg";
 type Thread = {
   title: string;
   subject: string;

@@ -1,7 +1,7 @@
 [project]
 name = "jee-sense-ai"
 version = "2.0.0"
-description = "JEE SENSE AI — Forensic Question Extraction Pipeline & Ingestion System"
+description = "JEE Main practice, mock exams, revision and evidence-based study guidance"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -43,7 +43,7 @@ build-backend = "setuptools.build_meta"
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
-addopts = "-ra --ignore=tests/test_database.py --ignore=tests/database"
+addopts = "-ra"
 
 [tool.ruff]
 line-length = 100

@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { Mail, Lock, Eye, EyeOff, UserRound } from "lucide-react";
 import shared from "./shared.css?raw";
 import css from "./launch.css?raw";
-import sky from "./sky.svg.txt?raw";
+import sky from "./login-sky.html?raw";
 import { api } from "./api";
 export function Design({
   style,

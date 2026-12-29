@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { api, useData } from "./api";
 import { Feedback, Start } from "./common";
 import { Paper } from "./Explorer";
-import buddy from "./07.svg";
+import buddy from "./study-star.svg";
 export type Reply = {
   title?: string;
   scope?: string;

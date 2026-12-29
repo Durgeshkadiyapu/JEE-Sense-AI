@@ -1,44 +1,28 @@
-# JEE Sense student web app
+# Student web app
 
-This React and TypeScript client uses the existing FastAPI practice endpoints under /api/v1/mock. Choose the original exercises on Render or your full local question bank. No PDFs, keys, credentials or attempt records belong in the frontend build.
+React 19 and TypeScript render the student workspace under `/learn/`. Vite builds the client, Tailwind CSS and page styles. The browser calls `/api/v1/mock` on the same origin. The [setup guide](../docs/SETUP.md) covers the Python service, PostgreSQL and a production build.
 
-## Render development
+## Development
 
-Use Node 24 and pnpm 11. From the project root run the following in PowerShell.
+Run these commands from `frontend/` with Node 24 and pnpm 11.
 
-    Set-Location frontend
-    pnpm install --frozen-lockfile --ignore-scripts
-    pnpm dev:render
+| Command | Purpose |
+| --- | --- |
+| `pnpm install --frozen-lockfile --ignore-scripts` | Install exactly the locked dependencies |
+| `pnpm dev` | Open [localhost on port 5173](http://localhost:5173/learn/) with the local FastAPI server on port 8000 |
+| `pnpm run build` | Run TypeScript checks and write the deployable app to `dist/` |
+| `pnpm dev:render` | Open [localhost on port 5174](http://localhost:5174/learn/) using the hosted preview |
+| `pnpm check:render` | Read-only proxy and image checks while the Render development server is running |
 
-Open http://localhost:5174/learn/ in Chrome or Edge. Keep the localhost hostname for the Secure cookies. To check the live bank, question image and origin guard, run `pnpm check:render` from frontend in another terminal while Vite is running. This check reads data only. Allow time for Render to wake up.
+Use a test account for Render development. Changes there can persist. The Vite proxy accepts only the matching browser origin and prefixes hosted session cookies with `render_`. Use the same hostname throughout. Keep API keys and database credentials on the server.
 
-The browser uses relative /api/v1/mock/ routes. Vite validates the originating page before translating Host and Origin for the fixed HTTPS backend. Only the two JEE cookies are exchanged with Render. Their development names have a render_ prefix to separate them from the local sessions. Use a test account since the preview persists progress. No API keys, database credentials or CORS changes are needed.
+## Assets and verification
 
-The preview identifies itself with X-JEE-Bank. Its exercise years label sets. Older profile responses omit avatar, city, motto and weekly study days. Those preferences stay in the current tab on those servers. Onboarding estimates the split locally for this older contract, then saves via PUT profile. Servers with extended profiles continue to use the plan preview endpoint, Mint, Class 10 and server-backed pass fields. The hosted model generation endpoint is disabled by the preview backend.
+The locked homepage and its licensed fonts are in [public/assets/home](public/assets/home/). Dashboard styles reuse those font files. Artwork under [src](src/) uses descriptive filenames. Keep the [preview input list](../app/preview.Dockerfile.dockerignore) in sync when adding or renaming assets.
 
-## Local run
+Run `python -B frontend/preview_smoke.py` from the project root with the project environment and Chrome. It runs the [browser checks](checks/) with a temporary local database schema, disposable guest storage and an isolated browser profile. Google sign-in uses a synthetic callback. Live verification requires a registered origin.
 
-Use Node 24 and pnpm 11. From the project root in PowerShell, run the following.
-
-    Set-Location frontend
-    pnpm install --frozen-lockfile --ignore-scripts
-    pnpm run build
-    Set-Location ..
-    .\.venv\Scripts\python.exe -m uvicorn app.main:app
-
-Open http://127.0.0.1:8000/learn/ and use one browser profile for all attempts. The HTML root redirects here when the build is present at server startup. The classic library remains at /classic. API clients requesting JSON from / keep the existing behavior. Restart the server after the first build. For development, start FastAPI first and use pnpm dev from frontend. The Vite proxy forwards /api to the local backend.
-
-## Isolated browser check
-
-With Chrome installed and the local approved bank present, run the following from the project root after building.
-
-    .\.venv\Scripts\python.exe -B frontend\isolated_smoke.py
-
-The harness serves the real catalog on loopback. It redirects mock SQLite connections to a temporary directory, disables the background deadline sweep in the test process and uses a disposable browser profile. It exercises actual application routes and does not need account credentials. The API tests exercise the deadline sweep separately.
-
-## Scope
-
-The UI includes library filters, zoom, single practice, untimed sessions, the timed simulator, history, review and revision. Guest access depends on the same browser cookie. Only acknowledged saves survive disconnection and reload. The approved images have generic labels, since reliable mathematical transcripts and diagram descriptions are still incomplete. Worked solutions appear only for the curated subset. The Performance page summarizes completed attempts in this guest profile. Use /learn/#dashboard for direct access.
+The earlier `isolated_smoke.py` harness expects a private catalog. The [student API guide](../docs/STUDENT_PAGE_API.md) covers saving, retries and exam restrictions.
 
 ## Performance metrics
 

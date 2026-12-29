@@ -1,17 +1,17 @@
 @font-face {
   font-family: JeeDM;
   font-weight: 400;
-  src: url(./assets/DM-Regular.ttf);
+  src: url(/assets/home/DMSans_400Regular.ttf);
 }
 @font-face {
   font-family: JeeDM;
   font-weight: 700;
-  src: url(./assets/DM-Bold.ttf);
+  src: url(/assets/home/DMSans_700Bold.ttf);
 }
 @font-face {
   font-family: JeePen;
   font-weight: 400;
-  src: url(./assets/Pen.ttf);
+  src: url(/assets/home/Caveat_400Regular.ttf);
 }
 
 #root:has(> .selectedDash) {

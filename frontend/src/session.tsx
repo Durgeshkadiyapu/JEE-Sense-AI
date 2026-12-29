@@ -13,7 +13,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import star from "./07.svg";
+import star from "./study-star.svg";
 import { Tutor } from "./Tutor";
 import { submission } from "./finish";
 import { Climb } from "./Climb";

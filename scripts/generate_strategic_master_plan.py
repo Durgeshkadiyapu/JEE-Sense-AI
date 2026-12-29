@@ -505,6 +505,6 @@ def build_pdf(filename: str):
 
 
 if __name__ == "__main__":
-    out_path = Path(r"D:\jee-sense-ai\docs\JEE_SENSE_AI_STRATEGIC_MASTER_PLAN.pdf")
+    out_path = Path(__file__).resolve().parents[1] / "docs" / "JEE_SENSE_AI_STRATEGIC_MASTER_PLAN.pdf"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     build_pdf(str(out_path))

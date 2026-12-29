@@ -16,7 +16,7 @@ import { Workspace, PageHead, StudentContext } from "./Workspace";
 import "./results.css";
 import "./mentor.css";
 const SelectedDashboard = lazy(() => import("./dashboard/SelectedDashboard"));
-import projector from "./13.svg";
+import projector from "./history-projector.svg";
 import { source } from "./questionSource";
 const Explorer = lazy(() =>
   import("./Explorer").then((m) => ({ default: m.Explorer })),

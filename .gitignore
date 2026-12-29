@@ -29,3 +29,20 @@ data/processed/
 !.env.example
 *.sqlite*
 *.db
+
+# Local artifacts and caches
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+/frontend/captures/
+/frontend/test-results/
+/frontend/playwright-report/
+node_modules/
+*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+/artifacts/
+/backups/

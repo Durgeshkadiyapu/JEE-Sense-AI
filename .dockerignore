@@ -14,3 +14,22 @@ htmlcov
 .env
 .idea
 .vscode
+
+# Local artifacts and caches
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/node_modules/
+**/dist/
+**/*.sqlite*
+**/*.db
+**/*.pdf
+data/
+output/
+sample_output/
+backups/
+artifacts/
+tests/fixtures/corpus_outputs/
+frontend/captures/
+frontend/test-results/
+frontend/playwright-report/
