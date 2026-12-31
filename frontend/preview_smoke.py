@@ -23,6 +23,7 @@ CHECKS = (
     "save-recovery",
     "interrupted-requests",
     "themes",
+    "original-525",
 )
 
 

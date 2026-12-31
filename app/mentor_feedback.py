@@ -16,6 +16,7 @@ class Check(BaseModel):
     due: int
     chapter: str
     subject: str
+    repeat: bool = False
     state: Literal["start", "resume", "upcoming", "exhausted", "unavailable"]
     child: str | None = None
 
@@ -38,6 +39,7 @@ def next_check(db, owner, tasks):
             fallback = fallback or check
             continue
         if t["child"]:
+            check.repeat = t.get("scope") == "repeat"
             check.state = "resume"
             return check
         if not t["ready"]:
@@ -49,9 +51,12 @@ def next_check(db, owner, tasks):
         if cid is None:
             fallback = fallback or check
             continue
-        if cid not in inventory:
-            inventory[cid] = bool(revision.unused_questions(db, owner, cid, context)[0])
-        if inventory[cid]:
+        level = context[0][t["rid"]].get("study_level")
+        key = cid, level
+        if key not in inventory:
+            inventory[key] = bool(revision.unused_questions(db, owner, cid, context, level=level)[0])
+        if inventory[key] or mock.sealed():
+            check.repeat = not inventory[key]
             check.state = "start"
             return check
         check.state = "exhausted"
@@ -75,6 +80,7 @@ class Outcomes(BaseModel):
 
 class Mistake(BaseModel):
     rid: str
+    chapterId: str | None = None
     chapter: str | None = None
     reason: str | None = None
     tip: str | None = None
@@ -91,8 +97,9 @@ class Feedback(BaseModel):
     total: Outcomes
     retries: Outcomes | None = None
     new_questions: Outcomes | None = None
+    repeat_practice: Outcomes | None = None
     check_day: int | None = None
-    check_scope: Literal["chapter", "skill"] | None = None
+    check_scope: Literal["chapter", "skill", "repeat"] | None = None
     mistakes: list[Mistake]
     skipped_ids: list[str]
     due_checks: int
@@ -125,7 +132,7 @@ def feedback(token, owner):
             db.execute("SELECT rid,reason FROM mistakes WHERE source=?", (token,)).fetchall()
         )
         pool, chapters, labels = mock.study_context()
-        total, retries, new = Outcomes(), Outcomes(), Outcomes()
+        total, retries, new, repeated = Outcomes(), Outcomes(), Outcomes(), Outcomes()
         misses = []
         skipped = []
         linked = set()
@@ -142,6 +149,8 @@ def feedback(token, owner):
             if "retry_of" in row:
                 retries.add(marks)
                 linked.add((row["retry_of"][0], rid))
+            elif row.get("repeat_practice"):
+                repeated.add(marks)
             else:
                 new.add(marks)
             if marks == 0:
@@ -154,6 +163,7 @@ def feedback(token, owner):
                     Mistake(
                         rid=rid,
                         current=valid,
+                        chapterId=str(cid) if cid and mock.sealed() else None,
                         chapter=chapters[cid]["name"] if cid else None,
                         reason=reason,
                         tip=revision.REASONS.get(reason, (None, None))[1],
@@ -169,11 +179,12 @@ def feedback(token, owner):
             f"You got {total.correct} right, missed {total.wrong} and skipped {total.skipped}."
         )
         if saved and any("retry_of" in r for r in rows):
-            message += f" You corrected {retries.correct} earlier misses. Scheduled checks use fresh questions."
+            message += f" You corrected {retries.correct} earlier misses. Scheduled checks prefer fresh questions."
         if check and check.state in ("start", "resume"):
             action = "resume_revision" if check.child else "start_revision"
             verb = "Resume" if check.child else "Try"
-            message += f" {verb} the day {check.day} check for {check.chapter}."
+            kind = "repeat review" if check.repeat else "check"
+            message += f" {verb} the day {check.day} {kind} for {check.chapter}."
         elif misses:
             action = "review"
             message += " Review the missed questions and record what went wrong."
@@ -197,6 +208,7 @@ def feedback(token, owner):
             total=total,
             retries=retries if saved else None,
             new_questions=new if saved else None,
+            repeat_practice=repeated if saved else None,
             check_day=child[2] if child else None,
             check_scope=child[3] if child else None,
             mistakes=misses,

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 export const base = "/api/v1/mock/";
 // Preview metadata is provided by FastAPI, independent of deployment URL.
 export let originalPreview = false;
+export let original525 = false;
 export let supportsMint = false;
 export class Failure extends Error {
   constructor(
@@ -59,6 +60,7 @@ export async function api<T>(
       controller.signal.throwIfAborted();
       res = await send();
     }
+    if (res.headers.get("X-JEE-Edition") === "original-525") original525 = true;
     if (res.headers.get("X-JEE-Bank") === "original-preview")
       originalPreview = true;
     if (res.ok && path === "profile" && method === "GET")
@@ -132,7 +134,13 @@ export function useData<T>(path: string) {
     retry,
   };
 }
-export type Item = { record_id: string; subject: string; type: string };
+export type Item = {
+  record_id: string;
+  subject: string;
+  type: string;
+  repeat?: boolean;
+  prompt?: { stem: string; choices: string[]; diagram: boolean; graph_choices: boolean; prompt_height?: number | null };
+};
 export type Library = {
   search_mode: "exact" | "hybrid" | "semantic" | "bm25";
   bank_total: number;
@@ -144,6 +152,8 @@ export type Library = {
   items: (Item & {
     chapter_id: number | null;
     paper: string;
+    level?: string;
+    practice_topic?: string;
     question_number: number;
   })[];
 };

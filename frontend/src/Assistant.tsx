@@ -156,7 +156,7 @@ export function Evidence({ r }: { r: Reply }) {
           : r.mode === "bm25"
             ? "Keyword search"
             : "Library lookup"}{" "}
-        · Open the printed crop to check each source.
+        · Open a question to see the complete problem.
       </p>
       <div className="cards mt-4">
         {r.items.map((x, i) => (
@@ -165,7 +165,7 @@ export function Evidence({ r }: { r: Reply }) {
               [{i + 1}] {x.subject} · {x.type}
             </small>
             <h3>
-              {x.paper.slice(8, 12)} · Question {x.question_number}
+              {x.paper.startsWith("Original") ? x.paper : x.paper.slice(8, 12)} · Question {x.question_number}
             </h3>
             <Crop
               path={"assistant/" + x.record_id + "/image"}

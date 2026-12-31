@@ -10,8 +10,17 @@
 !app/http_safety.py
 !app/preview.py
 !app/preview_bank.py
+!app/bank525.py
+!app/original525/manifest.json
+!app/original525/scores.json
+!app/original525/search.json
+!app/original525/importance.json
+!app/original525/*.png
+!app/original_exercises.py
+!app/original_neighbors.json
 !app/preview_mentor.py
 !app/concept_lessons.py
+!app/lesson_extensions.py
 !app/concept_tutor.py
 !app/mentor.py
 !app/mentor_feedback.py

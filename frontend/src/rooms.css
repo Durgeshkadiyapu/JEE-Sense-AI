@@ -447,6 +447,12 @@
   max-height: 50vh;
   object-fit: contain;
 }
+#root .studyRoom .image .promptWindow {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+#root .studyRoom .image .promptWindow img { max-height: none; }
 #root .studyRoom .crop:after {
   display: none;
 }
@@ -480,6 +486,27 @@
 #root .answerGrid button.choice[aria-pressed="true"] span {
   background: #12674e;
   color: white;
+}
+.originalStem {
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.55;
+  font-weight: 600;
+  margin: 20px 0 26px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#root .originalChoices.answerGrid button.choice {
+  min-height: 50px;
+  height: auto;
+  line-height: 1.4;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding-block: 9px;
+}
+#root .originalChoices.answerGrid button.choice span { flex-shrink: 0; }
+@media (max-width: 580px) {
+  .answerGrid.originalChoices { grid-template-columns: minmax(0, 1fr); }
 }
 .answerGrid input {
   grid-column: 1/-1;

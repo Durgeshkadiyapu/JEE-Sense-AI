@@ -67,10 +67,10 @@ try {
   await loc("article .add").waitFor();
   await p.route("**/mock/library?*", (r) => r.fulfill(fail), { times: 2 });
   const search = p.getByLabel("Search questions");
-  await search.fill("2025");
+  await search.fill("organic");
   await click("Retry search");
   await loc("article .add").waitFor();
-  assert.equal(await search.inputValue(), "2025");
+  assert.equal(await search.inputValue(), "organic");
   await loc("article .add").click();
   await loc("#set").click();
   await click("Start practice");

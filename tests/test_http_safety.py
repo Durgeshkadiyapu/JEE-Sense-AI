@@ -181,7 +181,7 @@ def test_preview_preflight_and_throttle(tmp_path, monkeypatch):
     monkeypatch.setattr(preview, "WEB", tmp_path)
     monkeypatch.setattr(preview.student_store, "connect", nullcontext)
     monkeypatch.setattr(preview.student_store, "validate_schema", lambda db: None)
-    monkeypatch.setattr(preview.mock, "PREVIEW_ROWS", dict.fromkeys(range(90)))
+    monkeypatch.setattr(preview.mock, "PREVIEW_ROWS", dict.fromkeys(range(525)))
     monkeypatch.setattr(preview, "writes", deque([preview.time.monotonic()] * 180))
     # Do not start the lifespan, to simulate a partially staged service.
     c = TestClient(preview.app)

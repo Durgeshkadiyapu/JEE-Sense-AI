@@ -64,7 +64,7 @@ export function Start({
     </div>
   );
 }
-export function Crop({ path, label }: { path: string; label: string }) {
+export function Crop({ path, label, promptHeight, alt }: { path: string; label: string; promptHeight?: number | null; alt?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, scale] = useState(100);
   const [bad, setBad] = useState(false);
@@ -85,7 +85,13 @@ export function Crop({ path, label }: { path: string; label: string }) {
             dialog.current?.querySelector(".zoomscroll")?.scrollTo(0, 0);
           }}
         >
-          <img alt={label} src={base + path} onError={() => setBad(true)} />
+          {promptHeight ? (
+            <span className="promptWindow" style={{ aspectRatio: "1190 / " + promptHeight }}>
+              <img alt={alt || label} src={base + path} onError={() => setBad(true)} />
+            </span>
+          ) : (
+            <img alt={alt || label} src={base + path} onError={() => setBad(true)} />
+          )}
           <Expand />
         </button></div>
       )}

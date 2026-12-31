@@ -1,0 +1,150 @@
+P03 moment of inertia|massive pulley|atwood machine|angular acceleration|tension in string
+P07 vernier calipers|least count|zero correction|vernier calliper
+P15 capacitance|parallel capacitors|capacitor energy loss|charge redistribution
+P20 digital electronics|NAND gates|boolean algebra|truth table
+P21 position time graph|relative velocity|overtaking|distance time graph
+P23 work energy theorem|kinetic energy|work by variable force|force displacement graph
+P28 frequency of a stretched string|fixed string modes|standing waves|stationary wave|harmonics|vibrating string|nodes and antinodes
+P31 magnetic field of wires|superposition|right hand thumb rule|long straight conductor
+P32 changing flux|faraday law|induced emf|flux time graph|electromagnetic induction
+P34 photoelectric stopping voltage|Einstein photoelectric equation|photoelectric effect|stopping potential|photoelectric graph|photoelectron kinetic energy
+P44 variation of gravity with depth|gravitational field inside a sphere|acceleration due to gravity
+P46 calorimetry|latent heat of fusion|thermal equilibrium|melting ice|heat balance
+P50 cell internal resistance|terminal potential difference|EMF|Ohm law|load power
+P59 SI to CGS|units conversion|force constant|spring constant
+P60 speed relative to river flow|relative velocity|river boat problem|swimmer crossing a stream|river crossing time
+P61 limiting friction|circular motion|centripetal force|skidding on a curve|Newton laws
+P63 rolling without slipping|rotational kinetic energy|rolling motion|conservation of mechanical energy
+P68 tuning a stretched string|frequency of a vibrating string|beats frequency|tuning forks|sound interference|string tension
+P72 sliding rod in magnetic field|moving rod|motional EMF|moving conductor|induced voltage|conducting rails
+P73 displacement current|Maxwell equations|charging capacitor|electric flux
+P74 lens formula|magnification|image formation|camera lens
+P79 dimensional analysis|dimensional formula|dimensional consistency
+P82 electrostatic potential energy|electric dipole in uniform field|work done on dipole
+P85 buoyancy|Archimedes principle|relative density|flotation
+P87 acceleration time graph|area under graph|displacement|variable acceleration
+P90 moment of inertia|centre of mass|point particles|parallel axis theorem
+P93 pressure volume diagram|PV graph|first law of thermodynamics|internal energy|gas expansion work
+P103 decay into two particles|nuclear recoil|alpha decay|conservation of momentum|recoil energy|nuclear physics
+P108 inclined plane|pseudo force|accelerating frame|Newton laws|wedge block
+P109 variable mass distribution|chain slipping off table|potential energy|conservation of energy
+P112 Young modulus|stress and strain|elasticity|wire elongation
+P114 root mean square speed|rms velocity|molecular speed|ideal gases
+P119 AC transformer|alternating current|power loss|input output power
+P122 threshold for electron emission|photoelectric effect|threshold wavelength|work function|photon energy
+P124 light emitting diode|LED series resistor|forward bias|semiconductors
+P127 projectile motion|projectile in the air|time of flight|oblique projection|velocity components|ball thrown at an angle|uniform deceleration|braking time
+P134 equipartition of energy|degrees of freedom|diatomic molecules|translational kinetic energy
+P135 simple pendulum|effective gravity|time period|accelerating elevator|simple harmonic motion|SHM
+P138 current carrying loop in magnetic field|current loop|torque on a coil|magnetic dipole moment|uniform magnetic field
+P140 electromagnetic spectrum|radar distance|wavelength|speed of light
+P141 combination of lenses|equivalent focal length|lens power|image formation
+P143 nuclear radius|nuclear mass density|mass number
+P151 zero gravitational field|gravitational force|neutral point between planets
+P153 ideal gas law|thermal contact|energy conservation|equilibrium temperature
+P157 cells in series and parallel|equivalent emf|internal resistance|combination of cells
+P158 magnetic field cancellation|parallel current carrying wires|opposite currents
+P161 prism refraction|Snell law|critical angle|total internal reflection|refractive index
+P165 capillary tube experiment|liquid column|capillary rise|surface tension|capillarity
+P171 phase difference|progressive wave|wavelength and frequency|wave speed
+P175 series resistors|Joule heating|resistors in series|electrical power|equivalent resistance
+C02 Nernst equation|electrochemical cell|galvanic cell|cell emf
+C05 moles of carbon dioxide|reaction of carbonate with hydrochloric acid|reactant that runs out first|limiting reagent|limiting reactant|mole concept|gas stoichiometry|carbonate purity|percentage composition
+C07 shapes of molecules|VSEPR theory|molecular geometry|molecular shapes|electron pair geometry|lone pairs
+C09 buffer solution|buffer pH|Henderson Hasselbalch equation|acid base equilibrium
+C11 ionic radii|ionic size|periodic trends|isoelectronic series
+C15 acid strength|inductive effect|carboxylic acid acidity|pKa
+C19 amino acids|peptide bonds|peptide hydrolysis|tetrapeptide
+C25 Raoult law|ideal solutions|vapour pressure|binary mixture|pressure composition graph
+C26 acid base titration|weak acid|titration curve|pKa
+C33 carbonyl reactions|ketones|organic conversions
+C34 acid concentration from titration|burette reading experiment|titration|volumetric analysis|burette|acid base neutralisation
+C37 molecular orbital theory|MOT|bond order|paramagnetic species
+C39 equal osmotic pressure|osmotic pressure|isotonic solutions|van't Hoff factor|colligative properties
+C41 redox titration|oxidation number|acidic permanganate|electron balance
+C46 coordination number|ionisation|counter ions|chloride precipitation
+C47 quantitative nitrogen analysis|organic elemental analysis|Dumas method|percentage of nitrogen|elemental analysis
+C49 Lindlar catalyst|partial hydrogenation|alkynes|stereochemistry
+C50 elimination reaction|dehydrohalogenation|alkyl halide|alcoholic KOH
+C53 carbohydrates|reducing sugar|disaccharides|hydrolysis
+C54 salt analysis|cation identification|inorganic qualitative analysis|precipitation test
+C62 temperature effect on reaction rate|effect of temperature on rate constant|Arrhenius equation|activation energy|temperature dependence|rate constant
+C65 transition metal ions|electronic configuration|d orbital transition|colour
+C67 solvent extraction|partition coefficient|distribution law
+C74 de Broglie wavelength|matter waves|electron acceleration
+C76 molarity|molality|solution concentration|mass fraction
+C83 Grignard reagent|organometallic|carbon dioxide reaction
+C84 mass of carbon dioxide|thermal decomposition|mass percentage|purity|mole concept
+C88 freezing point depression|colligative properties|cryoscopy|molar mass
+C93 high boiling point of HF|hydrogen bonding|boiling point|hydrogen halides|halogens
+C94 d electron count|spin only magnetic moment|magnetic properties|d electrons|unpaired electrons|Hund rule
+C101 amine basicity|basic strength|dissociation constant
+C105 atom with filled p subshells|electron distribution in shells|electronic configuration|quantum shells|atomic number|subshell occupation
+C116 recrystallisation|recovery percentage|purification of solids
+C118 structure of alkene|ozonolysis|alkene cleavage|hydrogenation
+C120 ether cleavage|anisole|hydrogen iodide
+C124 empirical formula|mass percentage|metal oxide|mole concept
+C126 resonance structures|Lewis structure|average bond order|carbonate ion
+C127 bond enthalpy|bond dissociation energy|enthalpy of formation|enthalpy of reaction
+C130 Faraday laws of electrolysis|electroplating|metal deposition|current efficiency
+C131 first order kinetics|pressure change|rate law|gaseous decomposition
+C132 electronic configuration|periodic table|Hund rule|unpaired electrons
+C137 acidity of hydrocarbons|hybridisation|acidic hydrogen|terminal alkyne
+C141 diazonium salts|azo coupling|phenol
+C145 Bohr model|hydrogen like species|one electron ions|energy levels
+C149 salt hydrolysis|weak acid strong base|pH calculation
+C155 linkage isomerism in complexes|isomerism in coordination compounds|ambidentate ligand|linkage isomerism
+C167 strong acid and strong base|thermal energy of reaction|heat of neutralisation|calorimetry|enthalpy change
+C169 ionic product of water|pH and pOH|neutrality|Kw
+C172 periodic properties|boron silicon|diagonal relationship
+C173 ionisation isomerism in complexes|isomerism in coordination compounds|ionisation isomerism|complex salts
+M03 distance between skew lines|3D geometry|cube diagonals
+M04 lattice paths|combinatorics|grid paths|counting paths
+M05 involution|self inverse function|function composition
+M06 complex number modulus|Argand plane|locus of points|absolute value
+M13 area using two vectors|cross product|vector product|area of triangle|dot product
+M14 Bayes theorem|conditional probability|urn problem|total probability
+M17 equation of a chord|circle geometry|straight lines|midpoint
+M21 Venn diagram|inclusion exclusion|set intersection|union of sets
+M27 area under a curve|area bounded by parabola|definite integral|area between curves
+M29 projection of a line|3D geometry|space diagonal
+M34 composite function|function composition|piecewise graph
+M39 powers of a matrix|upper triangular matrix
+M40 restricted permutations|counting arrangements|digits without repetition|divisibility|number formation
+M41 general term in binomial expansion|term independent of x|binomial coefficient
+M44 definite integration|modulus function|absolute value
+M47 intersection of lines|3D geometry|vector equation of a line
+M48 orthogonal projection onto a line|dot product|scalar product|perpendicular component|vector resolution
+M51 surjective functions|onto functions|counting functions|inclusion exclusion
+M53 system of linear equations|infinite solutions|consistent system
+M60 conic sections|hyperbola|eccentricity
+M66 quadratic discriminant|nature of roots|imaginary roots|complex roots
+M67 determinant of matrix|3 by 3 determinant|parameter
+M77 random permutation|probability of an arrangement
+M79 greatest coefficient|binomial coefficient|binomial expansion
+M88 geometric progression|geometric series|nested squares
+M89 tangent slope|product rule|differentiation graph
+M93 3D geometry|distance between points|section formula|midpoint
+M95 median from a bar chart|discrete frequencies|statistics median|frequency distribution
+M102 log progression|arithmetic progression|geometric progression|AP|GP|logarithms|common difference|common ratio
+M105 ordinary differential equation|variable separable ODE|separation of variables|separable differential equation|initial value problem
+M109 dice probability|conditional probability|sample space
+M112 conjugate of a complex number|real part|imaginary part
+M113 matrix multiplication|commutator|determinant
+M118 trigonometric substitution|integration of square root|definite integrals
+M126 Argand diagram|complex number modulus|complex plane|maximum distance
+M129 binomial expansion|remainder|divisibility
+M130 infinite series|arithmetic geometric progression|AGP|geometric series sum
+M131 continuity at the origin|differentiability at the origin|continuity and differentiability|derivative at zero|oscillatory function
+M134 parabola|focus and directrix|conic sections
+M140 quadratic equations|sum and product of roots|Vieta formulas
+M147 formation of differential equations|elimination of arbitrary constants
+M148 chord of contact|pair of tangents|circle
+M152 trigonometric identities|tangent subtraction formula|trig identities
+M155 matrix inverse|matrix equation|linear system
+M160 partial fractions|rational function integration|definite integral
+M161 exponential cooling model|Newton law of cooling|exponential decay|differential equation
+M165 mean and variance|population variance|statistics
+M166 trig equation|sine and cosine|trigonometric equations
+M167 exponential limit|standard limits|indeterminate form
+M175 second derivative|minimum value|differentiation

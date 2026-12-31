@@ -25,7 +25,7 @@ export function content(r: Reply) {
     r.steps?.join("\n"),
     r.step,
     r.reason,
-    r.printed_answer && "Printed answer · " + r.printed_answer,
+    r.printed_answer && "Correct answer · " + r.printed_answer,
     r.explanation ||
       (r.printed_answer ? "A verified derivation is unavailable." : ""),
     r.supported?.join(" · "),

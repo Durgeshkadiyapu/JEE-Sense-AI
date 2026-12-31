@@ -46,6 +46,7 @@ FILLER = set("please me give show get suggest recommend want need some top best 
 def retrieve(question):
     from . import mock
     exact = re.fullmatch(r"([a-f0-9]{16})-q(\d{3})", question)
+    exact = exact or re.fullmatch(r"sense-original-v[12]-[pmc]\d{2,3}", question)
     years = set(re.findall(r"\b20[0-9]{2}\b", question))
     subjects = [s for s in mock.SUBJECTS if re.search(r"\b"+s.lower()+r"\b", question)]
     if len(years) > 1 or len(subjects) > 1:
@@ -81,6 +82,9 @@ def retrieve(question):
             continue
         if tokens and not exact and not chapter:
             words = set(library_search.tokens(index.get(rid, row.get("stem_text", ""))))
+            if mock.sealed():
+                from app.bank525 import search_table
+                words.update(library_search.tokens(" ".join(search_table()[2][rid])))
             if not tokens.issubset(words):
                 continue
         try:

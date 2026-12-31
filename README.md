@@ -15,12 +15,12 @@ JEE Sense AI helps students decide what to practise next for **JEE Main**. Start
 
 | Environment | Exercises and guidance | Storage |
 | --- | --- | --- |
-| [Public preview](app/preview.py) | 90 original exercises and 29 original study topics. The year filters group generated practice sets. | Render hosts the app. Signed-in progress uses Supabase PostgreSQL. Guest history is temporary. |
+| [Public edition in this checkout](docs/ORIGINAL_525.md) | 525 original questions across 54 chapters. The explorer has 150 practice questions and the simulator has five separate 75-question papers. The mentor covers 92 original lessons across all 54 chapters. | Signed-in progress uses PostgreSQL. Guest history is temporary. The hosted revision can differ from the checkout. |
 | Private evaluation | 5,358 frozen PrepWiser source records and 35 local study topics. The question images preserve printed notation and diagrams. | Local assets and a separate student store. The private bank is excluded from GitHub. |
 
-The public checkout runs without private PDFs or answer scans. [The preview mentor](docs/PREVIEW_MENTOR.md) matches supported topics to original lessons. When enabled, a signed-in student can opt into a Groq explanation based on the selected topic and original card. The regular lesson works without a provider key.
+Check the running edition at [the hosted health endpoint](https://jee-sense-preview.onrender.com/healthz). This release reports `original-525` and 525 records. The public checkout runs without private PDFs or answer scans. [The preview mentor](docs/PREVIEW_MENTOR.md) matches supported topics to original lessons. When enabled, a signed-in student can opt into a Groq explanation based on the selected topic and original card. The regular lesson works without a provider key.
 
-A source record identifies a question in a particular paper. Similar questions can recur. Printed-key checks establish agreement with the source, and the papers can still contain errors. Topic counts describe the available menu, not an independent measure of answer accuracy.
+A source record identifies a question in a particular paper. Similar questions can recur. Printed-key checks establish agreement with the source, and the papers can still contain errors. Topic counts describe the available menu. See [the evaluation notes](docs/ORIGINAL_525.md) for the limits of automated checks.
 
 ## How the application fits together
 

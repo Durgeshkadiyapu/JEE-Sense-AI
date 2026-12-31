@@ -1,5 +1,5 @@
 import { useState, useEffect, ReactNode } from "react";
-import { api, useData } from "./api";
+import { api, useData, original525 } from "./api";
 import { Feedback, Start } from "./common";
 
 import ride from "./dashboard-ride.svg";
@@ -201,7 +201,7 @@ export function Today({ onSave }: { onSave: (p: Profile) => void }) {
       </h1>
       <div className="daily">
         <Banner
-          title="Recommended session"
+          title={original525 && (p.level==="11"||p.level==="12") ? "Class "+p.level+" practice" : "Recommended session"}
           copy={
             data.due + " reviews ready · " + data.bookmarks + " saved questions"
           }

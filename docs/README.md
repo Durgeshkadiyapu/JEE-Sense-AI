@@ -7,6 +7,7 @@ Start with the setup guide. For a change to the student experience, check the AP
 ## Run the app
 
 - [Installation, startup and verification](SETUP.md)
+- [Original 525 edition, architecture, walkthrough and test evidence](ORIGINAL_525.md)
 - [Frontend development and browser checks](../frontend/README.md)
 - [Accounts, guest imports and recovery](STUDENT_ACCOUNTS.md)
 - [Student routes, exam saves and scoring](STUDENT_PAGE_API.md)

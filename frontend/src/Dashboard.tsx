@@ -309,7 +309,7 @@ function Stats({ data }: { data: Summary }) {
           Skips are counted separately. A dash means no answers yet. First tries
           count answers on the first graded appearance of a question ID across
           your entire history. Guided drills are excluded. A later answer
-          after a skip is a repeat because the printed key was shown.
+          after a skip is a repeat because the answer was shown.
         </p>
         <p>
           Dates use Indian Standard Time. The selected period includes today.

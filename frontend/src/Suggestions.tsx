@@ -8,6 +8,8 @@ type SuggestionsData = {
     chapter: string;
     subject: string;
     missed: number;
+    level?: string;
+    reason?: string;
     total: number;
   }[];
   stats: Record<
@@ -50,7 +52,7 @@ export function Suggestions() {
       <div className="cards">
         {data?.items.map((item) => (
           <article key={item.rid} className="panel tile">
-            <small>{item.subject}</small>
+            <small>{item.subject}{item.level && " · Class "+item.level}</small>
             <h3>{item.chapter}</h3>
             <p>
               {item.total === 1
@@ -61,6 +63,7 @@ export function Suggestions() {
                   item.total +
                   " first attempts."}
             </p>
+            {item.reason && <p className="muted">{item.reason}</p>}
             <Start secondary url={"recommendations/" + item.rid}>
               Try a fresh question
             </Start>

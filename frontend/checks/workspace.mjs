@@ -78,7 +78,7 @@ try {
   console.log("Profile and study plan OK");
   const rail = await loc(".workspace").elementHandle();
   await nav("library", "article .add");
-  await p.getByLabel("Search questions").fill("2025");
+  await p.getByLabel("Search questions").fill("organic");
   await p.waitForTimeout(750);
   await loc("article .add").click();
   await p.locator("article").nth(2).scrollIntoViewIfNeeded();
@@ -86,7 +86,7 @@ try {
   const pos = await p.evaluate(() => scrollY);
   await nav("practice", ".roomGrid");
   await nav("library", "article .add");
-  assert.equal(await p.getByLabel("Search questions").inputValue(), "2025");
+  assert.equal(await p.getByLabel("Search questions").inputValue(), "organic");
   assert.match(await loc("#set").innerText(), /1/);
   assert.ok(await rail.evaluate((el) => el.isConnected));
   await p.waitForFunction((y) => Math.abs(scrollY - y) < 8, pos, {
@@ -100,13 +100,22 @@ try {
   await ready(".roomGrid");
   await p.goForward();
   await ready("article .add");
-  assert.equal(await p.getByLabel("Search questions").inputValue(), "2025");
+  assert.equal(await p.getByLabel("Search questions").inputValue(), "organic");
   console.log("Navigation, search and set OK");
   await nav("coach", ".desk");
+  await p.getByLabel("Save concept chat").check();
   await p.getByPlaceholder("Explain inertia").fill("Explain inertia");
   await click("Explain concept");
   await click("Show answer");
   await shot("coach1366");
+  await click("New chat");
+  await click("Saved chats");
+  await click("inertia · 1");
+  await p.getByText("Read saved questions", { exact: true }).waitFor();
+  p.once("dialog", (dialog) => dialog.accept());
+  await p.getByLabel("Delete chat about inertia").click();
+  await p.getByText("No saved chats yet.", { exact: true }).waitFor();
+  console.log("Opt-in chat save, reopen and delete OK");
   await click("Plan a session");
   await loc(".desk select").selectOption("Physics");
   await click("Suggest a session");

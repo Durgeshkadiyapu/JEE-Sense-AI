@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "app/preview.Dockerfile.dockerignore"
 GLOBS = {
+    "app/original525/*.png",
     "frontend/src/**/*.ts",
     "frontend/src/**/*.tsx",
     "frontend/src/**/*.css",
@@ -25,6 +26,11 @@ EMPTY_MAPS = ("revision_items", "solution_checks", "question_guides", "tutor_exc
 PUBLIC_DATA = {
     "scripts/syllabus_seed.json",
     "frontend/package.json",
+    "app/original_neighbors.json",
+    "app/original525/scores.json",
+    "app/original525/search.json",
+    "app/original525/importance.json",
+    "app/original525/manifest.json",
     "frontend/tsconfig.json",
     "app/api/v1/endpoints/importance_snapshot.json",
     "app/api/v1/endpoints/study_strategies.json",

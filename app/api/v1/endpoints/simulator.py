@@ -75,10 +75,36 @@ def sample(pool, labels, subjects, seed):
             if len(choices) < quota:
                 shortages.append(f"{subject} {kind} needs {quota}, available {len(choices)}")
             else:
-                selected.extend(rng.sample(choices, quota))
+                if choices and "original_family" in choices[0]:
+                    # The extended numerical pool supplies five independent families
+                    # per subject, so no item type needs to reuse an earlier template.
+                    used = {row["original_family"] for row in selected}
+                    groups = {}
+                    for row in choices:
+                        name = row["original_family"]
+                        if name not in used:
+                            groups.setdefault(name,[]).append(row)
+                    if len(groups) < quota:
+                        shortages.append(f"{subject} needs more distinct exercises")
+                    else:
+                        selected.extend(rng.choice(groups[name]) for name in rng.sample(sorted(groups),quota))
+                else:
+                    selected.extend(rng.sample(choices, quota))
     if shortages:
         raise HTTPException(409, ". ".join(shortages))
     return selected
+
+
+def rotation(db, owner):
+    # One sequence per owner. Attempt snapshots preserve the paper number across logins.
+    assigned = list(db.execute("""SELECT t.blueprint,t.deadline,t.ended FROM timed_exam t
+                     JOIN practice_state s ON t.id=s.id
+                     WHERE s.owner=? AND substr(t.blueprint,1,12)='original525-' ORDER BY s.rowid""", (owner,)))
+    current = next((int(b.split("-")[-1]) for b, deadline, ended in reversed(assigned)
+                    if ended is None and deadline > now()), None)
+    return dict(number=current or len(assigned) % 5 + 1, papers=5, attempts=len(assigned),
+                repeating=len(assigned) > 5 or (len(assigned) == 5 and current is None),
+                active=current is not None)
 
 
 def create(owner):
@@ -87,20 +113,31 @@ def create(owner):
         if current := active(db, owner):
             return {"attempt_id": current}
     pool = mock.catalog()
-    _, labels = mock.reviewed_chapters(pool)
     seed = secrets.token_hex(16)
-    rows = sample(pool, labels, mock.SUBJECTS, seed)
-    for row in rows:
-        mock.checked_image(row)
+    blueprint = VERSION
+    if not mock.sealed():
+        _, labels = mock.reviewed_chapters(pool)
+        rows = sample(pool, labels, mock.SUBJECTS, seed)
+        for row in rows:
+            mock.checked_image(row)
     with closing(mock.attempts(owner)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         # Recheck under the owner lock after the potentially slow image checks.
         if current := active(db, owner):
             return {"attempt_id": current}
+        if mock.sealed():
+            number = rotation(db, owner)["number"]
+            blueprint = f"original525-{number}"
+            rows = sorted((row for row in pool.values() if row["session_set"] == f"mock-{number}"),
+                          key=lambda row: row["question_number"])
+            if len(rows) != 75:
+                raise HTTPException(409, "Incomplete paper.")
+            for row in rows:
+                mock.checked_image(row)
         token = mock.insert_attempt(db, rows, owner)
         started = now()
         db.execute("INSERT INTO timed_exam(id,blueprint,seed,started,deadline) VALUES (?,?,?,?,?)",
-                   (token,VERSION,seed,started,started+SECONDS))
+                   (token,blueprint,seed,started,started+SECONDS))
     return {"attempt_id":token}
 
 

@@ -1,10 +1,63 @@
 """Optional fresh practice. Recommendations never replace scheduled checks."""
 from collections import defaultdict
 from functools import lru_cache
-from pathlib import Path
 import json
 
 from . import revision
+
+# Original exercises use a small table of offline BGE cosine similarities.
+# Keep the private dense backend available to installations that supply it.
+ORIGINAL_INDEX = None
+MAX_BOOST = 0.03
+
+
+def preview_index(pool):
+    from app.preview_bank import ROOT, variants
+    raw = json.loads((ROOT / "app/original_neighbors.json").read_text("utf8"))
+    scores = raw["scores"]
+    chapters = defaultdict(set)
+    records = {}
+    for rid, _, _, _, _, cid, family, *_ in variants():
+        chapters[cid].add(rid)
+        records[rid] = (pool[rid]["pixel_sha256"], family, cid)
+    if raw["model"] != "bge-small-en-v1.5" or set(pool) != set(scores) or set(pool) != set(records):
+        raise ValueError("Wrong original exercise index")
+    for rid, row in scores.items():
+        if set(row) != chapters[records[rid][2]] - {rid} or any(
+            not -1 <= value <= 1 or scores[other].get(rid) != value for other,value in row.items()
+        ):
+            raise ValueError("Invalid original exercise similarity")
+    return records, {k:k for k in records}, scores
+
+
+def chapter_evidence():
+    """Normalize rank within each subject so small subjects get the same maximum boost."""
+    if ORIGINAL_INDEX is None:
+        return {}
+    from .student import IMPORTANCE
+    groups = defaultdict(list)
+    for row in IMPORTANCE["items"]:
+        groups[row["subject"]].append(row)
+    return {
+        r["chapter_id"]: dict(rank=r["rank"], chapters=len(group), share=r["score"],
+                              percentile=(len(group) - r["rank"]) / max(1, len(group) - 1),
+                              period=IMPORTANCE["period"])
+        for group in groups.values() for r in group
+    }
+
+
+def frequency_note(subject, evidence):
+    return (f"Historical frequency in {subject} ({evidence['period']}): "
+            f"rank {evidence['rank']} of {evidence['chapters']}.")
+
+
+def scores_for(source,data):
+    _,pos,vectors = data
+    if isinstance(vectors,dict):
+        return vectors[source]
+    import numpy as np
+    return np.einsum("ij,j->i", vectors, vectors[pos[source]])
+
 
 
 @lru_cache(maxsize=2)
@@ -23,6 +76,8 @@ def load_data(folder, stamp):
 
 
 def resources():
+    if ORIGINAL_INDEX is not None:
+        return ORIGINAL_INDEX
     from . import mock
     folder = mock.BANK / "search"
     try:
@@ -38,13 +93,12 @@ def valid(pool, labels, records):
 
 
 def choose(source, eligible, data):
-    import numpy as np
-    _, pos, vectors = data
-    sims = np.einsum("ij,j->i", vectors, vectors[pos[source]])
+    _,pos,_ = data
+    sims = scores_for(source,data)
     return max(sorted(eligible), key=lambda k: float(sims[pos[k]]))
 
 
-def priorities(history):
+def priorities(history,signals=None):
     # Shrink small samples toward 50%. Halve the weight every six fresh answers.
     ranked = []
     for cid, events in history.items():
@@ -55,7 +109,8 @@ def priorities(history):
         risk = (1 + sum(w for w, (_, wrong) in zip(weights, recent) if wrong)) / (2 + sum(weights))
         source = next(k for k, wrong in recent if wrong)
         ranked.append((risk, cid, source))
-    return sorted(ranked, reverse=True)
+    signals = signals or {}
+    return sorted(ranked, key=lambda r:(r[0]+MAX_BOOST*signals.get(r[1],0),r[0],r[1]), reverse=True)
 
 
 def report(db, owner, ctx=None, history_rows=None):
@@ -121,23 +176,51 @@ def report(db, owner, ctx=None, history_rows=None):
         for c, v in events.items()
     }
     items = []
-    for _, cid, source in priorities(history):
+    from . import mock, student
+    prefs = student.profile(db,owner) if mock.sealed() else None
+    if prefs and prefs["level"] in ("11", "12"):
+        history = {c: [(k, wrong) for k, wrong in events_for_chapter
+                       if pool[k]["study_level"] == prefs["level"]]
+                   for c, events_for_chapter in history.items()}
+    evidence = chapter_evidence()
+    signals = {cid: row["percentile"] for cid, row in evidence.items()}
+    ranked = priorities(history, signals)
+    for _, cid, source in ranked:
         eligible = []
         for k, c in labels.items():
+            if prefs and (pool[k]["subject"] not in prefs["subjects"] or not mock.can_practise(pool[k],prefs.get("level"))):
+                continue
             if (c != cid or k in seen or pool[k]["pixel_sha256"] in pixels
                     or records[k][1] in families or revision.pack_item(pool[k])):
                 continue
             eligible.append(k)
+        # A chapter with just one template can offer a new numerical variant.
+        # Keep variant retries out of the first-encounter history above.
+        variant = False
+        if not eligible and ORIGINAL_INDEX is not None and not prefs:
+            eligible = [k for k,c in labels.items() if c == cid and k not in seen
+                        and pool[k]["pixel_sha256"] not in pixels]
+            variant = True
         if not eligible:
             continue
         k = choose(source, eligible, data)
         recent = history[cid][-12:]
         items.append(dict(rid=k, chapter=chapters[cid]["name"], subject=pool[k]["subject"],
                           total=len(recent), missed=sum(wrong for _,wrong in recent)))
+        if ORIGINAL_INDEX is not None:
+            items[-1].update(variant=variant, method="bge-small-en-v1.5")
+            if prefs:
+                reason = "Matched to a recent mistake using topic and wording."
+                if cid in evidence:
+                    reason += " " + frequency_note(pool[k]["subject"], evidence[cid])
+                items[-1].update(level=pool[k]["study_level"], chapter_id=cid,
+                                 similarity=scores_for(source,data)[k],
+                                 priority_boost=round(MAX_BOOST*signals.get(cid,0),6),
+                                 importance=evidence.get(cid), reason=reason)
         families.add(records[k][1])
         pixels.add(pool[k]["pixel_sha256"])
         if len(items) == 3:
             break
-    state = "ready" if items else "exhausted" if priorities(history) else "empty"
+    state = "ready" if items else "exhausted" if ranked else "empty"
     return dict(status=state, items=items, stats=stats)
 

@@ -59,7 +59,7 @@ def summarize(db, owner, days, subjects, today=None, *, study_context=None):
             seen.update(r["record_id"] for r in rows)
             continue
         if context is None:
-            context = study_context or revision.context()
+            context = study_context or revision.history_context()
         pool, chapters, labels = context
         completed += 1
         scores = json.loads(result)

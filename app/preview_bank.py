@@ -39,33 +39,92 @@ def draw(path, lines):
     return sha256(image.tobytes()).hexdigest(), [0, 0, *image.size]
 
 
-def build(bank):
-    bank.mkdir(parents=True, exist_ok=True)
-    pool, layouts, chapters, index = {}, {}, [], []
+ORIGINAL_COUNT = 270
+SUBJECTS = ("Physics", "Chemistry", "Mathematics")
+METHODS = (
+    "The upward journey lasts initial speed divided by g. The fall back to the same height takes just as long. Double the ascent time.",
+    "Newton's second law gives the net force as mass times acceleration. Multiply the cart mass by 3.",
+    "Kinetic energy is half the mass times speed squared. Multiply the mass by 8 for a speed of 4 m/s.",
+    "In series the resistances add. Divide the applied voltage by that total to obtain the current.",
+    "A crest travels one wavelength per cycle. Multiply the frequency by the wavelength.",
+    "Divide the sample mass in grams by 18 grams per mole.",
+    "A neutral atom has one electron per proton. A doubly positive ion has lost two electrons. Subtract two from the atomic number.",
+    "500 mL is half a litre. Divide the solute amount by 0.5 L to find the concentration.",
+    "After 87.5% conversion, one eighth remains. That takes three successive halvings. Multiply the half-life by three.",
+    "For a saturated acyclic hydrocarbon with c carbon atoms, the hydrogen count is 2c + 2.",
+    "Read the sum and product of the roots from the coefficients. Square their sum and subtract twice their product.",
+    "Multiply the two main diagonal entries and subtract the product of the other two entries.",
+    "There are ten steps to the eleventh term. Each step adds three, so add 30 to the first term.",
+    "Multiply corresponding components and add. The last two pairs contribute 2 and 6.",
+    "There are m choices for the first person and m - 1 for the second. Divide by two because a committee is unordered.",
+)
+
+
+def catalog_items():
+    from app.original_exercises import physics, chemistry, mathematics
+    # Keep the first six sets stable so previous receipts and bookmarks still resolve.
     for n in range(2, 8):
-        paper = f"PREVIEW_{2019+n}_S1"
-        for i, (cid, stem, answer) in enumerate(exercises(n), 1):
-            digest = sha256((paper+stem).encode()).hexdigest()
-            rid = f"{digest[:16]}-Q{i:03d}"
-            lines = textwrap.wrap(stem, 61)
+        for i, ((cid, stem, answer), method) in enumerate(zip(exercises(n), METHODS, strict=True), 1):
             numeric = n == 7 or (n == 6 and i % 5 == 0)
-            key = str(answer)
-            if not numeric:
-                choices = [answer, answer+1, answer-1, answer+3]
-                random.Random(digest).shuffle(choices)
-                key = str(choices.index(answer)+1)
-                lines.append("       ".join(f"({j}) {v}" for j, v in enumerate(choices, 1)))
-            image, label = rid+".png", rid+"-key.png"
-            pixel, bounds = draw(bank/image, lines)
-            _, key_bounds = draw(bank/label, [("Answer: " if numeric else "Correct option: ")+key])
-            layouts[rid] = dict(image=pixel, paper=digest, key=sha256((bank/label).read_bytes()).hexdigest())
-            subject = ("Physics", "Chemistry", "Mathematics")[(i-1)//5]
-            common = dict(record_id=rid, paper_sha256=digest, subject=subject, printed_answer=key, pixel_sha256=pixel)
-            pool[rid] = dict(**common, paper=paper, question_number=i, page=1, key_page=1,
-                             type="NUMERICAL" if numeric else "MCQ", image=image, key_image=label,
-                             question_pixels=bounds, key_pixels=key_bounds)
-            chapters.append(json.dumps(dict(**common, chapter_id=cid, status="verified")))
-            index.append(json.dumps(dict(record_id=rid, content=dict(stem_text=stem))))
+            yield 2019+n, i, SUBJECTS[(i-1)//5], cid, stem, answer, numeric, f"core-{i}", method
+    for n in (2, 3, 4):
+        for group, generate in enumerate((physics, chemistry, mathematics)):
+            for pos, (cid, stem, answer, method) in enumerate(generate(n), 1):
+                i=20*group+pos
+                yield 2016+n, i, SUBJECTS[group], cid, stem, answer, pos <= 5, f"extended-{i}", method
+
+
+def variants():
+    for year,i,subject,cid,stem,answer,numeric,family,method in catalog_items():
+        paper=f"PREVIEW_{year}_S1"
+        digest = sha256((paper+stem).encode()).hexdigest()
+        rid = f"{digest[:16]}-Q{i:03d}"
+        choices = []
+        key = str(answer)
+        if not numeric:
+            if year > 2020:
+                choices = [answer,answer+1,answer-1,answer+3]
+            else:
+                # Vary the position as well as the spacing of the alternatives.
+                rng = random.Random(digest+"distractors")
+                candidates = sorted({max(1,answer//2), answer*2,answer+1,answer+2,
+                                     max(1,answer-1),max(1,answer-2),answer+3}- {answer})
+                choices = [answer, *rng.sample(candidates,3)]
+            random.Random(digest).shuffle(choices)
+            key = str(choices.index(answer)+1)
+        yield rid, paper, digest, i, subject, cid, family, stem, choices, key, method + f" The result is {answer}."
+
+
+def build(bank, *, archive=False):
+    bank.mkdir(parents=True, exist_ok=True)
+    pool, layouts, chapters, index, solutions = {}, {}, [], [], {}
+    for rid,paper,digest,i,subject,cid,family,stem,choices,key,solution in variants():
+        if archive and not family.startswith("core-"):
+            continue
+        lines = textwrap.wrap(stem, 61 if family.startswith("core-") else 54)
+        if choices:
+            lines.append("       ".join(f"({j}) {v}" for j, v in enumerate(choices, 1)))
+        image, label = rid+".png", rid+"-key.png"
+        pixel, bounds = draw(bank/image, lines)
+        _, key_bounds = draw(bank/label, [("Correct option: " if choices else "Answer: ")+key])
+        layouts[rid] = dict(image=pixel, paper=digest, key=sha256((bank/label).read_bytes()).hexdigest())
+        common = dict(record_id=rid, paper_sha256=digest, subject=subject, printed_answer=key, pixel_sha256=pixel)
+        pool[rid] = dict(**common, paper=paper, question_number=i, page=1, key_page=1,
+                         type="MCQ" if choices else "NUMERICAL", image=image, key_image=label,
+                         question_pixels=bounds, key_pixels=key_bounds,original_family=family)
+        chapters.append(json.dumps(dict(**common, chapter_id=cid, status="verified")))
+        index.append(json.dumps(dict(record_id=rid, content=dict(stem_text=stem))))
+        solutions[rid]=(pixel,digest,key,solution)
+    expected = 90 if archive else ORIGINAL_COUNT
+    if len(pool)!=expected or len(set(r['pixel_sha256'] for r in pool.values()))!=expected:
+        raise ValueError("Incomplete or duplicated original exercise set")
+    if archive:
+        # Keep old receipts readable, without putting the old set in new searches.
+        for row in pool.values():
+            row["session_set"] = "archive"
+        with (bank/"chapter_index.jsonl").open("a",encoding="utf8") as f:
+            f.write("\n" + "\n".join(chapters))
+        return pool,layouts,solutions
     (bank/"chapter_index.jsonl").write_text(chr(10).join(chapters), encoding="utf8")
     (bank.parent/"records.jsonl").write_text(chr(10).join(index), encoding="utf8")
-    return pool, layouts
+    return pool, layouts, solutions

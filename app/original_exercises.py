@@ -1,0 +1,75 @@
+"""Original JEE Sense practice sets. Each item has three numerical variants.
+
+The chapter ID is from syllabus_seed.json. Solutions are released on submission.
+The first five problems in each subject are numerical, the others single-choice.
+"""
+
+from math import comb, factorial
+
+
+def physics(n):
+    yield 15, f"The radius of a sphere has a maximum error of {n}%. Neglecting higher powers of the error, what is the maximum percentage error in its volume?", 3*n, "Volume is proportional to the cube of radius. The first-order fractional error is three times that in the radius."
+    yield 16, f"A car travels east at 12 m/s for {n} s and then west at 6 m/s for {n} s. Find the magnitude of its displacement in metres.", 6*n, f"Taking east as positive, the signed areas on the velocity-time graph give {12*n} - {6*n} metres."
+    yield 17, f"A {n} kg block slides on a horizontal surface. A horizontal pull of {8*n} N acts along its motion. With kinetic friction coefficient 0.3 and g = 10 m/s², find the net force in N.", 5*n, f"Friction opposes the pull with magnitude 0.3 x {n} x 10 = {3*n} N. Subtract this from the pull."
+    yield 18, f"A {2*n} kg cart changes speed from 3 m/s to 7 m/s. How much net work, in joules, was done on the cart?", 40*n, f"The change in kinetic energy equals the net work. Half the mass is {n} kg and the difference of squared speeds is 49 - 9."
+    yield 19, f"A uniform solid disc of mass {2*n} kg and radius 2 m rotates about its central symmetry axis. A net torque of {4*n*n} N m acts for 4 s. Find the change in angular speed in rad/s if the disc starts at rest.", 4*n, f"The moment of inertia is MR²/2 = {4*n} kg m². Torque divided by inertia gives {n} rad/s². Multiply by 4 s."
+    yield 20, f"A satellite in a circular orbit of radius R has a period of {n} h. What is the orbital period in hours at radius 4R around the same planet?", 8*n, "Kepler's third law gives a period ratio of 4 raised to the power 3/2, which is 8."
+    yield 21, f"Water of density 1000 kg/m³ flows steadily through a horizontal pipe. Its speed rises from {n} m/s to {3*n} m/s. Ignoring viscosity, find the pressure drop in kPa.", 4*n*n, "Bernoulli's equation gives half the density times the increase in squared speed. Divide pascals by 1000 for kPa."
+    yield 22, f"A gas absorbs {90*n} J of heat while doing {25*n} J of work on its surroundings. Find the increase in internal energy in joules.", 65*n, "Subtract work done by the gas from heat absorbed by it."
+    yield 23, f"The rms speed of molecules of an ideal gas is {100*n} m/s at 200 K. What is the rms speed in m/s at 800 K for the same gas?", 200*n, "Rms speed varies as the square root of absolute temperature. Quadrupling temperature doubles the speed."
+    yield 24, f"A string fixed at both ends has length {n} m. Transverse waves travel at {40*n*n} m/s. Find the third harmonic frequency in Hz.", 60*n, "The third harmonic has three half-wavelengths along the string. Its frequency is 3v/(2L)."
+    yield 25, f"Capacitors of {3*n} and {6*n} microfarads are connected in series across 9 V. Find the charge magnitude on either capacitor in microcoulombs.", 18*n, f"The series capacitance is {2*n} microfarads. Both capacitors have the same charge magnitude, given by capacitance times voltage."
+    yield 26, f"Resistors of {3*n} ohms and {6*n} ohms are connected in parallel. Another {n} ohm resistor is in series with this pair. What is the total resistance in ohms?", 3*n, f"The parallel combination is product over sum, giving {2*n} ohms. Add the series resistance."
+    yield 27, f"A wire of length {n} m carries 5 A in a uniform field of 4 T. The wire makes an angle of 30 degrees with the field. Find the force magnitude on the wire in newtons.", 10*n, "Use BIL sin(theta). The sine of 30 degrees is one half."
+    yield 28, f"The magnetic flux through each turn of a {100*n}-turn coil falls uniformly from 0.08 Wb to 0.02 Wb in 0.2 s. Find the induced emf magnitude in volts.", 30*n, "Each turn loses 0.06 Wb in 0.2 s. Multiply the flux change per second by the number of turns."
+    yield 29, f"An electromagnetic wave in vacuum has wavelength {n} m. Take c = 300 million m/s. Find its frequency in MHz.", 300//n, "Frequency equals wave speed divided by wavelength. Expressing speed in millions of metres per second gives the result in MHz."
+    yield 30, f"A real object is placed {3*n} cm in front of a thin converging lens of focal length {n} cm. Find the real image distance in mm.", 15*n, "Use 1/v = 1/f - 1/(3f). Thus v = 3f/2 in cm. Multiply by ten to convert to mm."
+    yield 31, f"A metal has work function {n} eV. Photons of energy {3*n+1} eV strike it. Find the stopping potential magnitude in volts.", 2*n+1, "Subtract the work function from the photon energy. The maximum kinetic energy in eV equals the stopping voltage numerically."
+    yield 32, f"A radioactive sample initially has {80*n} mg of a nuclide. Its half-life is 6 hours. After 18 hours, how many mg of that nuclide remain?", 10*n, "Three half-lives elapse. Divide the initial mass of the parent nuclide by eight."
+    yield 33, f"A forward biased diode with a constant drop of 0.7 V is in series with a 200 ohm resistor and a {n}.7 V supply. What is the circuit current in mA?", 5*n, f"The resistor gets {n} V after the diode drop. Divide by 200 ohms and multiply by 1000."
+    yield 34, f"A vernier caliper reads {n}.46 cm with a positive zero error of 0.03 cm. What is the corrected reading in units of 0.01 cm?", 100*n+43, f"Subtract the positive error to obtain {n}.43 cm. Multiply by 100 to express this in hundredths of a centimetre."
+
+
+def chemistry(n):
+    yield 35, f"An ideal reaction follows 2 H2 + O2 -> 2 H2O. You mix {2*n} mol of hydrogen with {2*n+1} mol of oxygen. How many moles of oxygen remain after complete reaction?", n+1, f"Hydrogen is limiting. Each pair of moles consumes one mole of oxygen, so {n} mol of oxygen react."
+    yield 36, f"How many electrons can be accommodated in total in the shell with principal quantum number {n} of an isolated atom?", 2*n*n, "A shell with principal number n contains n squared orbitals. Each orbital accommodates two electrons."
+    yield 37, f"An open chain hydrocarbon has {n+2} carbon atoms, one C=C bond and no other multiple bond. Count all sigma bonds, including C-H bonds.", 3*(n+2)-1, f"The chain has {n+1} carbon-carbon sigma bonds. Its formula gives {2*(n+2)} carbon-hydrogen bonds. The pi bond adds no sigma bond."
+    yield 38, f"At 300 K a reaction has enthalpy change {30*n} kJ/mol and entropy change {50*n} J/(mol K). What is its Gibbs energy change in kJ/mol?", 15*n, f"Convert entropy to kJ/(mol K). The temperature times entropy term is {15*n} kJ/mol. Subtract it from the enthalpy change."
+    yield 39, f"A solution contains {3*n} mol of a non-volatile solute in 1.5 kg of solvent. Its final volume is 2 L. Find the molality in mol/kg.", 2*n, "Divide solute moles by solvent mass in kilograms. The solution volume would be used for molarity."
+    yield 40, f"An ideal dilute aqueous solution at 25 degrees Celsius has hydroxide concentration 10^(-{n}) mol/L. Calculate its pH.", 14-n, f"The pOH is {n}. Use pH + pOH = 14 at this temperature."
+    yield 41, f"Electrolysis deposits copper from Cu²+ with 100% current efficiency. How many moles of copper form on passing {2*n} faradays of charge?", n, "One faraday corresponds to one mole of electrons. Each copper ion needs two electrons."
+    yield 42, f"For a first-order reaction, 75% of the initial reactant disappears in {8*n} minutes. What is the half-life in minutes?", 4*n, "One quarter remains, corresponding to two half-lives. Divide the elapsed time by two."
+    yield 43, f"A neutral period {n} atom belongs to group 16. How many electrons does its outermost occupied shell contain in the ground state?", 6, "Group 16 atoms have the outer configuration ns² np4. The two s electrons and four p electrons give six."
+    yield 44, f"On complete thermal decomposition of {2*n} mol of potassium chlorate into potassium chloride and oxygen, how many moles of oxygen gas evolve?", 3*n, "Balancing the oxygen atoms gives three molecules of oxygen for every two formula units of potassium chlorate."
+    yield 45, f"Each free high-spin Mn²+ ion has five unpaired electrons. For {n} such non-interacting ions, how many unpaired electrons are present in total?", 5*n, "A high-spin d5 ion has five singly occupied d orbitals. Add the counts for the independent ions."
+    yield 46, f"An octahedral complex contains {n} monodentate chloride ligands. Every other site is occupied by a monodentate ammonia ligand. How many ammonia ligands are present?", 6-n, "An octahedral centre has six coordination sites. Each chloride occupies one of them."
+    yield 47, f"Complete combustion of a {10*n} g organic sample gives {11*n} g of CO2. Use C = 12, O = 16. What is the mass percentage of carbon in the sample?", 30, f"Carbon accounts for 12/44 of the carbon dioxide mass, or {3*n} g. Divide by sample mass and multiply by 100."
+    yield 48, f"A neutral hydrocarbon has formula C{n+4}H10. How many degrees of unsaturation are present?", n, f"The saturated open chain would contain {2*(n+4)+2} hydrogen atoms. Each pair missing represents one degree of unsaturation."
+    yield 49, f"An open chain alkene with {n+2} carbon atoms and exactly one double bond is completely burnt. How many moles of O2 are needed per two moles of this alkene?", 3*(n+2), "Two molecules of CxH(2x) produce 2x molecules each of carbon dioxide and water. That takes 3x molecules of oxygen."
+    yield 50, f"In a Wurtz coupling, {2*n} mol of pure bromoethane react with excess sodium. Assuming quantitative coupling, how many moles of butane form?", n, "Two ethyl groups join to make one molecule of butane, so halve the amount of bromoethane."
+    yield 51, f"Excess sodium metal reacts completely with {2*n} mol of anhydrous ethylene glycol. Both hydroxyl groups react. How many moles of hydrogen gas form?", 2*n, "Two hydroxyl hydrogens yield one molecule of hydrogen gas. Each molecule of this diol provides two."
+    yield 52, f"How many moles of HCl are needed to protonate both amino groups completely in {n} mol of ethylenediamine?", 2*n, "Each of the two amino groups accepts one proton, so each mole consumes two moles of HCl."
+    yield 53, f"How many water molecules are released when {5*n} amino acid molecules join to form a single linear peptide with no side-chain links?", 5*n-1, "A linear chain of m residues has m - 1 peptide bonds. Formation of each bond releases one water molecule."
+    yield 54, f"In an acid-base titration, {10*n} mL of 0.1 M sulfuric acid is fully neutralised by 0.2 M NaOH. How many mL of base are used?", 10*n, "Two moles of NaOH neutralise each mole of sulfuric acid. The base is twice as concentrated so the volumes are equal."
+
+def mathematics(n):
+    yield 1, f"Let A have {n} elements and B have two elements. How many functions from A onto B exist?", 2**n-2, "There are two choices of image per element of A. Exclude the two constant functions because they miss one element of B."
+    yield 2, f"The roots of x² - {n+3}x + {3*n} = 0 are a and b. Find (a - b)².", (n-3)**2, f"Use (a - b)² = (a + b)² - 4ab with root sum {n+3} and product {3*n}."
+    yield 3, f"The matrix with rows (x, {n}) and (3, 1) has no inverse. Find x.", 3*n, f"The determinant must vanish. The two diagonal products are x and {3*n}, so they must be equal."
+    yield 4, f"How many distinct arrangements of {n+3} different books on a shelf keep two specified books next to each other?", 2*factorial(n+2), f"Treat the pair as a single unit. Arrange the {n+2} units, then multiply by two for the orders within the pair."
+    yield 5, f"Find the coefficient of x² in the expansion of (1 + 2x) raised to the power {n+2}.", 4*comb(n+2,2), f"Pick two of the {n+2} factors to contribute 2x. Each pair contributes 4 to the coefficient."
+    yield 6, f"Find the sum of all positive integers from 1 through {5*n}, including both endpoints.", 5*n*(5*n+1)//2, f"Write the list in both directions. Each of the {5*n} pairs sums to {5*n+1}. Halve the total to undo the double count."
+    yield 7, f"For f(x) = x³ - {n}x, find the slope of the tangent at x = {n}.", 3*n*n-n, f"The derivative is 3x² - {n}. Evaluate it at x = {n}."
+    yield 8, f"Find the area in square units bounded by y = {2*n}x, the x-axis and x = {n}.", n**3, f"The triangle has base {n} and height {2*n*n}. Multiply them and divide by two."
+    yield 9, f"A function satisfies dy/dx = {2*n}x and y(0) = 3. Find y(2).", 4*n+3, f"Integrating gives y = {n}x² + C. At zero the given value makes C = 3. Substitute x = 2."
+    yield 10, f"Find the square of the radius of the circle x² + y² - {2*n}x + 6y = 0.", n*n+9, f"Complete both squares. The centre is ({n}, -3) and the circle passes through the origin."
+    yield 11, f"Find the perpendicular distance from ({n}, {n}, {n}) to the plane 2x + 2y - z = {9*n}.", 2*n, f"The absolute difference between the two sides at the given point is {6*n}. Divide by the length 3 of the plane normal."
+    yield 12, f"Vectors ({n}, 1, 2) and (2, k, -5) are perpendicular. Find k.", 10-2*n, f"Set the dot product {2*n} + k - 10 equal to zero."
+    yield 13, f"A fair coin is tossed {n+1} times. What is the number of ordered outcomes with at least one head?", 2**(n+1)-1, f"There are 2 raised to the power {n+1} equally likely outcomes. Only the all-tails sequence fails the condition."
+    yield 14, f"If tan x = {n}, evaluate (1 + sin² x)/cos² x.", 1+2*n*n, f"Split the fraction into sec² x and tan² x. The sum is 1 + 2 tan² x with tan x = {n}."
+    yield 6, f"Three consecutive positive terms in a geometric progression are 2, x and {2*n*n}. Find x.", 2*n, f"The middle term squared equals the product of the other two terms. Take the positive square root of {4*n*n}."
+    yield 7, f"As x approaches {n}, what is the limit of (x² - {n*n})/(x - {n})?", 2*n, f"Factor the difference of squares and cancel the common factor for x different from {n}. The remaining expression approaches twice {n}."
+    yield 8, f"Evaluate the definite integral of 3x² + 2x from 0 to {n}.", n**3+n*n, f"An antiderivative is x³ + x². Subtract its value at zero from its value at {n}."
+    yield 10, f"The line y = {n}x + 1 is parallel to a second line passing through (2, {3*n+5}). Find the y-intercept of the second line.", n+5, f"The slope remains {n}. At the given point subtract {2*n} from the y-coordinate."
+    yield 13, f"The mean of {n+2} numbers is 8. After one more number is included, the mean becomes 9. Find the added number.", n+11, f"The new sum is {9*(n+3)}. Subtract the original sum of {8*(n+2)}."
+    yield 3, f"Let A be a 3 by 3 matrix of determinant {n}. What is the determinant of 2A?", 8*n, "A factor of two can be taken from each of the three rows. The determinant is multiplied by eight."

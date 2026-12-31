@@ -21,7 +21,8 @@ assert not any(Path("app").rglob("*.sqlite*"))
 assert not (Path("app") / "prepwiser_local.py").exists()
 assert not (Path("app") / "api/v1/endpoints/chapter_review_327.json").exists()
 assert not Path("output").exists()
-assert concept_tutor.LESSONS
+assert len(concept_tutor.LESSONS) == 92
+assert {c["chapterId"] for c in concept_tutor.LESSONS} == {str(n) for n in range(1, 55)}
 for card in concept_tutor.LESSONS:
     body = preview_mentor.Turn(question="Explain " + card["topic"])
     item = preview_mentor.guide(body, None)
@@ -29,10 +30,11 @@ for card in concept_tutor.LESSONS:
     assert item.references.evidence[0].id == item.lesson.evidence_id
 
 simulator.sweep_accounts = lambda: None
-with TestClient(app) as client:
+with TestClient(app,base_url="https://testserver") as client:
     health = client.get("/healthz").json()
     assert health["commit"] == os.environ["RENDER_GIT_COMMIT"]
-    assert health["bank"] == "original-preview" and health["records"] == 90
+    assert health["bank"] == "original-preview" and health["records"] == 525
+    assert health["edition"] == "original-525" and health["mocks"] == 5 and health["practice"] == 150
     page = client.get("/learn/")
     assert page.status_code == 200 and "no-store" in page.headers["cache-control"]
     assets = re.findall(r'(?:src|href)="(/learn/assets/[^"]+\.(?:css|js))"', page.text)
@@ -52,9 +54,14 @@ with TestClient(app) as client:
         assert "accept-encoding" in cached.headers["vary"].lower()
         print(Path(asset).suffix, len(plain.content), "bytes ->", len(compressed), "bytes")
     base = "/api/v1/mock/"
+    stats = client.get(base + "overview").json()["historical_importance"]
+    assert stats["records"] == 11125 and len(stats["items"]) == 54
+    assert sum(row["records"] for row in stats["items"]) == stats["records"]
     library = client.get(base + "library")
     assert "no-store" in library.headers["cache-control"]
-    assert library.json()["bank_total"] == 90
+    assert library.json()["bank_total"] == 150
+    assert client.get(base+"library?level=11").json()["total"] == 84
+    assert client.get(base+"library?level=12").json()["total"] == 66
     items = library.json()["items"]
     assert items and all("printed_answer" not in row for row in items)
     assert client.get(base + "library?q=water&mode=bm25").json()["total"] > 0
@@ -66,5 +73,6 @@ with TestClient(app) as client:
     answer = mock.PREVIEW_ROWS[rid]["printed_answer"]
     assert client.post(path + "/submit", json={rid: answer}).json()["score"] == 4
     assert client.get(path + "/key/" + rid).status_code == 200
-    assert client.get("/api/v1/mock/assistant/chats").status_code == 404
-    print("Preview OK:", len(concept_tutor.LESSONS), "lessons and 90 original exercises")
+    assert client.get("/api/v1/mock/assistant/chats").status_code == 401
+    assert client.get(base+"assistant/capabilities").json()["saved_chats"]
+    print("Preview OK:", len(concept_tutor.LESSONS), "lessons and 525 original exercises")

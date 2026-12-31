@@ -4,12 +4,19 @@ import { api, Failure, useData } from "./api";
 import { PageHead } from "./Workspace";
 import buddy from "./study-star.svg";
 import "./coach.css";
-type Caps = { topics: string[]; external_generation: boolean };
+type Topic = { topic: string; subject: string; chapter: string; chapterId: string; aliases: string[] };
+type Caps = { catalog?: Topic[]; topics: string[]; external_generation: boolean; saved_chats?: boolean };
+type Thread = { chat_id: string; version: number };
+type Chat = Thread & { turns: { question: string; reply: Reply }[] };
+type Saved = { items: (Thread & { topic: string; count: number })[] };
 type Reply = {
+  chat_id?: string;
+  version?: number;
   message: string;
   action: string;
   subject?: string;
   chapter?: string;
+  chapterId?: string;
   resume_id?: string;
   tip?: string;
   preview?: {
@@ -41,7 +48,7 @@ type Reply = {
   maximum?: number;
   due_checks?: number;
   upcoming_checks?: number;
-  mistakes?: { rid: string; chapter?: string; reason?: string; tip?: string }[];
+  mistakes?: { rid: string; chapterId?: string; chapter?: string; reason?: string; tip?: string }[];
   skipped_ids?: string[];
   next_review?: { chapter: string; state: string; child?: string };
 };
@@ -69,7 +76,9 @@ export default function Coach({
   signed,
   error,
   feedback,
+  reviewChapter,
 }: {
+  reviewChapter?: string;
   signed?: boolean;
   error?: string;
   feedback?: string;
@@ -110,7 +119,7 @@ export default function Coach({
             <a href="#assistant">Open worked examples</a>
           </section>
         ) : signed && caps ? (
-          <Desk caps={caps} feedback={feedback} />
+          <Desk caps={caps} feedback={feedback} reviewChapter={reviewChapter} />
         ) : (
           <p role="status">Opening your study space…</p>
         )}
@@ -118,7 +127,24 @@ export default function Coach({
     </div>
   );
 }
-function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
+function Desk({ caps, feedback, reviewChapter }: { caps: Caps; feedback?: string; reviewChapter?: string }) {
+  const chapterFilter = caps.catalog?.find((c) => c.chapterId === reviewChapter)?.chapter;
+  const [filter, search] = useState("");
+  const [subjectFilter, filterSubject] = useState("");
+  const [review, filterChapter] = useState(chapterFilter);
+  const normalize = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const names = normalize(filter).split(" ").filter(Boolean);
+  const topics = caps.catalog?.filter((c) => {
+    if ((review && review !== c.chapter) || (subjectFilter && c.subject !== subjectFilter)) return false;
+    const description = normalize([c.subject, c.chapter, c.topic, ...c.aliases].join(" "));
+    return names.every((n) => description.includes(n));
+  }).sort((a, b) => a.topic.localeCompare(b.topic));
+  const [keep, remember] = useState(false);
+  const [active, select] = useState<Thread>();
+  const [reading, read] = useState<Chat>();
+  const [showSaved, browse] = useState(false);
+  const [historyError, showError] = useState("");
+  const saved = useData<Saved>(caps.saved_chats && showSaved && !feedback ? "assistant/chats" : "");
   const [question, ask] = useState(""),
     [plan, planning] = useState(false),
     [minutes, time] = useState(25),
@@ -130,16 +156,26 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
     [wait, delay] = useState(0);
   const key = useRef(""),
     ctrl = useRef<AbortController | null>(null),
-    panel = useRef<HTMLElement>(null),
-    input = useRef<HTMLInputElement>(null);
-  async function send(start = false) {
+    panel = useRef<HTMLElement>(null);
+  async function send(action: "ask" | "start" | "preview" = "ask", topicQuestion?: string) {
     if (wait || ctrl.current) return;
     const c = new AbortController();
     ctrl.current = c;
     pending(true);
     fail(undefined);
     try {
-      if (start && reply?.preview) {
+      if (action === "preview" && reply?.chapterId) {
+        const preview = await api<NonNullable<Reply["preview"]>>(
+          "dashboard/preview", "POST", { chapterId: reply.chapterId, minutes }, c.signal,
+        );
+        if (!c.signal.aborted) {
+          key.current = crypto.randomUUID();
+          set({ ...reply, preview });
+          requestAnimationFrame(() => panel.current?.querySelector(".lessonPlan")?.scrollIntoView({block: "nearest"}));
+        }
+        return;
+      }
+      if (action === "start" && reply?.preview) {
         const { token, minutes, chapterId } = reply.preview;
         const r = await api<{ attempt_id: string }>(
           "dashboard/start",
@@ -160,16 +196,25 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
             c.signal,
           )
         : await api<Reply>(
-            "assistant/mentor" + (plan ? "/next" : ""),
+            "assistant/mentor" + (plan && !topicQuestion ? "/next" : ""),
             "POST",
-            plan
+            plan && !topicQuestion
               ? { minutes, subject: subject || undefined }
-              : { question: question.trim(), generate_from_card: generate },
+              : {
+                  question: topicQuestion ?? question.trim(),
+                  generate_from_card: !topicQuestion && generate,
+                  ...(caps.saved_chats && keep ? { save_chat: true, ...active } : {}),
+                },
             c.signal,
           );
       if (c.signal.aborted) return;
       key.current = crypto.randomUUID();
       set(r);
+      if (r.chat_id && r.version) {
+        select({ chat_id: r.chat_id, version: r.version });
+        read(undefined);
+        if (showSaved) saved.retry();
+      }
       delay(r.tutor?.retry_seconds || 0);
       if (!feedback && innerWidth < 800)
         requestAnimationFrame(() =>
@@ -203,13 +248,56 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
     const timer = setTimeout(() => delay((v) => Math.max(0, v - 1)), 1000);
     return () => clearTimeout(timer);
   }, [wait]);
+  async function manageChat(thread: Thread, remove = false) {
+    if (ctrl.current || busy) return;
+    if (remove && !window.confirm("Delete this saved chat from your account?")) return;
+    const c = new AbortController();
+    ctrl.current = c;
+    pending(true);
+    showError("");
+    try {
+      const path = "assistant/chats/" + encodeURIComponent(thread.chat_id);
+      if (remove) {
+        await api(path + "?version=" + thread.version, "DELETE", undefined, c.signal);
+        if (active?.chat_id === thread.chat_id || reading?.chat_id === thread.chat_id) resetChat();
+        saved.retry();
+      } else {
+        const chat = await api<Chat>(path, "GET", undefined, c.signal);
+        if (c.signal.aborted) return;
+        read(chat);
+        select({ chat_id: chat.chat_id, version: chat.version });
+        remember(false);
+        opt(false);
+        ask("");
+        fail(undefined);
+        set(chat.turns[chat.turns.length - 1]?.reply);
+      }
+    } catch (e) {
+      if (!c.signal.aborted) showError((e as Error).message);
+    } finally {
+      if (ctrl.current === c) {
+        ctrl.current = null;
+        pending(false);
+      }
+    }
+  }
+  function resetChat() {
+    select(undefined);
+    read(undefined);
+    remember(false);
+    opt(false);
+    set(undefined);
+    ask("");
+    showError("");
+    fail(undefined);
+  }
   function choose(q: string) {
+    if (busy || wait) return;
     planning(false);
     ask(q);
     opt(false);
-    set(undefined);
-    fail(undefined);
-    requestAnimationFrame(() => input.current?.focus());
+    read(undefined);
+    void send("ask", q);
   }
   const r = reply,
     l = r?.lesson,
@@ -296,7 +384,6 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                   <label>
                     What would you like to understand?
                     <input
-                      ref={input}
                       required
                       maxLength={600}
                       placeholder="Explain inertia"
@@ -304,13 +391,36 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                       onChange={(e) => ask(e.target.value)}
                     />
                   </label>
-                  <details>
+                  <details className="lessonBrowser" open={review ? true : undefined}>
                     <summary>Browse {caps.topics.length} topics</summary>
+                    {topics && (
+                      <>
+                        {review && <button type="button" onClick={() => filterChapter(undefined)}>
+                          {review} · Clear chapter ×
+                        </button>}
+                        <label>
+                          Find a lesson
+                          <input type="search" value={filter} placeholder="Topic or chapter" maxLength={100}
+                            onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
+                            onChange={(e) => search(e.target.value)} />
+                        </label>
+                        <label>
+                          Filter by subject
+                          <select value={subjectFilter} onChange={(e) => { filterSubject(e.target.value); filterChapter(undefined); }}>
+                            <option value="">All subjects</option>
+                            {["Physics", "Chemistry", "Mathematics"].map((s) => <option key={s}>{s}</option>)}
+                          </select>
+                        </label>
+                        <small role="status">{topics.length === 0 ? "No lessons found. Try a different topic."
+                          : topics.length + (topics.length === 1 ? " lesson" : " lessons") + " · Choose one to open it without Groq."}</small>
+                      </>
+                    )}
                     <div className="topics">
-                      {caps.topics.map((v) => (
+                      {(topics?.map((c) => c.topic) ?? caps.topics).map((v) => (
                         <button
                           type="button"
                           key={v}
+                          disabled={!!wait}
                           onClick={(e) => {
                             e.currentTarget.closest("details")!.open = false;
                             choose("Explain " + v);
@@ -321,6 +431,15 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                       ))}
                     </div>
                   </details>
+                  {caps.saved_chats && (
+                    <div className="consent">
+                      <label>
+                        <input type="checkbox" checked={keep} onChange={(e) => remember(e.target.checked)} />
+                        {active ? "Add to this saved chat" : "Save concept chat"}
+                      </label>
+                      <small>Keep up to 12 questions and replies per chat in your account. Leave personal details out.</small>
+                    </div>
+                  )}
                   {caps.external_generation && (
                     <div className="consent">
                       <label>
@@ -353,9 +472,37 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
               </button>
             </fieldset>
           </form>
+          {caps.saved_chats && !plan && (
+            <div className="chatShelf">
+              {active && <small role="status">Saved chat · {active.version} {active.version === 1 ? "turn" : "turns"}</small>}
+              <div>
+                <button type="button" disabled={busy} onClick={() => browse(!showSaved)} aria-expanded={showSaved}>Saved chats</button>
+                {active && <button type="button" disabled={busy} onClick={resetChat}>New chat</button>}
+              </div>
+              {showSaved && (
+                <>
+                  {!!(historyError || saved.error) && <p role="alert">{historyError || saved.error} <button onClick={saved.retry}>Refresh</button></p>}
+                  {!saved.data && !saved.error && <small>Loading saved chats…</small>}
+                  {saved.data?.items.length === 0 && <small>No saved chats yet.</small>}
+                  {saved.data?.items.map((chat) => (
+                    <div key={chat.chat_id}>
+                      <button disabled={busy} onClick={() => manageChat(chat)}>{chat.topic} · {chat.count}</button>
+                      <button disabled={busy} aria-label={"Delete chat about " + chat.topic} onClick={() => manageChat(chat, true)}>Delete</button>
+                    </div>
+                  ))}
+                  {reading && <details>
+                    <summary>Read saved questions</summary>
+                    {reading.turns.map((entry,i) => (
+                      <button key={i} disabled={busy} onClick={() => { set(entry.reply); ask(entry.question); opt(false); }}>{entry.question}</button>
+                    ))}
+                  </details>}
+                </>
+              )}
+            </div>
+          )}
           <small>
-            Chats aren’t saved. Planning and feedback use your JEE Sense
-            activity.
+            {caps.saved_chats ? "Only selected concept chats are saved. " : "Chats aren’t saved. "}
+            Planning and feedback use your JEE Sense activity.
           </small>
         </section>
       )}
@@ -434,6 +581,7 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                   {source(l.evidence_id)?.source} · {r.subject}
                 </div>
                 <h2>{l.topic}</h2>
+                {r.chapter && <small>{r.chapter}</small>}
                 <p>{l.explanation}</p>
                 <aside>
                   <b>Example</b>
@@ -441,10 +589,16 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                 </aside>
                 <h3>Check yourself</h3>
                 <p>{l.check}</p>
-                <details>
+                <details key={l.evidence_id}>
                   <summary>Show answer</summary>
                   <p>{l.answer}</p>
                 </details>
+                {caps.saved_chats && r.chapterId && !p && (
+                  <button className="lessonPractice" type="button" disabled={busy || !!wait}
+                    onClick={() => send("preview")}>
+                    Preview chapter practice <ArrowRight />
+                  </button>
+                )}
                 {t &&
                   (t.status === "generated" &&
                   steps?.length &&
@@ -476,7 +630,7 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
             )}
             {r.tip && <p>{r.tip}</p>}
             {r.suggestions?.map((v) => (
-              <button key={v} onClick={() => choose("Explain " + v)}>
+              <button key={v} disabled={busy || !!wait} onClick={() => choose("Explain " + v)}>
                 {v}
               </button>
             ))}
@@ -491,7 +645,7 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
               </p>
             )}
             {p && (
-              <aside>
+              <aside className="lessonPlan">
                 <h3>{r.chapter || r.subject || "Personal practice"}</h3>
                 <p>
                   {p.count} questions · {p.reviews} reviews · {p.minutes} min
@@ -499,8 +653,8 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                 <p>{p.reason}</p>
                 <button
                   className="go"
-                  disabled={busy || !!wait}
-                  onClick={() => send(true)}
+                  disabled={busy || !!wait || !p.count}
+                  onClick={() => send("start")}
                 >
                   Start session <ArrowRight />
                 </button>
@@ -528,6 +682,7 @@ function Desk({ caps, feedback }: { caps: Caps; feedback?: string }) {
                       {m.reason || "Add a reason in your mistake notebook."}
                     </p>
                     {m.tip}
+                    {m.chapterId && <p><a href={"#coach/review/" + m.chapterId}>Review chapter concepts →</a></p>}
                   </aside>
                 ))}
                 {r.skipped_ids?.map((v, i) => (

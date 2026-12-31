@@ -18,7 +18,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.endpoints import mock, simulator, student, hybrid, accounts
 from app.db import student_store
-from app.preview_bank import ROOT, build
+from app.preview_bank import ROOT, ORIGINAL_COUNT, build
+from app.api.v1.endpoints import recommendations, revision
 from app import preview_mentor
 
 WEB = ROOT / "frontend/dist"
@@ -28,6 +29,8 @@ writes = deque()
 
 @asynccontextmanager
 async def lifespan(app):
+    old_importance = student.IMPORTANCE
+    old_content = revision.ORIGINAL_SOLUTIONS, recommendations.ORIGINAL_INDEX, mock.ARCHIVE_ROWS
     old = mock.BANK, mock.PREVIEW_ROWS, student.LAYOUTS, hybrid.DATABASE, accounts.slots
     limiter = anyio.to_thread.current_default_thread_limiter()
     capacity = limiter.total_tokens
@@ -37,10 +40,24 @@ async def lifespan(app):
             accounts.slots = threading.BoundedSemaphore(1)
             mock.BANK = Path(tmp) / "bank"
             hybrid.DATABASE = Path(tmp) / "tutor.sqlite3"
-            mock.PREVIEW_ROWS, student.LAYOUTS = build(mock.BANK)
+            mock.ARCHIVE_ROWS = {}
+            if os.getenv("JEE_ORIGINAL_525", "1") == "1":
+                from app import bank525
+                mock.PREVIEW_ROWS, student.LAYOUTS, revision.ORIGINAL_SOLUTIONS = bank525.build(mock.BANK)
+                mock.ARCHIVE_ROWS, layouts, solutions = build(mock.BANK, archive=True)
+                student.LAYOUTS.update(layouts)
+                revision.ORIGINAL_SOLUTIONS.update(solutions)
+                chapters, labels = mock.reviewed_chapters(mock.PREVIEW_ROWS)
+                student.IMPORTANCE = bank525.load_importance(chapters)
+                recommendations.ORIGINAL_INDEX = bank525.preview_index(mock.PREVIEW_ROWS, labels)
+            else:
+                mock.PREVIEW_ROWS, student.LAYOUTS, revision.ORIGINAL_SOLUTIONS = build(mock.BANK)
+                recommendations.ORIGINAL_INDEX = recommendations.preview_index(mock.PREVIEW_ROWS)
             async with simulator.lifespan(app):
                 yield
         finally:
+            student.IMPORTANCE = old_importance
+            revision.ORIGINAL_SOLUTIONS, recommendations.ORIGINAL_INDEX, mock.ARCHIVE_ROWS = old_content
             mock.BANK, mock.PREVIEW_ROWS, student.LAYOUTS, hybrid.DATABASE, accounts.slots = old
             limiter.total_tokens = capacity
 
@@ -71,6 +88,8 @@ async def boundary(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["X-JEE-Bank"] = "original-preview"
+    if mock.sealed():
+        response.headers["X-JEE-Edition"] = "original-525"
     return response
 
 
@@ -82,6 +101,8 @@ async def db_error(request, exc):
 @app.get("/healthz")
 def health():
     result = {"bank": "original-preview", "records": len(mock.PREVIEW_ROWS)}
+    if mock.sealed():
+        result.update(edition="original-525", practice=150, mocks=5)
     commit = os.getenv("RENDER_GIT_COMMIT", "")
     if re.fullmatch("[0-9a-f]{40}", commit):
         result["commit"] = commit
@@ -93,7 +114,7 @@ def ready():
     try:
         html = (WEB / "index.html").read_text(encoding="utf8")
         assets = re.findall(r'(?:src|href)="/learn/assets/([\w.-]+\.(?:js|css))"', html)
-        if (len(mock.PREVIEW_ROWS or {}) != 90 or not any(path.endswith(".js") for path in assets)
+        if (len(mock.PREVIEW_ROWS or {}) != (525 if os.getenv("JEE_ORIGINAL_525", "1") == "1" else ORIGINAL_COUNT) or not any(path.endswith(".js") for path in assets)
                 or not any(path.endswith(".css") for path in assets)
                 or not all((WEB / "assets" / path).stat().st_size for path in assets)):
             return JSONResponse({"status": "unavailable"}, 503)

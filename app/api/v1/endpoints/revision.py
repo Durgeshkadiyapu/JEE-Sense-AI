@@ -2,7 +2,6 @@
 import json
 import secrets
 import time
-from contextlib import closing
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -65,6 +64,15 @@ def matches(row, pool):
         "paper_sha256", "pixel_sha256", "printed_answer", "type", "subject"))
 
 
+def history_context():
+    from . import mock
+    if not mock.ARCHIVE_ROWS:
+        return context()
+    pool = mock.review_catalog()
+    chapters, labels = mock.reviewed_chapters(pool)
+    return pool, chapters, labels
+
+
 def context():
     from . import mock
     pool = mock.catalog()
@@ -83,12 +91,16 @@ def topics():
     return list(items.values())
 
 
+ORIGINAL_SOLUTIONS = {}
 SOLUTION_CHECKS = json.loads(Path(__file__).with_name("solution_checks.json").read_text("utf8"))
 
 
 def worked_solution(row):
     """Keep supplemental solutions independent of skill-drill eligibility."""
     rid = row["record_id"]
+    original = ORIGINAL_SOLUTIONS.get(rid)
+    if original and original[:3] == (row.get("pixel_sha256"), row.get("paper_sha256"), row.get("printed_answer")):
+        return original[3]
     check = SOLUTION_CHECKS.get(rid)
     if check is None:
         item = pack_item(row)
@@ -107,7 +119,7 @@ def review(db, token, owner, rows, result):
     if result is None:
         raise HTTPException(409, "Submit this attempt first.")
     notes = dict(db.execute("SELECT rid,reason FROM mistakes WHERE source=?", (token,)))
-    pool, chapters, labels = context()
+    pool, chapters, labels = history_context()
     details = {}
     from . import hybrid,student
     available=hybrid.reviewed_ids({r["record_id"]:r for r in rows if matches(r,pool)})
@@ -155,7 +167,7 @@ def queue(db, owner, *, pending_only=False):
         WHERE s.owner=?{condition} ORDER BY t.due,t.source,t.rid""", params).fetchall()
     if not tasks:
         return []
-    pool, chapters, labels = context()
+    pool, chapters, labels = history_context()
     items = []
     for source,rid,day,due,child,scope,reason,score,raw in tasks:
         row = json.loads(raw)
@@ -171,7 +183,7 @@ def queue(db, owner, *, pending_only=False):
     return items
 
 
-def unused_questions(db, owner, cid, ctx):
+def unused_questions(db, owner, cid, ctx, *, level=None):
     """Use the same inventory for mentor readiness and actual revision starts."""
     pool, _, labels = ctx
     seen, pixels, families = set(), set(), set()
@@ -185,7 +197,9 @@ def unused_questions(db, owner, cid, ctx):
                 families.add(item["family"])
     candidates, variants = [], []
     for key, chapter in labels.items():
-        if chapter != cid or key in seen or pool[key]["pixel_sha256"] in pixels:
+        if (chapter != cid or key in seen or pool[key]["pixel_sha256"] in pixels
+                or pool[key].get("session_set", "practice") != "practice"
+                or (level and pool[key].get("study_level") != level)):
             continue
         item = pack_item(pool[key])
         if item and item["chapter"] == cid:
@@ -212,16 +226,21 @@ def launch(db, owner, source, rid, day, rows, ctx):
     cid = labels.get(rid)
     if not cid or not matches(row, pool):
         raise HTTPException(409, "No current verified chapter for this question.")
-    candidates, variants = unused_questions(db, owner, cid, ctx)
+    candidates, variants = unused_questions(db, owner, cid, ctx, level=row.get("study_level"))
     origin = pack_item(row)
     if not origin or origin["chapter"] != cid:
         variants = []
-    if not candidates:
+    if candidates:
+        selected = secrets.choice(variants or candidates)
+        scope = "skill" if variants else "chapter"
+    elif mock.sealed():
+        # The source is an owned, graded mistake. Never draw a future mock as a substitute.
+        selected = pool[rid]
+        scope = "repeat"
+    else:
         raise HTTPException(409, "No unused match remains. Repeat from the library for practice only.")
-    selected = secrets.choice(variants or candidates)
     mock.checked_image(selected)
     child = mock.insert_attempt(db, [selected], owner)
-    scope = "skill" if variants else "chapter"
     db.execute("UPDATE review_tasks SET child=?,scope=? WHERE source=? AND rid=? AND day=?",
                (child,scope,source,rid,day))
     return {"attempt_id":child}
@@ -240,5 +259,8 @@ def guidance(db, token, rows):
         item = pack_item(rows[0])
         if item and scope == "skill":
             hint += " " + SKILLS[item["chapter"]][1]
+    if scope == "repeat":
+        hint = ("Repeat review · You’ve seen all practice questions for this chapter and class. "
+                "Try your original mistake again. " + (hint or "")).strip()
     return dict(day=day,scope=scope,hint=hint)
 

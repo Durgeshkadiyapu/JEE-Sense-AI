@@ -552,13 +552,14 @@ function Brief() {
     subjects: string[];
     per_subject: Record<string, number>;
     marks: Record<string, number>;
+    rotation?: { number: number; papers: number; active: boolean; repeating: boolean };
   }>("exams/config");
   if (!c) return <Feedback error={error} />;
   return (
     <>
       <div className="examGuide">
         <section className="examCover">
-          <p>JEE MAIN &nbsp; / &nbsp; MOCK TEST</p>
+          <p>JEE MAIN &nbsp; / &nbsp; MOCK TEST {c.rotation && (c.rotation.number+" OF "+c.rotation.papers)}</p>
           <h1>
             Full-length <em>mock</em>
           </h1>
@@ -614,7 +615,8 @@ function Brief() {
             Enter whole numbers for numerical questions. Check that your answers
             are saved before time runs out.
           </p>
-          <Start url="exams">Start {c.seconds / 60}-minute exam</Start>
+          {c.rotation && <p>{c.rotation.repeating ? "You’ve reached the end of the five papers. This is a retake." : "Each of the five papers uses a separate set of original questions. Practice questions stay separate."}</p>}
+          <Start url="exams">{c.rotation?.active?"Resume exam":"Start "+c.seconds/60+"-minute exam"}</Start>
         </section>
       </div>
     </>
@@ -1299,6 +1301,7 @@ function App() {
           signed={identity ? !!identity.username : undefined}
           error={accountError}
           feedback={id === "feedback" ? rid : undefined}
+          reviewChapter={id === "review" ? rid : undefined}
         />
       );
     if (route === "dashboard")

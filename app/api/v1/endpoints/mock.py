@@ -29,6 +29,17 @@ SUBJECTS = ("Mathematics", "Physics", "Chemistry")
 
 
 PREVIEW_ROWS = None
+ARCHIVE_ROWS = {}
+
+
+def sealed():
+    return bool(PREVIEW_ROWS and "session_set" in (next(iter(PREVIEW_ROWS.values())) or {}))
+
+
+def can_practise(row, level=None):
+    return (row.get("session_set", "practice") == "practice"
+            and (level not in ("11", "12") or row.get("study_level", level) == level))
+
 
 
 def _sources():
@@ -199,7 +210,7 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
             offset: int = Query(0, ge=0), limit: int = Query(6, ge=1, le=30), chapter: int | None = None,
             mode: str = "exact", worked: bool = False, supplemental: bool = False,
             sort: str = "relevance", figures: bool = False, years_in: str = "",
-            saved_only: bool = False, request: Request = None, response: Response = None):
+            saved_only: bool = False, request: Request = None, response: Response = None, level: str = ""):
     if sort not in {"relevance", "newest", "oldest"} or len(years_in)>200:
         raise HTTPException(422, "Invalid library filters.")
     subset = None
@@ -207,7 +218,15 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
     from . import coaching
     if mode not in {"exact", "bm25", "semantic", "hybrid"} or len(q)>240:
         raise HTTPException(422, "Invalid search mode or query longer than 240 characters.")
-    pool = catalog()
+    if level not in ("", "11", "12"):
+        raise HTTPException(422, "Unknown study level.")
+    # Students may type their class and subject instead of choosing the facets.
+    # Narrow existing filters only. A conflicting filter must yield an empty list.
+    conflict = False
+    if sealed() and mode in ("hybrid", "semantic"):
+        from app.bank525 import query_scope
+        q, subject, level, conflict = query_scope(q, subject, level)
+    pool = {k:r for k,r in catalog().items() if can_practise(r, level)}
     _, topics, assignments = study_context(pool)
     if saved_only:
         owner = guest(request, response)
@@ -224,23 +243,23 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
     include_legacy = supplemental or (chapter is not None and chapter >= 101)
     chapters = {cid: topic for cid,topic in topics.items() if cid < 101 or include_legacy}
     counts = Counter(row["subject"] for row in pool.values())
-    years = sorted({row["paper"][8:12] for row in pool.values()}, reverse=True)
+    years = [] if sealed() else sorted({row["paper"][8:12] for row in pool.values()}, reverse=True)
     terms = q.casefold().split()
     index_file = BANK.parent / "records.jsonl"
     index = keyword_index(index_file, index_file.stat().st_mtime_ns) if terms else {}
     query = q.strip()
-    lookup = any(term.startswith("jeemain_") or "-q" in term or
+    lookup = any(term.startswith(("jeemain_", "sense-original-v1-", "sense-original-v2-")) or "-q" in term or
                  (len(term)>=8 and all(c in "0123456789abcdef" for c in term)) for term in terms)
     ranked = bool(terms) and mode != "exact" and not lookup
     from . import hybrid
     reviewed = hybrid.reviewed_ids(pool) if worked else set()
     matches = []
     for rid, row in pool.items():
-        if subset is not None and rid not in subset:
+        if conflict or (subset is not None and rid not in subset):
             continue
         if chosen_years and row["paper"][8:12] not in chosen_years:
             continue
-        if figures and not (coaching.CUES.get(rid, {}).get("kind") == "figure" and coaching.cue_for(row)):
+        if figures and not row.get("diagram") and not (coaching.CUES.get(rid, {}).get("kind") == "figure" and coaching.cue_for(row)):
             continue
         if subject and row["subject"] != subject or year and row["paper"][8:12] != year:
             continue
@@ -253,6 +272,10 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
         if ranked or not terms:
             matches.append(row)
             continue
+        if sealed() and lookup:
+            if query.casefold() == rid.casefold():
+                matches.append(row)
+            continue
         searchable = " ".join((index.get(rid, row.get("stem_text", "").casefold()), rid.lower(), row["paper"].lower()))
         if all(term in searchable for term in terms):
             matches.append(row)
@@ -264,7 +287,12 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
         stamp = tuple(p.stat().st_mtime_ns if p.is_file() else None for p in
                       (folder/"search.npz",folder/"tokenizer.json",folder/"model_optimized.onnx"))
         engine = library_search.cached_index(ids, docs, folder, stamp)
-        order, used = engine.rank(query, {r["record_id"] for r in matches}, mode)
+        allowed = {r["record_id"] for r in matches}
+        if sealed():
+            from app.bank525 import rank_practice
+            order, used = rank_practice(engine,query,allowed,mode)
+        else:
+            order, used = engine.rank(query,allowed,mode)
         matches = [pool[k] for k in order]
     else:
         matches.sort(key=lambda row: (row["paper"], -row["question_number"]), reverse=True)
@@ -276,22 +304,49 @@ def library(q: str = "", subject: str = "", year: str = "", kind: str = "",
         cid=assignments.get(row["record_id"])
         return {**{k:row[k] for k in fields}, "chapter_id":cid if cid in chapters else None,
                 "study_topic_id":cid, "study_topic":topics.get(cid,{}).get("name"),
-                "supplemental":bool(cid and cid>=101)}
+                "supplemental":bool(cid and cid>=101), **({"level":row["study_level"],
+                  "practice_topic":student_pages.LAYOUTS[row["record_id"]]["topic"]} if "study_level" in row else {})}
     return {"search_mode": used, "total": len(matches), "bank_total": len(pool), "subjects": counts, "years": years,
             "chapters": list(chapters.values()), "chapter_verified": sum(cid<101 for cid in assignments.values()),
             "items": [item(row) for row in matches[offset:offset+limit]]}
 
 
-def approved_question(rid):
-    row = catalog().get(rid)
-    if row is None:
-        raise HTTPException(404, "Question unavailable.")
-    return row
+def review_catalog():
+    return {**catalog(), **ARCHIVE_ROWS} if ARCHIVE_ROWS else catalog()
 
 
-@router.get("/library/{rid}/image")
-def library_image(rid: str):
-    return Response(checked_image(approved_question(rid)), media_type="image/png")
+def owned_reviews(db, owner, requested, pool):
+    """Grant access only to matching, completed attempts or a saved legacy paper."""
+    needed = set(requested)
+    eligible = set()
+    if not sealed() or not needed:
+        return eligible
+    for (raw,) in db.execute("""SELECT a.rows FROM attempts a
+            JOIN practice_state s ON a.id=s.id WHERE s.owner=? AND a.result IS NOT NULL""", (owner,)):
+        for item in json.loads(raw):
+            rid = item["record_id"]
+            if rid in needed and learning.matches(item, pool):
+                eligible.add(rid)
+        if needed == eligible:
+            break
+    for rid in (needed - eligible) & ARCHIVE_ROWS.keys():
+        paper, _ = student_store.student_data.read(db, owner, "paper", rid)
+        if paper.get("pixel_sha256") == ARCHIVE_ROWS[rid]["pixel_sha256"]:
+            eligible.add(rid)
+    return eligible
+
+
+def approved_question(rid, owner=None):
+    pool = review_catalog()
+    row = pool.get(rid)
+    if row and can_practise(row):
+        return row
+    if row and owner and sealed():
+        with closing(attempts(owner)) as db:
+            study.guard(db, owner)
+            if rid in owned_reviews(db, owner, [rid], pool):
+                return row
+    raise HTTPException(404, "Question unavailable.")
 
 
 # New attempts have an owner. Legacy attempts are deliberately left unclaimed.
@@ -314,6 +369,12 @@ def ensure_guest(request: Request, response: Response):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+@router.get("/library/{rid}/image")
+def library_image(rid: str, owner: str = Depends(guest)):
+    return Response(checked_image(approved_question(rid, owner)), media_type="image/png",
+                    headers={"Cache-Control":"private, no-store"})
+
+
 def create_attempt(rows, owner):
     for row in rows:
         checked_image(row)
@@ -331,9 +392,20 @@ def insert_attempt(db, rows, owner):
     return token
 
 
+def attempt_item(row):
+    item = {k:row[k] for k in ("record_id","subject","type")}
+    if sealed() and row.get("session_set"):
+        prompt = student_pages.verified_layout(row).get("prompt")
+        if prompt:
+            item["prompt"] = prompt
+        if row.get("repeat_practice"):
+            item["repeat"] = True
+    return item
+
+
 def public_attempt(token, rows):
     return {"attempt_id": token, "total_questions": len(rows), "breakdown": Counter(r["subject"] for r in rows),
-            "questions": [{k:r[k] for k in ("record_id","subject","type")} for r in rows]}
+            "questions": [attempt_item(r) for r in rows]}
 
 
 def attempt(db, token, owner):
@@ -398,6 +470,10 @@ def validate_answers(rows, answers):
         if len(value)>80:
             raise HTTPException(422, "Answer too long.")
         if kinds[rid]=="NUMERICAL":
+            if sealed() and not value.lstrip("+-").isascii():
+                raise HTTPException(422, "Enter a whole number.")
+            if sealed() and not (value[1:] if value[:1] in ("+", "-") else value).isdigit():
+                raise HTTPException(422, "Enter a whole number.")
             try:
                 if not Decimal(value).is_finite() or "_" in value:
                     raise InvalidOperation
@@ -518,7 +594,7 @@ def _finalize(token, answers, revision, owner, *, sweep=False):
 
 @router.post("/library/{rid}/practice")
 def practice_question(rid: str, owner: str = Depends(guest)):
-    return create_attempt([approved_question(rid)],owner)
+    return create_attempt([approved_question(rid, owner)],owner)
 
 
 @router.get("/generate", deprecated=True)
@@ -526,7 +602,7 @@ def practice_question(rid: str, owner: str = Depends(guest)):
 def generate_mock_test(num_questions: int = Query(30, ge=1, le=300), prefer_recent: bool = False, owner: str = Depends(guest)):
     pools = {name: [] for name in SUBJECTS}
     for row in catalog().values():
-        if not prefer_recent or int(row["paper"][8:12]) >= 2020:
+        if can_practise(row) and (not prefer_recent or sealed() or int(row["paper"][8:12]) >= 2020):
             pools[row["subject"]].append(row)
     base, extra = divmod(num_questions, 3)
     spare = [s for s in pools if len(pools[s]) > base]
@@ -567,7 +643,7 @@ def reflect(token: str, rid: str, reason: str, owner: str = Depends(guest)):
 
 @router.post("/attempt/{token}/revision/{rid}/{day}")
 def start_revision(token: str, rid: str, day: int, owner: str = Depends(guest)):
-    ctx = learning.context()
+    ctx = learning.history_context()
     with closing(attempts(owner)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         rows, _, _, _ = attempt(db, token, owner)

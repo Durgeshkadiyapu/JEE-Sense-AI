@@ -1,5 +1,6 @@
 """Offline integration smoke test. No external DB or source bank required."""
-def test_original_preview(monkeypatch):
+def test_legacy_original_preview(monkeypatch):
+    monkeypatch.setenv("JEE_ORIGINAL_525","0")
     from app.api.v1.endpoints import simulator
     monkeypatch.setattr(simulator,"sweep_accounts",lambda:None)
     from fastapi.testclient import TestClient
@@ -11,11 +12,12 @@ def test_original_preview(monkeypatch):
       r=c.request(method,base+path,**kw)
       assert r.status_code==200,(path,r.status_code,r.text[:130])
       return r.json()
-     assert c.get('/healthz').json()['records']==90
-     assert req('GET','overview')['records']==90
+     assert c.get('/healthz').json()['records']==270
+     assert req('GET','overview')['records']==270
+     assert req('GET','overview')['historical_importance']['records']==4393
      assert req('GET','library?q=water')['total']>0
      pool=mock.catalog()
-     assert len({r['pixel_sha256'] for r in pool.values()})==90
+     assert len({r['pixel_sha256'] for r in pool.values()})==270
      for row in pool.values():mock.checked_image(row)
      item=req('GET','library')['items'][0]
      rid=item['record_id']

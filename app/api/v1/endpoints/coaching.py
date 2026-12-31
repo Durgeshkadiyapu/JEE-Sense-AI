@@ -105,6 +105,15 @@ def material(row, ctx, custom, stage):
             "hint": "Check the requested quantity and any restrictions.",
         }, None
     topic = chapters[cid]["name"]
+    if custom and "hints" in custom:
+        # The checkpoint is still chapter-level. Avoid leaking the worked solution.
+        guide = general_guide(row,cid,topic)
+        guide.update(title=custom["topic"],hint=custom["hints"][0],steps=custom["hints"])
+        out = {k: guide[k] for k in ("title","hint","checkpoint","choices")}
+        out.update(scope="question",chapter_id=cid,chapter=topic,syllabus=True,checkpoint_scope="chapter")
+        if stage == "steps":
+            out.update(steps=guide["steps"], follow_up=guide["follow_up"])
+        return out,guide
     guide = custom or general_guide(row, cid, topic)
     scope = "question" if custom else "chapter"
     out = {k: guide[k] for k in ("title", "hint", "checkpoint", "choices")}
@@ -138,17 +147,17 @@ def related(row, ctx, exclude):
         for k, c in labels.items()
         if c == cid
         and k in records
+        and pool[k].get("session_set", "practice") == "practice"
         and k not in EXCLUSIONS
         and records[k][0] == pool[k]["pixel_sha256"]
         and pool[k]["subject"] == row["subject"]
+        and pool[k].get("study_level") == row.get("study_level")
         and k not in exclude
         and records[k][1] not in blocked
     ]
     if not candidates:
         return []
-    import numpy as np
-
-    scores = np.einsum("ij,j->i", vectors, vectors[pos[rid]])
+    scores = recommendations.scores_for(rid, data)
     result = []
     for k in sorted(candidates, key=lambda k: (-scores[pos[k]], k)):
         if records[k][1] in blocked or scores[pos[k]] <= 0:

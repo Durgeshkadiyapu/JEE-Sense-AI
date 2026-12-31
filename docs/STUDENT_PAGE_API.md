@@ -70,7 +70,11 @@ Use GET /attempt/{token}/tutor/{rid}?stage=hint. Stages are hint, steps and solu
 
 The layout endpoint returns size [width,height] and options in printed order. Each box is [left,top,width,height] in original crop pixels. Scale by the displayed image dimensions, allowing for any object-fit padding. Tutor region uses the same coordinates. Keep numbered answer controls for keyboard access and missing targets. Targets mark printed labels and are automatically located. Key PNGs require the owner, matched hashes and a submitted attempt.
 
-Use `GET /overview` for current counts. Chapter importance is a historical signal. It cannot predict a future exam. The earlier 4,393-record analysis has its own sample and time window. Layout generation with `python -B -m scripts.student_layouts` applies only to the earlier private image bank.
+Use `GET /overview` for current counts. In Original 525, `historical_importance` contains 54 chapter summaries based on 11,125 mapped historical entries for 2020–2026. Its `records` field is the historical sample size. The enclosing `records` field is the playable inventory. Each chapter's `score` is a fractional share within the subject. The earlier edition retains the 4,393-record sample.
+
+For Original 525, `GET /recommendations` includes `reason`, `similarity`, `priority_boost` and `importance` (rank, chapters, share, percentile and period) on each suggestion. The boost is capped at 0.03. `POST /dashboard/preview` can return a student-facing `priorityNote`. Use the returned token for `POST /dashboard/start`. If the server reports a changed plan, preview again. See [ranking and review scope](ORIGINAL_525.md#step-3--chapter-importance-and-personalised-practice).
+
+Layout generation with `python -B -m scripts.student_layouts` applies only to the earlier private image bank.
 
 ## Verification
 

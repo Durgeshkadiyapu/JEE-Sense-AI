@@ -425,9 +425,11 @@ export default function Dashboard({
                 {qty(active.count)} · {active.minutes} min
                 <p>
                   {active.reviews} due for review ·{" "}
-                  {active.count - active.reviews} new
+                  {active.count - active.reviews - (active.repeats || 0)} new
+                  {!!active.repeats && ` · ${active.repeats} repeat`}
                 </p>
                 <small>{active.reason}</small>
+                {active.priorityNote && <small>{active.priorityNote}</small>}
                 {active.reviews > 0 && (
                   <small>
                     These are practice repeats. Complete scheduled checks in

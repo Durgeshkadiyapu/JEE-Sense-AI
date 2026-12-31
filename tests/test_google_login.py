@@ -114,3 +114,60 @@ def test_google_name_seeds_only_new_profile(flow):
         assert db.execute(
             "SELECT payload::json->>'display_name' FROM student_data WHERE bucket='profile'"
         ).fetchone() == ("Chosen name",)
+
+
+@pytest.mark.skipif(os.getenv("JEE_TEST_POSTGRES") != "1", reason="local PostgreSQL")
+def test_local_signed_credentials_through_google_library(monkeypatch):
+    """Exercise the installed verifier. Only its certificate transport is local."""
+    import json
+    import time
+    from types import SimpleNamespace
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from google.auth import crypt, exceptions, jwt
+    from google.auth.transport.requests import Request
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    signer = crypt.RSASigner(key, key_id="test-only")
+    pem = key.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    ).decode()
+    unavailable = False
+
+    def certificates(self, url, **kwargs):
+        assert kwargs["timeout"] == 8
+        if unavailable:
+            raise exceptions.TransportError("offline")
+        return SimpleNamespace(status=200, data=json.dumps({"test-only": pem}).encode())
+
+    monkeypatch.setattr(Request, "__call__", certificates)
+    app = FastAPI()
+    app.include_router(accounts.router)
+    with temporary_schema(), TestClient(app, base_url=origin, headers={"origin": origin}) as client:
+        challenge = client.get("/google")
+        assert "httponly" in challenge.headers["set-cookie"].lower()
+        assert "secure" in challenge.headers["set-cookie"].lower()
+        config = challenge.json()
+        now = int(time.time())
+        claims = dict(email=email, email_verified=True, sub="synthetic123", nonce=config["nonce"],
+                      aud=config["client_id"], iat=now - 30, exp=now + 300,
+                      iss="https://accounts.google.com")
+
+        def login(**changes):
+            token = jwt.encode(signer, {**claims, **changes}).decode()
+            response = client.post("/google", json={"credential": token})
+            assert token not in response.text
+            return response
+
+        unavailable = True
+        assert login().status_code == 503
+        unavailable = False
+        for changes in (dict(aud="other-app"), dict(iss="https://issuer.example"),
+                        dict(exp=now - 10), dict(nonce="old-browser"), dict(email_verified=False)):
+            assert login(**changes).status_code == 401
+            assert not client.get("/me").json()["username"]
+        assert login().json() == {"username": email}
+        assert client.get("/me").json()["google"] is True
+        assert login().status_code == 401
+        assert client.post("/logout").is_success
+        assert not client.get("/me").json()["username"]

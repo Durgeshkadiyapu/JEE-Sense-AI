@@ -53,8 +53,8 @@ def geometry(row):
 
 
 @router.get("/library/{rid}/layout")
-def layout(rid: str):
-    row = mock.approved_question(rid)
+def layout(rid: str, owner: str = Owner):
+    row = mock.approved_question(rid, owner)
     mock.checked_image(row)
     return geometry(row)
 
@@ -113,10 +113,33 @@ def profile(db, owner):
     return dict(version=version, **Profile(**values).model_dump())
 
 
-def plan(p):
+def plan(p, pool=None):
+    wanted = _quota(p)
+    if pool is not None and mock.sealed():
+        available = Counter(r["subject"] for r in pool.values() if mock.can_practise(r, p.get("level")))
+        return {s:min(n, available[s]) for s,n in wanted.items()}
+    return wanted
+
+
+def _quota(p):
     n = p["minutes"] * 2 // 5
     subjects = p["subjects"]
     return {s: n // len(subjects) + int(i < n % len(subjects)) for i, s in enumerate(subjects)}
+
+
+class PlanPreview(Strict):
+    level: Literal["11","12","dropper","other"] | None = None
+    subjects: list[Subject] = Field(min_length=1, max_length=3)
+    minutes: int = Field(ge=5, le=240)
+
+
+@router.post("/profile/preview")
+def profile_preview(body: PlanPreview):
+    if len(set(body.subjects)) != len(body.subjects):
+        raise HTTPException(422, "Choose each subject once.")
+    quota = plan(body.model_dump(), mock.PREVIEW_ROWS)
+    return {"reviewMinutes": body.minutes // 5,
+            "parts": [{"topic": key, "count": count} for key,count in quota.items() if count]}
 
 
 @router.get("/profile")
@@ -137,6 +160,9 @@ def save_profile(body: ProfileEdit, owner: str = Owner):
 
 
 def guide(row):
+    layout = verified_layout(row)
+    if "hints" in layout:
+        return dict(hints=layout["hints"], topic=layout["topic"])
     item = GUIDES.get(row["record_id"])
     if item and all(
         row.get(k) == item[k] for k in ("paper_sha256", "pixel_sha256", "printed_answer")
@@ -166,7 +192,7 @@ def overview():
     subjects = Counter()
     solutions = guided = 0
     for rid, r in pool.items():
-        year = r["paper"][8:12]
+        year = r.get("session_set") or r["paper"][8:12]
         years[year] += 1
         subjects[r["subject"]] += 1
         if rid in labels:
@@ -216,7 +242,7 @@ def dashboard(owner: str = Owner):
         ).fetchone()
         return {
             "profile": p,
-            "plan": plan(p),
+            "plan": plan(p, mock.PREVIEW_ROWS),
             "performance": report,
             "bookmarks": bookmarks,
             "resume": {"attempt_id": last[0], "deadline": last[1]} if last else None,
@@ -245,7 +271,7 @@ def paper_data(db, owner, row):
 
 @router.get("/papers/{rid}")
 def get_paper(rid: str, owner: str = Owner):
-    row = mock.approved_question(rid)
+    row = mock.approved_question(rid, owner)
     with transaction(owner) as db:
         study.guard(db, owner)
         return paper_data(db, owner, row)
@@ -253,7 +279,7 @@ def get_paper(rid: str, owner: str = Owner):
 
 @router.put("/papers/{rid}")
 def save_paper(rid: str, body: PaperEdit, owner: str = Owner):
-    row = mock.approved_question(rid)
+    row = mock.approved_question(rid, owner)
     if sum(map(len, body.strokes)) > 5000 or any(
         not stroke or any(len(pt) != 2 or not all(0 <= v <= 1 for v in pt) for pt in stroke)
         for stroke in body.strokes
@@ -281,7 +307,7 @@ def papers(
     limit: int = Query(20, ge=1, le=100),
     owner: str = Owner,
 ):
-    pool, _, labels = revision.context()
+    pool, _, labels = revision.history_context()
     items = []
     with transaction(owner) as db:
         study.guard(db, owner)
@@ -325,27 +351,51 @@ def practice(body: Practice, owner: str = Owner):
     with transaction(owner, True) as db:
         study.guard(db, owner)
         seen = set()
-        if body.unseen:
+        prior = Counter()
+        prefs = profile(db, owner) if body.use_plan else None
+        if (mock.sealed() and prefs and not any((body.ids, body.subject, body.chapter, body.year,
+                                                body.kind, body.unseen, body.guided, body.worked))):
+            selection = ProfileSelection(minutes=prefs["minutes"])
+            _, planned = _dashboard_plan(db, owner, selection)
+            if not planned:
+                raise HTTPException(409, "No questions match your study plan.")
+            for item in planned:
+                mock.checked_image(item)
+            token = mock.insert_attempt(db, planned, owner)
+            docs.write(db, owner, "dashboard-session", token, 0,
+                       {"chapterId": None, "minutes": prefs["minutes"]})
+            return mock.public_attempt(token, planned)
+        if body.unseen or (prefs and mock.sealed()):
             for (raw,) in db.execute(
                 """SELECT a.rows FROM attempts a JOIN practice_state s ON a.id=s.id
                 WHERE s.owner=?""",
                 (owner,),
             ):
-                seen.update(r["pixel_sha256"] for r in json.loads(raw))
+                prior.update(r["pixel_sha256"] for r in json.loads(raw))
+            if body.unseen:
+                seen.update(prior)
         if body.ids and (body.use_plan or len(set(body.ids)) != len(body.ids)):
             raise HTTPException(422, "Choose unique IDs or use your plan.")
         reviewed = hybrid.reviewed_ids(pool) if body.worked else set()
         candidates = []
         ids = body.ids or list(pool)
+        owned = set()
+        if body.ids and mock.sealed():
+            pool.update(mock.ARCHIVE_ROWS)
+            protected = [k for k in ids if k in pool and not mock.can_practise(pool[k])]
+            owned = mock.owned_reviews(db, owner, protected, pool)
         if not body.ids:
             rng.shuffle(ids)
-        quota = plan(profile(db, owner)) if body.use_plan else None
+            if prior:
+                ids.sort(key=lambda k:prior[pool[k]["pixel_sha256"]])
+        quota = plan(prefs, pool) if prefs else None
         if quota and body.subject:
             raise HTTPException(422, "Your plan already specifies subjects.")
         for rid in ids:
             r = pool.get(rid)
             if (
                 not r
+                or (rid not in owned and not mock.can_practise(r, prefs.get("level") if prefs else None))
                 or r["pixel_sha256"] in seen
                 or (body.subject and body.subject != r["subject"])
                 or (body.kind and body.kind != r["type"])
@@ -380,12 +430,20 @@ def practice(body: Practice, owner: str = Owner):
 
 
 @router.get("/exams/config")
+def exam_details(owner: str = Owner):
+    config = exam_config()
+    if mock.sealed():
+        with transaction(owner) as db:
+            config.update(rotation=simulator.rotation(db, owner))
+    return config
+
+
 def exam_config():
     total = len(mock.SUBJECTS) * sum(simulator.QUOTAS.values())
     return {
         "blueprint": simulator.VERSION,
         "seconds": simulator.SECONDS,
-        "subjects": mock.SUBJECTS,
+        "subjects": ("Physics","Chemistry","Mathematics") if mock.sealed() else mock.SUBJECTS,
         "per_subject": simulator.QUOTAS,
         "questions": total,
         "maximum": 4 * total,
@@ -398,7 +456,7 @@ def attempt_question(db, owner, token, rid):
     study.guard(db, owner)
     rows, result, _, _ = mock.attempt(db, token, owner)
     row = next((r for r in rows if r["record_id"] == rid), None)
-    pool = mock.catalog()
+    pool = mock.review_catalog()
     if (
         not row
         or not revision.matches(row, pool)
@@ -416,7 +474,8 @@ def hybrid_solution(row, generate):
     """New inference requires a POST. Reuse never starts the model."""
     original = revision.worked_solution(row)
     if original:
-        return {"state": "existing", "explanation": original}
+        state = "original" if row["record_id"] in revision.ORIGINAL_SOLUTIONS else "existing"
+        return {"state": state, "explanation": original}
     if not hybrid.eligible(row):
         return {"state": "protected"}
     expected = verified_layout(row).get("key")
@@ -471,7 +530,7 @@ def tutor(
                 sources=revision.SOLUTION_CHECKS.get(rid, {}).get("sources", [])
                 if explanation
                 else [],
-                evidence={"existing": "ai_checked", "approved": "reviewed_local_vision"}.get(
+                evidence={"original":"original_exercise", "existing": "ai_checked", "approved": "reviewed_local_vision"}.get(
                     state, "printed_key_only"
                 ),
                 explanation_status="available"
@@ -542,7 +601,7 @@ def results(token: str, owner: str = Owner):
         rows, result, _, _ = mock.attempt(db, token, owner)
         if not result:
             raise HTTPException(409, "Submit your attempt first.")
-        pool, chapters, labels = revision.context()
+        pool, chapters, labels = revision.history_context()
         subjects = defaultdict(list)
         groups = defaultdict(list)
         items = []
@@ -608,7 +667,7 @@ def notebook(
         FROM mistakes m JOIN practice_state s ON s.id=m.source
         LEFT JOIN student_data d ON d.owner=s.owner AND d.bucket='reflection' AND d.item=m.source||'/'||m.rid
         WHERE s.owner=? ORDER BY s.updated DESC,s.rowid DESC,m.rid"""
-        pool, _, labels = revision.context()
+        pool, _, labels = revision.history_context()
         items = []
         reasons = Counter()
         repeated = Counter()
@@ -789,13 +848,31 @@ def dashboard_due(owner: str = Owner):
         return {"dueCount": len({t["rid"] for t in _pending_reviews(db, owner)})}
 
 
+def _chapter_order(chapters, available, eligible, prefs, due_counts, picks, recent, evidence):
+    """Prioritize startable reviews. Use frequency to choose topics for a new student."""
+    signals = {c: item["percentile"] for c, item in evidence.items()}
+    pick_order = {c: i for i, c in enumerate(picks)}
+    urgent = sorted(due_counts, key=lambda c: (
+        -due_counts[c], pick_order.get(c, len(picks)), -signals.get(c, 0), c))
+    ranked = sorted(eligible, key=lambda c: (-signals.get(c, 0), c))
+    order = list(dict.fromkeys([*urgent, *picks, *recent]))
+    for subject in prefs["subjects"]:
+        if not any(chapters[c]["subject"] == subject and c in eligible for c in order):
+            top = next((c for c in ranked if chapters[c]["subject"] == subject), None)
+            if top is not None:
+                order.append(top)
+    ordered = list(dict.fromkeys([*order, *ranked, *sorted(available)]))
+    return ordered, urgent
+
+
 def _dashboard_state(db, owner):
     from . import recommendations
 
     pool, chapters, labels = mock.study_context()
     prefs = profile(db, owner)
+    level = prefs.get("level") if mock.sealed() else None
     recent = defaultdict(list)
-    seen = set()
+    seen = Counter()
     resume = exam = None
     reserved_retries = set()
     returning = False
@@ -812,6 +889,13 @@ def _dashboard_state(db, owner):
     ):
         sessions.append((json.loads(raw), json.loads(result) if result else None,
                          day, updated, seq, token, deadline))
+    # An earlier edition may still have a graded receipt or a pending review.
+    # Resolve it for reporting only. New sessions always use the active pool.
+    history_pool, history_labels = pool, labels
+    if mock.ARCHIVE_ROWS and any(
+        row["record_id"] in mock.ARCHIVE_ROWS for rows, *_ in sessions for row in rows
+    ):
+        history_pool, _, history_labels = revision.history_context()
     for rows, result, _, _, _, token, deadline in sorted(
         sessions, key=lambda s: (s[3], s[4]), reverse=True
     ):
@@ -829,13 +913,18 @@ def _dashboard_state(db, owner):
         by_id = {r["record_id"]: r for r in rows}
         for answer in reversed(result["questions"]):
             rid = answer["record_id"]
-            cid = labels.get(rid)
+            cid = history_labels.get(rid)
             if (cid and answer["marks"] and len(recent[cid]) < 5
-                    and rid in by_id and revision.matches(by_id[rid], pool)):
+                    and rid in by_id and revision.matches(by_id[rid], history_pool)
+                    and (level not in ("11", "12") or history_pool[rid].get("study_level") == level)):
                 recent[cid].append(answer["marks"] > 0)
 
     # Retrying an original question is separate from a scheduled check on a new one.
-    pending = [t for t in _pending_reviews(db, owner) if t["rid"] in labels]
+    all_pending = _pending_reviews(db, owner)
+    pending = [t for t in all_pending if t["rid"] in labels
+               and (not mock.sealed() or (pool[t["rid"]]["subject"] in prefs["subjects"]
+                    and (prefs.get("level") not in ("11", "12") or
+                         pool[t["rid"]].get("study_level") == prefs["level"])))]
     due = {}
     for task in pending:
         rid = task["rid"]
@@ -848,18 +937,27 @@ def _dashboard_state(db, owner):
                                     (s[:5] for s in sessions))
     picks = {labels[item["rid"]]: item["rid"] for item in engine["items"]
              if item["rid"] in labels}
-    available = set(labels.values())
-    order = list(dict.fromkeys([*picks, *counts, *recent]))
-    for subject in ("Physics", "Chemistry", "Mathematics"):
-        if not any(chapters[c]["subject"] == subject for c in order):
-            candidates = [c for c in available if chapters[c]["subject"] == subject]
-            if candidates:
-                order.append(max(candidates, key=lambda c: (chapters[c]["count"], -c)))
-    ordered = list(dict.fromkeys([*order, *sorted(available)]))
+    available = {labels[k] for k in labels if mock.can_practise(pool[k]) or k in due}
     # Do not auto-select an exhausted chapter or a subject the student disabled.
     # The full subject list remains available for explicit topic changes.
-    eligible = {labels[k] for k in labels if k in due or pool[k]["pixel_sha256"] not in seen}
-    candidates = [*counts, *picks]
+    eligible = {labels[k] for k in labels if k in due or
+                (mock.can_practise(pool[k], prefs.get("level")) and pool[k]["pixel_sha256"] not in seen)}
+    if mock.sealed():
+        startable = Counter(labels[rid] for rid in due)
+        ordered, urgent = _chapter_order(chapters, available, eligible, prefs, startable, picks,
+                                         recent, recommendations.chapter_evidence())
+        positions = {c: i for i, c in enumerate(urgent)}
+        due = dict(sorted(due.items(), key=lambda item: positions[labels[item[0]]]))
+        candidates = [*urgent, *picks]
+    else:
+        order = list(dict.fromkeys([*picks, *counts, *recent]))
+        for subject in ("Physics", "Chemistry", "Mathematics"):
+            if not any(chapters[c]["subject"] == subject for c in order):
+                choices = [c for c in available if chapters[c]["subject"] == subject]
+                if choices:
+                    order.append(max(choices, key=lambda c: (chapters[c]["count"], -c)))
+        ordered = list(dict.fromkeys([*order, *sorted(available)]))
+        candidates = [*counts, *picks]
     if engine.get("status") == "unavailable":
         # Without vectors, use recent chapter accuracy only, never claim similarity.
         candidates.extend(sorted(
@@ -870,15 +968,19 @@ def _dashboard_state(db, owner):
                         and chapters[c]["subject"] in prefs["subjects"]), None)
     if recommended is not None:
         ordered = [recommended, *(c for c in ordered if c != recommended)]
+    featured = ordered
+    if mock.sealed():
+        featured = [c for c in ordered if c in eligible and chapters[c]["subject"] in prefs["subjects"]]
     config = exam_config()
     snapshot = dict(
         name=prefs["display_name"], preferredName=prefs["preferred_name"], minutes=prefs["minutes"],
         dateLabel=datetime.fromtimestamp(now, performance.IST).strftime("%A %d %B").replace(" 0", " "),
-        returning=returning, dueCount=len(due_ids), dueChapters=len(counts),
+        returning=returning, dueCount=len({t["rid"] for t in all_pending}),
+        dueChapters=len({history_labels[t["rid"]] for t in all_pending if t["rid"] in history_labels}),
         chapters=[dict(id=str(cid), name=chapters[cid]["name"], subject=chapters[cid]["subject"],
                        recent=recent.get(cid, []), due=counts[cid]) for cid in ordered],
         recommendedId=str(recommended) if recommended else None,
-        featuredIds=list(map(str, ordered[:3])), resume=resume,
+        featuredIds=list(map(str, featured[:3])), resume=resume,
         mock=dict(title="Full mock exam", description=f"{config['questions']} questions · {config['seconds']/3600:g} hours",
                   status=exam["status"] if exam else "Not started",
                   remaining=exam["deadline"]-now if exam and exam["status"]=="In progress" else None,
@@ -893,6 +995,11 @@ def dashboard_home(owner: str = Owner):
         return _dashboard_state(db, owner)[0]
 
 
+class ProfileSelection(Strict):
+    chapterId: None = None
+    minutes: int = Field(ge=5, le=240)
+
+
 class DashboardSelection(Strict):
     chapterId: str | None = Field(default=None, pattern=r"^[1-9][0-9]{0,5}$")
     minutes: int = Field(ge=10, le=60, multiple_of=5)
@@ -903,23 +1010,71 @@ class DashboardStart(DashboardSelection):
     requestId: str = Field(pattern=r"^[a-zA-Z0-9-]{16,64}$")
 
 
+def _fresh_mix(pool, labels, quota, level, seen, rows, used, evidence):
+    """Interleave active subjects, revisiting a chapter only after a balanced first pass.
+
+    The caller takes each yielded question and debits its quota. Earlier reviews and
+    semantic matches count towards coverage. Stable ordering keeps preview tokens valid.
+    """
+    buckets = defaultdict(list)
+    exposure = Counter()
+    for k in sorted(pool):
+        row = pool[k]
+        if not quota.get(row["subject"]) or not mock.can_practise(row, level):
+            continue
+        pixel, chapter = row["pixel_sha256"], labels[k]
+        if pixel in seen:
+            exposure[chapter] += seen[pixel]
+        elif pixel not in used:
+            buckets[chapter].append(k)
+    subjects = {c: pool[ids[0]]["subject"] for c, ids in buckets.items()}
+    positions = {subject: i for i, subject in enumerate(quota)}
+    per_subject = Counter(row["subject"] for row in rows)
+    per_chapter = Counter(labels[row["record_id"]] for row in rows)
+
+    def priority(c):
+        subject = subjects[c]
+        return (per_subject[subject], positions[subject], per_chapter[c], exposure[c],
+                -evidence.get(c, {}).get("percentile", 0), c)
+
+    while any(quota.values()):
+        best = min((c for c in buckets if buckets[c] and quota[subjects[c]]),
+                   key=priority, default=None)
+        if best is None:
+            return
+        yield buckets[best].pop()
+        per_subject[subjects[best]] += 1
+        per_chapter[best] += 1
+
+
 def _dashboard_plan(db, owner, selection, *, state=None):
+    from . import recommendations
+
     snap, pool, labels, due, seen, picks, recent, prefs = state or _dashboard_state(db, owner)
     cid = int(selection.chapterId) if selection.chapterId else None
     if cid and cid not in labels.values():
         raise HTTPException(409, "Chapter unavailable. Refresh the dashboard.")
     subjects = prefs["subjects"] if not cid else [next(c["subject"] for c in snap["chapters"]
                                                         if c["id"] == str(cid))]
-    quota = plan(dict(minutes=selection.minutes, subjects=subjects))
+    quota = plan(dict(minutes=selection.minutes, subjects=subjects, level=prefs.get("level") if not cid else None), pool)
     rows, used = [], set()
+    level = prefs.get("level") if mock.sealed() else None
+    if cid and not any(labels.get(k) == cid and mock.can_practise(row,level) for k,row in pool.items()):
+        level = None  # Explicit topic choices can go beyond the automatic plan.
 
-    def take(k, review=False):
+    def take(k, review=False, revisit=False):
         row = pool[k]
+        if not review and not mock.can_practise(row,level):
+            return
         pixel = row["pixel_sha256"]
         if (not quota.get(row["subject"]) or (cid and labels.get(k) != cid)
-                or pixel in used or (not review and pixel in seen)):
+                or pixel in used or (not review and not revisit and pixel in seen)):
             return
-        rows.append(dict(row, retry_of=list(due[k])) if review else row)
+        if review:
+            row = dict(row, retry_of=list(due[k]))
+        elif revisit:
+            row = dict(row, repeat_practice=True)
+        rows.append(row)
         used.add(pixel)
         quota[row["subject"]] -= 1
 
@@ -928,10 +1083,24 @@ def _dashboard_plan(db, owner, selection, *, state=None):
     reviews = len(rows)
     for k in picks.values():
         take(k)
-    for k in sorted(pool, key=lambda rid: (pool[rid]["paper"], rid), reverse=True):
-        if not any(quota.values()):
-            break
-        take(k)
+    evidence = recommendations.chapter_evidence() if mock.sealed() else {}
+    if mock.sealed() and not cid:
+        for k in _fresh_mix(pool, labels, quota, level, seen, rows, used, evidence):
+            take(k)
+    else:
+        for k in sorted(pool, key=lambda rid: (pool[rid]["paper"], rid), reverse=True):
+            if not any(quota.values()):
+                break
+            take(k)
+    repeats = 0
+    if mock.sealed() and any(quota.values()):
+        # Fill only the remaining slots, least-seen questions first.
+        before = len(rows)
+        for k in sorted(pool, key=lambda k: (seen[pool[k]["pixel_sha256"]], k)):
+            if not any(quota.values()):
+                break
+            take(k, revisit=True)
+        repeats = len(rows) - before
     history = recent.get(cid, [])
     if history:
         reason = f"You got {sum(history)} of your last {len(history)} right."
@@ -939,18 +1108,37 @@ def _dashboard_plan(db, owner, selection, *, state=None):
         reason = "Build your first result in this chapter."
     else:
         reason = "Practise across your chosen subjects."
+    if level in ("11","12"):
+        reason = f"Class {level} · " + reason
     if reviews:
         noun = "retry" if reviews == 1 else "retries"
-        reason += f" Start with {reviews} {noun}. Scheduled checks use fresh questions."
+        reason += f" Start with {reviews} {noun}. Scheduled checks prefer fresh questions."
     elif cid in picks:
-        reason += " Try a fresh question related to a recent mistake."
-    elif rows:
+        if pool[picks[cid]].get("original_family") and any(
+                row["pixel_sha256"] in seen and row["original_family"] == pool[picks[cid]]["original_family"]
+                for row in pool.values()):
+            reason += " Retry the same method with different numbers."
+        else:
+            reason += " Try a fresh question related to a recent mistake."
+    elif len(rows) > repeats:
         reason += " Start with unseen questions."
-    fingerprint = [owner, selection.chapterId, selection.minutes, reviews,
+    if repeats:
+        reason += f" Includes {repeats} repeat question{'s' if repeats != 1 else ''}."
+    fingerprint = [owner, selection.chapterId, selection.minutes, level, reviews, repeats,
+                   [seen[r["pixel_sha256"]] for r in rows],
                    [(r["record_id"], r["pixel_sha256"], r["printed_answer"], r.get("retry_of")) for r in rows]]
     token = hashlib.sha256(json.dumps(fingerprint).encode()).hexdigest()
-    return dict(chapterId=selection.chapterId, minutes=selection.minutes, count=len(rows),
-                reviews=reviews, reason=reason, token=token), rows
+    preview = dict(chapterId=selection.chapterId, minutes=selection.minutes, count=len(rows),
+                   reviews=reviews, repeats=repeats, reason=reason, token=token)
+    if rows and evidence:
+        if cid in evidence:
+            preview["priorityNote"] = recommendations.frequency_note(rows[0]["subject"], evidence[cid])
+        elif not cid and len(rows) > reviews + repeats:
+            preview["priorityNote"] = (
+                "We spread new questions across less-practised chapters. "
+                f"Historical frequency ({IMPORTANCE['period']}) helps break ties."
+            )
+    return preview, rows
 
 
 @router.post("/dashboard/preview")

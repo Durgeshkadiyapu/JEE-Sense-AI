@@ -1,5 +1,5 @@
 import { Design } from "../Design";
-import { api } from "../api";
+import { api, original525 } from "../api";
 import type { Profile } from "../Student";
 import Onboarding, { type Preferences, type Plan } from "./Onboarding";
 import styles from "./cards.css?inline";
@@ -19,8 +19,7 @@ function selection(p: Preferences) {
         : [p.focus],
   };
 }
-// The hosted v1 profile contract has no plan-preview route. Mirror
-// student.plan for the estimate only. FastAPI still owns every saved plan.
+// Retain the estimate for servers that predate the class-aware preview route.
 export async function estimate(p: Preferences): Promise<Plan> {
   const { subjects, minutes } = selection(p);
   const total = Math.floor((minutes * 2) / 5);
@@ -40,7 +39,9 @@ export function Setup({ initial }: { initial: Profile }) {
       <Design style={styles}>
         <Onboarding
           preview={
-            initial.avatar === undefined
+            original525
+              ? (p, signal) => api<Plan>("profile/preview", "POST", { ...selection(p), level: levels[p.stage] }, signal)
+              : initial.avatar === undefined
               ? estimate
               : (p, signal) =>
                   api<Plan>("profile/preview", "POST", selection(p), signal)

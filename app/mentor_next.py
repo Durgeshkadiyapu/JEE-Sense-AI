@@ -161,7 +161,8 @@ def decide(body, owner, question=""):
                 action="start_revision",
                 basis="due_check",
                 next_review=check,
-                message=f"Try a fresh question for your day {check.day} check in {check.chapter}.",
+                message=(f"Revisit your original mistake for day {check.day} in {check.chapter}."
+                         if check.repeat else f"Try a fresh question for your day {check.day} check in {check.chapter}."),
             )
 
         minutes = mentor.duration(question, body, prefs["minutes"])
@@ -198,7 +199,8 @@ def decide(body, owner, question=""):
         available = {
             str(chapter_id)
             for rid, chapter_id in labels.items()
-            if rid in retries or pool[rid]["pixel_sha256"] not in seen
+            if rid in retries or (mock.can_practise(pool[rid], None if cid else prefs.get("level"))
+                                  and pool[rid]["pixel_sha256"] not in seen)
         }
         for k, basis in priority.items():
             if k not in available:

@@ -227,3 +227,47 @@
     font-size: 13px;
   }
 }
+
+.coach .chatShelf {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+.coach .chatShelf > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.coach .chatShelf button {
+  text-align: left;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--jee-border);
+  color: var(--jee-link);
+  background: var(--jee-card);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.coach .chatShelf details button {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.coach .lessonBrowser label,
+.coach .lessonBrowser > button,
+.coach .lessonPractice {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+.coach .lessonPractice {
+  flex-direction: row;
+  text-align: left;
+}
+.coach .topics button {
+  max-width: 100%;
+  text-align: left;
+}

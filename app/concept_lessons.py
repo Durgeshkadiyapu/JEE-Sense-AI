@@ -1,5 +1,7 @@
 """Original JEE Sense study cards for the public preview."""
 
+from app.lesson_extensions import EXTENSIONS
+
 LESSONS = [
     {
         "topic": "static friction",
@@ -369,4 +371,74 @@ LESSONS = [
         "check": "Are (1, 1) and (1, −1) perpendicular?",
         "answer": "Yes, their dot product is 1 − 1 = 0.",
     },
+    {
+        "topic": "speed and velocity",
+        "subject": "Physics",
+        "chapterId": "16",
+        "aliases": ["speed and velocity", "speed vs velocity", "difference between speed and velocity",
+                    "average speed and average velocity", "can average velocity be zero when average speed is not zero"],
+        "explanation": "Average speed uses the whole path length. Average velocity uses the displacement from start to finish, including its direction. Divide each by the elapsed time.",
+        "example": "Run 60 m east and 20 m west in 10 s. The path is 80 m, so average speed is 8 m/s. The displacement is 40 m east, so average velocity is 4 m/s east.",
+        "check": "A runner completes a 400 m lap in 80 s. What are the two averages?",
+        "answer": "Average speed is 5 m/s. Average velocity is zero because the runner returns to the starting point.",
+    },
+    {
+        "topic": "area under a velocity time graph",
+        "subject": "Physics",
+        "chapterId": "16",
+        "aliases": ["area under a velocity time graph", "area under the velocity time graph", "area under a v t graph",
+                    "what does the area under a velocity time graph represent", "displacement from a velocity time graph"],
+        "explanation": "The signed area between a velocity curve and the time axis gives displacement. Add areas above the axis and subtract areas below it. For distance travelled, add their magnitudes.",
+        "example": "At +5 m/s for 4 s, then −2 m/s for 3 s, the signed areas are 20 m and −6 m. Displacement is 14 m and distance is 26 m.",
+        "check": "Velocity rises linearly from zero to 6 m/s in 4 s. How far does the body travel?",
+        "answer": "The triangle has area ½ × 4 × 6 = 12 m.",
+    },
+    {
+        "topic": "molarity and molality",
+        "subject": "Chemistry",
+        "chapterId": "39",
+        "aliases": ["molarity and molality", "molarity vs molality", "difference between molarity and molality",
+                    "molality and molarity", "molarity", "molality"],
+        "explanation": "Start with moles of solute. For molarity divide by the final solution volume in litres. For molality divide by the mass of the solvent alone in kilograms.",
+        "example": "A mixture has 0.30 mol solute in 0.60 kg solvent and occupies 0.75 L. Its molarity is 0.40 mol/L and its molality is 0.50 mol/kg.",
+        "check": "If only the volume changes on warming a sealed solution, which concentration stays fixed?",
+        "answer": "Molality. The solvent mass and the amount of solute have stayed fixed.",
+    },
+    {
+        "topic": "sigma and pi bonds",
+        "subject": "Chemistry",
+        "chapterId": "37",
+        "aliases": ["sigma and pi bonds", "sigma vs pi bonds", "difference between sigma and pi bonds",
+                    "sigma bond vs pi bond", "sigma and pi bonding", "σ and π bonds"],
+        "explanation": "A sigma bond has electron density along the internuclear axis. In a pi bond, sideways overlap leaves a nodal plane through the axis. In ordinary hydrocarbons each bonded atom pair contributes one sigma bond.",
+        "example": "Ethene has four C–H bonds and one C=C double bond. Count four C–H sigma bonds, one C–C sigma bond and one pi bond.",
+        "check": "How many sigma and pi bonds are present in H–C≡C–H?",
+        "answer": "Three sigma bonds and two pi bonds. The triple bond supplies one sigma and two pi bonds.",
+    },
+    {
+        "topic": "invertibility of a square matrix",
+        "subject": "Mathematics",
+        "chapterId": "3",
+        "aliases": ["invertibility of a square matrix", "invertible matrix", "singular matrix",
+                    "when is a matrix invertible", "when is a square matrix invertible",
+                    "condition for a matrix to be invertible", "invertibility of a matrix"],
+        "explanation": "A square matrix is invertible exactly when its determinant is nonzero. A zero determinant signals dependent columns, so distinct input vectors can have the same output.",
+        "example": "For the rows (3, 2) and (6, 4), the determinant is 3 × 4 − 2 × 6 = 0. The second row repeats twice the first, so the matrix is singular.",
+        "check": "Do the rows (1, 4) and (2, 5) form an invertible matrix?",
+        "answer": "Yes. The determinant is 5 − 8 = −3. Its sign does not affect invertibility.",
+    },
+    {
+        "topic": "sum of the first n positive integers",
+        "subject": "Mathematics",
+        "chapterId": "6",
+        "aliases": ["sum of the first n positive integers", "sum of first n positive integers", "sum of first n natural numbers",
+                    "sum of the first n natural numbers", "sum of integers from 1 to n", "sum from 1 to n"],
+        "explanation": "Add a second copy of 1 through n in reverse order. Each column totals n + 1 and there are n columns. The two copies together sum to n(n + 1), so one copy sums to n(n + 1)/2.",
+        "example": "For 1 through 12, the six end pairs each total 13. The sum is 78.",
+        "check": "What is the sum from 1 through 15, including 15?",
+        "answer": "15 × 16 / 2 = 120. The pairing argument works for odd n as well.",
+    },
 ]
+
+
+LESSONS.extend(EXTENSIONS)

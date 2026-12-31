@@ -32,6 +32,7 @@ import {
   type Attempt,
   type Review,
   type Result,
+  originalPreview,
 } from "./api";
 import { Start, Crop, Title, Feedback } from "./common";
 
@@ -102,6 +103,7 @@ function Runner({ data }: { data: Attempt }) {
   const { answers, position: i, flagged, visited } = draft;
   const q = questions[i],
     rid = q.record_id;
+  const wholeNumber = !!exam || !!q.prompt;
   const count = Object.keys(answers).length;
   const finished = useRef(false);
   const mounted = useRef(true);
@@ -637,6 +639,7 @@ function Runner({ data }: { data: Attempt }) {
             <div className="questionBody">
               <div className="qTop">
                 <strong>Question {local + 1}</strong> of {part.length}{" "}
+                {q.repeat && <span>Repeat practice</span>}
                 <span>{q.type === "MCQ" ? "Single correct" : "Numerical"}</span>
                 <div className="spacer" />
                 <button
@@ -657,12 +660,18 @@ function Runner({ data }: { data: Attempt }) {
                       : "Flag"}
                 </button>
               </div>
-              <Crop
-                key={"crop" + rid}
-                path={path + "/image/" + rid}
-                label={"Question " + (local + 1) + " · " + title}
-              />
-              <div className="answerGrid">
+              {q.prompt && !q.prompt.diagram ? (
+                <p className="originalStem">{q.prompt.stem}</p>
+              ) : (
+                <Crop
+                  key={"crop" + rid}
+                  path={path + "/image/" + rid}
+                  label={"Question " + (local + 1) + " · " + title}
+                  alt={q.prompt?.stem}
+                  promptHeight={q.prompt?.prompt_height}
+                />
+              )}
+              <div className={"answerGrid" + (q.prompt ? " originalChoices" : "")}>
                 {q.type === "MCQ" ? (
                   [1, 2, 3, 4].map((n) => (
                     <button
@@ -671,7 +680,8 @@ function Runner({ data }: { data: Attempt }) {
                       aria-pressed={answers[rid] === String(n)}
                       onClick={() => answer(String(n))}
                     >
-                      <span>{String.fromCharCode(64 + n)}</span>Option {n}
+                      <span>{q.prompt ? n : String.fromCharCode(64 + n)}</span>
+                      {q.prompt?.choices[n - 1] || "Option " + n}
                     </button>
                   ))
                 ) : (
@@ -680,20 +690,20 @@ function Runner({ data }: { data: Attempt }) {
                     key={rid}
                     aria-label="Numerical answer"
                     defaultValue={answers[rid] || ""}
-                    placeholder={exam ? "Enter an integer" : "Enter a number"}
+                    placeholder={wholeNumber ? "Enter an integer" : "Enter a number"}
                     maxLength={80}
                     onChange={(e) => {
                       const v = e.target.value.trim();
                       if (
                         v &&
                         !(
-                          exam
+                          wholeNumber
                             ? /^[+-]?[0-9]+$/
                             : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
                         ).test(v)
                       ) {
                         bad(
-                          exam
+                          wholeNumber
                             ? "Enter a whole number. Edit not saved."
                             : "Enter a number. Edit not saved.",
                         );
@@ -1085,7 +1095,7 @@ function Report({
           />
           <div className="line">
             <strong>Your answer {q.response || "—"}</strong>
-            <span>Printed answer {q.printed_answer}</span>
+            <span>{originalPreview ? "Correct answer" : "Printed answer"} {q.printed_answer}</span>
             <b className="badge">
               {q.marks === 4 ? "+4" : q.marks} marks{" "}
               {q.flagged ? "· Flagged" : ""}
@@ -1103,7 +1113,7 @@ function Report({
           </Start>
           {item?.explanation ? (
             <div className="solution">
-              <strong>Worked solution · AI checked</strong>
+              <strong>Worked solution{originalPreview ? " · JEE Sense original" : ""}</strong>
               <p>{item.explanation}</p>
             </div>
           ) : (

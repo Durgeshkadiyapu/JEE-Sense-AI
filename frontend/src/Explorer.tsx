@@ -11,7 +11,7 @@ import {
   FunctionSquare,
 } from "lucide-react";
 import { Design, Logo } from "./Design";
-import { api, base, useData, Library, originalPreview } from "./api";
+import { api, base, useData, Library, originalPreview, original525 } from "./api";
 import style from "./explorer.css?raw";
 import polish from "./catalog.css?raw";
 import pal from "./lens.svg";
@@ -29,6 +29,7 @@ const blank = {
   chapter: "",
   kind: "",
   years_in: "",
+  level: "",
   worked: "",
   figures: "",
   sort: "relevance",
@@ -184,7 +185,7 @@ export function Explorer({
   const { saved: only, ...rest } = filters;
   const params = new URLSearchParams({ limit: "6", supplemental: "true" });
   for (const [k, v] of Object.entries(rest)) if (v) params.set(k, String(v));
-  if (/^20\d\d$/.test(filters.q)) {
+  if (!original525 && /^20\d\d$/.test(filters.q)) {
     params.set("year", filters.q);
     params.delete("q");
   }
@@ -321,6 +322,7 @@ export function Explorer({
     filters.figures,
     filters.worked,
     filters.years_in,
+    filters.level,
   ].filter(Boolean).length;
   const facets = (
     <aside className={wide ? "" : "open"}>
@@ -359,7 +361,15 @@ export function Explorer({
             ))}
         </select>
       </label>
-      <fieldset>
+      {original525 ? (
+        <label>Study level
+          <select aria-label="Study level" value={filters.level || ""} onChange={e=>filter({level:e.target.value,chapter:""})}>
+            <option value="">Both classes</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+        </label>
+      ) : <fieldset>
         <legend>{originalPreview ? "Exercise set" : "Exam year"}</legend>
         <div id="years">
           {meta?.years.map((y) => (
@@ -372,7 +382,7 @@ export function Explorer({
             </button>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
       <fieldset>
         <legend>Question type</legend>
         {["MCQ", "NUMERICAL"].map((k) => (
@@ -386,7 +396,7 @@ export function Explorer({
           </label>
         ))}
       </fieldset>
-      {!originalPreview && (
+      {(!originalPreview || original525) && (
         <fieldset>
           <legend>Show only</legend>
           {(["worked", "figures"] as const).map((k) => (
@@ -444,7 +454,7 @@ export function Explorer({
             <input
               type="search"
               ref={input}
-              placeholder="Search by topic, concept or year…"
+              placeholder={original525 ? "Search by chapter, concept or question ID…" : "Search by topic, concept or year…"}
               aria-label="Search questions"
               aria-keyshortcuts="/"
               maxLength={240}
@@ -455,7 +465,9 @@ export function Explorer({
           </form>
           <div className="tips">
             <span>Try</span>
-            {(originalPreview
+            {(original525
+              ? ["Projectile motion", "Limiting reagent", "Probability"]
+              : originalPreview
               ? ["Water", "Resistor", "Determinant"]
               : ["Projectile motion", "Capacitors", "Probability"]
             ).map((s) => (
@@ -525,7 +537,7 @@ export function Explorer({
             <div className="line bar">
               <h2 role="status">
                 {data
-                  ? data.total.toLocaleString("en-IN") + " questions"
+                  ? data.total.toLocaleString("en-IN") + (data.total === 1 ? " question" : " questions") + (original525 && filters.q ? " · " + data.search_mode.toUpperCase() : "")
                   : problem || "Searching…"}
               </h2>
               <button
@@ -545,8 +557,8 @@ export function Explorer({
                   onChange={(e) => filter({ sort: e.target.value })}
                 >
                   <option value="relevance">Relevance</option>
-                  <option value="newest">Newest</option>
-                  <option value="oldest">Oldest</option>
+                  <option value="newest">{original525?"Set order":"Newest"}</option>
+                  {!original525 && <option value="oldest">Oldest</option>}
                 </select>
               </label>
             </div>
@@ -565,6 +577,12 @@ export function Explorer({
             )}
             {error && <p role="alert">{error}</p>}
             {problem && <button onClick={retry}>Retry search</button>}
+            {data?.total === 0 && original525 && filters.q && (
+              <p role="status">
+                No practice question matches this search{filters.subject || active || only ? " with your filters" : ""}.
+                {" "}Try a broader chapter or clear the filters. Mock questions stay in their papers.
+              </p>
+            )}
             {data?.total === 0 && (
               <button
                 onClick={() => {
@@ -602,13 +620,13 @@ export function Explorer({
                             {r.subject}
                           </span>
                           <span>{r.type === "MCQ" ? "MCQ" : "Numerical"}</span>
-                          <small>{source(r)}</small>
+                          <small>{r.level ? "Class " + r.level + " · " : ""}{source(r)}</small>
                         </div>
                         {controls(r.record_id)}
                       </div>
                       <button className="question" onClick={() => show(r)}>
                         <strong>
-                          {r.study_topic ||
+                          {r.practice_topic || r.study_topic ||
                             meta?.chapters.find((c) => c.id === r.chapter_id)
                               ?.name ||
                             r.subject}

@@ -42,7 +42,9 @@ export type Selection = { chapterId: string | null; minutes: number };
 export type Plan = Selection & {
   count: number;
   reviews: number;
+  repeats?: number;
   reason: string;
+  priorityNote?: string;
   token?: string;
 };
 export type Actions = {
@@ -67,7 +69,9 @@ export function checkPlan(plan: Plan, selection: Selection) {
     !Number.isInteger(plan.reviews) ||
     plan.count < 0 ||
     plan.reviews < 0 ||
-    plan.reviews > plan.count
+    !Number.isInteger(plan.repeats ?? 0) ||
+    (plan.repeats ?? 0) < 0 ||
+    plan.reviews + (plan.repeats ?? 0) > plan.count
   )
     throw Error("Invalid plan");
   return plan;

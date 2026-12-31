@@ -1,3 +1,9 @@
+#root .solution {
+  background: var(--jee-selected);
+  color: var(--jee-text);
+  overflow-wrap: anywhere;
+}
+#root .solution p { white-space: pre-line; }
 #root:has(> .selectedSetup) {
   padding: 0;
 }
