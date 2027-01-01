@@ -59,9 +59,9 @@ The recommendation system uses 4,788 directed, same-chapter question similaritie
 
 ## Step 1 · Practice coverage and search
 
-This is the local 525 release candidate. Hosted inventory is a separate check. The 150 regular practice questions still span the same 54 chapter groups. Twenty-seven groups have only two questions. Some subtopics remain absent.
+[The deployment checks](RELEASE_EVIDENCE.md) record the hosted inventory and release revision. The 150 regular practice questions still span the same 54 chapter groups. Twenty-seven groups have only two questions. Some subtopics remain absent.
 
-- Three existing practice slots now have new content and versioned IDs. P127 combines projectile flight time and braking, C05 uses a limiting reagent to determine carbonate purity, and M102 connects logarithms with arithmetic and geometric progressions. The last replaces a recurrence exercise. The archived source is unchanged. The new questions have two hints each and updated solutions. These local draft changes are separate from the older hosted 90-question receipt archive.
+- Three existing practice slots now have new content and versioned IDs. P127 combines projectile flight time and braking, C05 uses a limiting reagent to determine carbonate purity, and M102 connects logarithms with arithmetic and geometric progressions. The last replaces a recurrence exercise. The archived source is unchanged. The new questions have two hints each and updated solutions. The older 90-question receipt archive remains separate.
 - The revision changes ten other topic headings for accuracy. The before-and-after comparison verified all 375 mock records unchanged and 522 untouched question images. The new renderings were inspected. Independent subject review of the bank is still outstanding.
 - [Practice topic tags](../scripts/practice_topics.txt) supply names for concepts that may be absent from the stem. [The export](../scripts/build_original_search.py) includes the practice prompts, headings and tags. It excludes worked steps, keys, student data and all mock questions. The CPU export precomputes BGE-small-en-v1.5 term similarities for 1,957 vocabulary entries. Question-to-question similarities for recommendations remain separate.
 - In Explorer, a search for “time of flight” leads to the projectile problem. Try “limiting reagent”, “AP and GP”, or “class 11 physics projectile motion”. Use “Brownian motion” to check an unsupported search. Class, subject, bookmark, figure and type filters constrain the results.
@@ -98,7 +98,7 @@ The [offline exporter](../scripts/export_original_importance.py) reads the froze
 
 ### Historical replay and limitations
 
-The historical replay estimates the 2026 distribution using only the six preceding years. The 2026 sample contains 1,408 mapped entries. The production candidate then recalculates the shares through 2026. The full-period estimates, 2026 estimates and observed 2026 shares for all 54 chapters matched the earlier study to its four-decimal precision in percentage points.
+The historical replay estimates the 2026 distribution using only the six preceding years. The 2026 sample contains 1,408 mapped entries. The release table then recalculates the shares through 2026. The full-period estimates, 2026 estimates and observed 2026 shares for all 54 chapters matched the earlier study to its four-decimal precision in percentage points.
 
 | Evaluation scope | Spearman rank correlation | Mean absolute error in percentage points |
 | --- | ---: | ---: |
@@ -139,7 +139,7 @@ Across the final 102 on-topic prompts the server returned nine direct lessons an
 
 ## Step 5 · Upgrade and release checks
 
-The local upgrade rehearsal passed. The [release report](ORIGINAL_525_CHECKS.md) covers the account migration, a chapter attribution fix, provider checks, privacy, browser recovery and the 30-question content review. Live Google sign-in, the hosted database and the deployed 525 edition still need verification.
+The local upgrade rehearsal passed. The [release report](ORIGINAL_525_CHECKS.md) covers the account migration, a chapter attribution fix, provider checks, privacy, browser recovery and the 30-question content review. See [the deployed checks](RELEASE_EVIDENCE.md) for Google sign-in, hosted persistence and scoring.
 
 Use `python -m scripts.select_original_audit` to reproduce the sample metadata and check the image hashes. The script omits solutions and keys. All 30 blind answers matched. The sample covers 30 chapters, 12 figures, both classes and all five mocks. Treat it as an AI spot check of those 30 originals.
 
@@ -167,7 +167,7 @@ Automated checks validate package integrity, scoring against stored keys and app
 
 - Across the backend regression runs, 119 distinct tests passed. One test requires the separate private research bank and was skipped. All eight local Chrome suites passed, including a rerun of the 525 journey with the new opt-in and provider outage checks.
 - The previous 90-question application and the 525 candidate shared a disposable local PostgreSQL schema during the upgrade rehearsal. The test retained the earlier account and all 90 record signatures. Old marks now count toward the correct chapters. Archived items remain outside new automatic sets.
-- Three live Groq adapter calls used short original examples. Two returned useful cited steps and one withheld its answer. Hosted end-to-end generation still needs a release check.
+- Three live Groq adapter calls used short original examples. Two returned useful cited steps and one withheld its answer. The [later hosted check](RELEASE_EVIDENCE.md) used three separate requests through the browser.
 
 ### Step 4
 
@@ -187,4 +187,4 @@ Automated checks validate package integrity, scoring against stored keys and app
 - The Step 1 FastAPI and PostgreSQL run passed 101 checks and skipped one private-bank count test. After the last vocabulary update, 25 focused checks passed, including the new relevance regression. The runs overlap. The test client emitted a deprecation warning.
 - Step 1 repeated the edition, workspace and save-recovery browser suites. A final Explorer check at both widths verified five searches and one unsupported prompt. All eight browser suites had passed on localhost with synthetic accounts before Step 1. The [edition journey](../frontend/checks/original-525.mjs) ran in Chrome at 1366 × 845 for Class 11 and 390 × 844 for Class 12. It checked a deliberately incorrect practice answer (−1), a correct mock answer with the other 74 blank (4/300), saved progress across sign-out, worked solutions and rotation to mock 2. The other suites included interrupted requests, stale saves, themes, accessible loading, sidebar navigation, account flows and simulated Google login.
 - TypeScript checking and the Vite production build passed. Vite warned about the size of one lazy-loaded bundle. The isolated runtime rehearsal passed with 671 allowlisted files and outbound access disabled. The local health endpoint reported 525 records and the readiness endpoint confirmed a database connection.
-- These checks used a disposable local PostgreSQL schema. Live Google OAuth, Groq, hosted Supabase, Docker CI and Render still need release verification. No private question images or textbook files were required for the public build.
+- These checks used a disposable local PostgreSQL schema. The [later deployment checks](RELEASE_EVIDENCE.md) cover the hosted release. No private question images or textbook files were required for the public build.

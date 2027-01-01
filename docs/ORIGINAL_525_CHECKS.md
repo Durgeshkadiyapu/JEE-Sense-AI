@@ -1,6 +1,6 @@
 # Original 525 release checks
 
-**Local verdict** — Ready for a controlled deployment rehearsal. This report describes the 525 candidate. It makes no assertion about which version is serving traffic.
+This report covers the local rehearsal before deployment. See [the release evidence](RELEASE_EVIDENCE.md) for the hosted checks and the revision that passed them.
 
 ## Upgrading an existing student
 

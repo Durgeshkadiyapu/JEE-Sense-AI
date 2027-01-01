@@ -4,6 +4,11 @@
 
 Start with the setup guide. For a change to the student experience, check the API contract and test the affected session in a disposable browser profile.
 
+## Understand the release
+
+- [Architecture, request flows and ranking decisions](ARCHITECTURE.md)
+- [January 2027 release evidence, scoring checks and local ML benchmark](RELEASE_EVIDENCE.md)
+
 ## Run the app
 
 - [Installation, startup and verification](SETUP.md)
