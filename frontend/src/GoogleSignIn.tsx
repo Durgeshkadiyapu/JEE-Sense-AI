@@ -70,6 +70,16 @@ export function GoogleSignIn({
       "display:flex;justify-content:center;max-width:100%;min-height:40px";
     host.appendChild(target);
     const signal = controller.signal;
+    // GIS checks the embedding origin on its button iframe. Send only the
+    // origin while the button is mounted, never the page path or query.
+    const referrer = document.querySelector<HTMLMetaElement>(
+      'meta[name="referrer"]',
+    );
+    const previous = referrer?.content;
+    if (referrer) referrer.content = "strict-origin";
+    function restoreReferrer() {
+      if (referrer && previous !== undefined) referrer.content = previous;
+    }
     Promise.all([
       loadGoogle(),
       api<Config>("account/google", "GET", undefined, signal),
@@ -109,6 +119,7 @@ export function GoogleSignIn({
       .catch(() => {
         if (!signal.aborted) {
           target.remove();
+          restoreReferrer();
           fail(true);
         }
       });
@@ -116,6 +127,7 @@ export function GoogleSignIn({
       resize?.disconnect();
       controller.abort();
       target.remove();
+      restoreReferrer();
     };
   }, [attempt]);
   return (
