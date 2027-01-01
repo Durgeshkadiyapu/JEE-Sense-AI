@@ -1,6 +1,7 @@
 """Run via stdin in the network-isolated preview image."""
 
 import gzip
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -37,6 +38,16 @@ with TestClient(app,base_url="https://testserver") as client:
     assert health["edition"] == "original-525" and health["mocks"] == 5 and health["practice"] == 150
     page = client.get("/learn/")
     assert page.status_code == 200 and "no-store" in page.headers["cache-control"]
+    # Test the packaged guide at the URL the homepage iframe actually resolves.
+    home = client.get("/learn/assets/home/index.html")
+    assert home.status_code == 200
+    assert home.text.count('href="jee-sense-ai-guide.pdf"') == 2
+    guide = client.get("/learn/assets/home/jee-sense-ai-guide.pdf")
+    assert guide.status_code == 200 and guide.headers["content-type"] == "application/pdf"
+    assert "attachment" not in guide.headers.get("content-disposition", "").lower()
+    assert hashlib.sha256(guide.content).hexdigest() == (
+        "b80e16c7ce645ad5dcb4bedec4cb89d4242930c1052c72d587bf8af3de0b8bc6"
+    )
     assets = re.findall(r'(?:src|href)="(/learn/assets/[^"]+\.(?:css|js))"', page.text)
     assert any(asset.endswith(".css") for asset in assets)
     assert any(asset.endswith(".js") for asset in assets)

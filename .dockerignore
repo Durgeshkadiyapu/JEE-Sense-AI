@@ -24,6 +24,7 @@ htmlcov
 **/*.sqlite*
 **/*.db
 **/*.pdf
+!frontend/public/assets/home/jee-sense-ai-guide.pdf
 data/
 output/
 sample_output/

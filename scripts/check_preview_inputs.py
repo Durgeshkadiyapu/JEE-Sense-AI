@@ -5,6 +5,7 @@ The Docker build in CI remains authoritative for Docker's ignore semantics.
 """
 
 import argparse
+import hashlib
 import os
 import secrets
 import shutil
@@ -15,6 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ROOT / "app/preview.Dockerfile.dockerignore"
+# The homepage guide is the only reviewed PDF. Keep source papers out of the image.
+PUBLIC_GUIDE = Path("frontend/public/assets/home/jee-sense-ai-guide.pdf")
+GUIDE_SHA256 = "b80e16c7ce645ad5dcb4bedec4cb89d4242930c1052c72d587bf8af3de0b8bc6"
 GLOBS = {
     "app/original525/*.png",
     "frontend/src/**/*.ts",
@@ -68,9 +72,15 @@ def sources():
                 or any(p.startswith(".") for p in relative.parts)
                 or file.name.startswith("prepwiser_")
                 or (file.suffix.lower() == ".json" and relative.as_posix() not in PUBLIC_DATA)
+                or (
+                    file.suffix.lower() == ".pdf"
+                    and (
+                        relative != PUBLIC_GUIDE
+                        or hashlib.sha256(file.read_bytes()).hexdigest() != GUIDE_SHA256
+                    )
+                )
                 or file.suffix.lower()
                 in {
-                    ".pdf",
                     ".jsonl",
                     ".sqlite",
                     ".sqlite3",
